@@ -194,6 +194,8 @@ enum EndCard: Hashable, Sendable {
         var accent: BrandColor
         /// The logo's copy in app storage; a new logo gets a new file name, so cached exports notice.
         var logo: URL?
+        /// "Made with SnagPlay" under the card. A reel's opening title leaves it to the end card.
+        var showsMadeWith = true
     }
 
     /// How long the card stays on screen.
@@ -239,22 +241,25 @@ enum EndCardTimeline {
     }
 }
 
-/// Draws the end card over everything from `start` on: the background at once, the logo and text
-/// fading in over `EndCard.fadeIn`.
+/// Draws the end card over everything from `start` on (or until `end`: a reel's opening title):
+/// the background at once, the logo and text fading in over `EndCard.fadeIn`.
 struct EndCardStep: @unchecked Sendable {
     let background: CIImage
     let content: CIImage?
     /// Seconds into the exported file where the card begins (the content's own length).
     let start: Double
+    /// Where it stops; nil runs to the end of the file.
+    let end: Double?
 
-    init?(card: EndCard, canvas: CGSize, start: Double) {
+    init?(card: EndCard, canvas: CGSize, start: Double, end: Double? = nil) {
         guard let drawn = EndCardRenderer.images(for: card, canvas: canvas) else { return nil }
         background = drawn.background
         content = drawn.content
         self.start = start
+        self.end = end
     }
 
-    func covers(_ time: Double) -> Bool { time >= start - 0.0005 }
+    func covers(_ time: Double) -> Bool { time >= start - 0.0005 && end.map { time < $0 - 0.0005 } ?? true }
 
     func apply(canvas: CGRect, time: Double) -> CIImage {
         guard let content else { return background }
@@ -374,7 +379,7 @@ enum EndCardRenderer {
             top -= item.height + layout.gap
         }
 
-        if case .organizer = card {
+        if case .organizer(let organizer) = card, organizer.showsMadeWith {
             let madeWith = fitted(BrandingCopy.madeWith, size: layout.madeWithSize, minSize: layout.madeWithSize, weight: .medium,
                                   color: ink.withAlphaComponent(0.75), maxWidth: layout.maxWidth)
             draw(madeWith, centeredAt: canvas.width / 2, top: layout.madeWithY + madeWith.height, in: context)

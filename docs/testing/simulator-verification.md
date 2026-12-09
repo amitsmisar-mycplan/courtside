@@ -618,3 +618,33 @@ Photos library with AVFoundation; frames were inspected locally and not kept.
 - **Data untouched:** Pro 5 games, 6 parts, 3 marks, 3 clips; SE 2 / 2 / 2 / 2, before and after.
 - **Not checked here:** posting to Instagram/TikTok, a logo from Files, phone export times; see device-acceptance.md.
 - Known limit seen: at AX5 the "Export quality" value truncates ("108…aster)"), the same Picker style as Clip quality.
+
+## Highlight reel — 2026-12-08, "Courtside Tests" (iPhone 17 Pro) and "Courtside Tests SE" (iPhone SE 3rd gen), iOS 27
+Decision 0038. Installed over the existing data on each Simulator; 7 more plays were marked in one game on each to have
+8+ clips. Saved reels were read back from the Simulator's Photos library with AVFoundation; frames were inspected in a
+temporary folder and not kept.
+- **8-clip reel, one game (SE, landscape 1280×720 60 fps test video):** Make Reel → Select All → editor. Opening title
+  defaulted to the game title; label switch off; length 1:45 (8 × 13 s + 1.5 s title) with the "Longer than 60 seconds"
+  warning. 9:16, Save to Photos: "Finding the action… clip 1 of 8" (no saved scans; about 22 s for all 8), then the
+  render. Result 105.5 s, 1080×1920, with audio. Title card first; each clip at Medium framing over its blurred copy,
+  following the moving dot; mark on clips, not on the card; clips in game order.
+  **Render time** about 4 min 18 s for 1:45 of 9:16. **Peak memory** (app RSS sampled each second) 588 MB, settling
+  around 270–380 MB.
+- **2-game recap (Pro):** Make Recap → 3 clips from "vs Portr" (portrait, imported) and both clips of "vs Lakers"
+  (imported, 4K, two parts) added later through "Add or Remove Clips": kept clips stayed in place, new ones followed in
+  game order. Rows show the game, and "Part 1 · 0:00" for a multi-part game. Touch-and-hold dragged Lakers Part 1 to the
+  top. Title "Highlights"; label switch on; End card SnagPlay; 16:9. Result 52.2 s (1.5 + 3 × 13 + 2 × 5.09 + 1.5),
+  1920×1080 (Export quality 1080p caps the 4K source), with audio. Portrait clips fitted over a blurred fill; "vs Lakers"
+  and "vs Portr" labels on their clips; SnagPlay card last. **Render time** about 2 min 5 s; **peak memory** 727 MB at
+  the start of the render, then 450–640 MB.
+- **Temporary files:** tmp/Exports and tmp/ReelMusic empty on both after saving.
+- **Layout fixes made during this check:** "Make Recap" shows as text (the toolbar was showing only its icon); the Save
+  and Share buttons no longer squeeze Share to an icon on the SE and stack and wrap at large text, capped at AX2; the
+  remove buttons line up; multi-part clips show their part.
+- **Largest text (Pro, AX5):** Make Recap fits; picker and editor rows put the details under the thumbnail at full
+  width; Save / Share stacked. The Sound and End card pickers put their label above the value (the system's menu-picker
+  layout, as elsewhere in the app).
+- **Not checked here:** adding music through the Files picker (covered by `ReelTests`, which copies a track in, checks
+  the trim and fade and that it's removed); phone render times; posting to Instagram/TikTok/YouTube; the Mac. See
+  device-acceptance.md.
+- Pre-existing, not changed: at AX5 the games list rows truncate the title and wrap the "Recorded" badge.
