@@ -184,9 +184,11 @@ Device: founder's son's iPhone (confirmed 2026-10-07).
 
 ## The Mac build ([decision 0040](../decisions/0040-mac-admin-app.md)) — on the founder's Mac, run from Xcode
 In Xcode, pick the **Courtside** scheme and **My Mac** as the destination, then Run (⌘R). It signs to run locally, so no
-account or team is needed. Its library is separate from the phone's, and is the one the "Designed for iPhone" run made.
-- [ ] **Window:** it opens at a comfortable size (about 1200×820) the first time. Drag a corner smaller and larger: it
-      stops at a minimum (800×600) and the screens follow the window. Quit and reopen: the size you left is kept
+account or team is needed. Its library (`maccatalyst.com.awave.courtside`) starts empty: games from the phone or from
+earlier "Designed for iPhone" runs must be imported again.
+- [ ] **Window:** it opens at a comfortable size (about 1150×770 on screen). Drag a corner smaller and larger: it stops
+      at a minimum (about 690×500) and the screens follow the window. Go into a game and back: the size you set stays.
+      Quit and reopen: it opens at the comfortable size again
 - [ ] **Nothing sideways or cut off:** the Games list, a game page, a clip, the marking screen and Find Moments all
       stay upright and fill the window. Close the marking screen: the Games list is still upright (the old bug)
 - [ ] **Recording hidden:** no Record a Game on the empty list, no Record Game under Add Game, no Record Part N under

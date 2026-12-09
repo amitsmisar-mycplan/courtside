@@ -41,7 +41,7 @@ manual-testing device: don't build to it, install on it, or run tests on it. 'Co
 
 - **Build order.** Steps 1–5 are done. A device is confirmed (2026-10-07, founder's son's iPhone), so step 6 (recording) is unblocked — first install and verify steps 1–5 on the device, then build step 6.
 - The app is named **SnagPlay** (decision 0036, provisional); the code and project name is still Courtside. User-visible text uses `AppInfo.name`, never a literal.
-- Bundle ID is `com.awave.courtside` (decision 0010). The Simulator app ID changed with it, so the old `com.example.courtside` Simulator data is a separate app.
+- Bundle ID is `com.awave.courtside` (decision 0010); the Mac build is `maccatalyst.com.awave.courtside` (0040). The Simulator app ID changed with it, so the old `com.example.courtside` Simulator data is a separate app.
 - iOS 17 minimum, Swift 5 language mode, SwiftUI + SwiftData, iPhone app plus a founder-only Mac Catalyst build
   (decision 0040), **no third-party dependencies**. The iPad device family is enabled only for Catalyst; no iPad
   layouts, testing or release. Mac differences go through `Platform` (`App/Platform.swift`), never scattered checks.

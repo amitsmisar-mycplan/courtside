@@ -49,12 +49,19 @@ for the founder only.
 - **Project:** Mac Catalyst on (`SUPPORTS_MACCATALYST`, macOS 14 minimum, the iPad family). "Designed for iPhone" is
   off, so "My Mac" means the Catalyst build. The iPad family and the Mac's signing settings apply **only to the Mac
   SDK** (`[sdk=macosx*]`): the iPhone build keeps device family 1 (iPhone), Automatic signing, its bundle ID, display
-  name and Info.plist, so iPad isn't even a side effect. The Mac build keeps the bundle ID `com.awave.courtside`.
+  name and Info.plist, so iPad isn't even a side effect.
+- **Its own bundle ID (founder, 2026-12-09):** the Mac build is `maccatalyst.com.awave.courtside`
+  (`DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER`); the iPhone stays `com.awave.courtside`. Found while testing: with the
+  iPhone's ID, the Mac build and its tests opened the container of the founder's "Designed for iPhone" runs, which holds
+  his real Mac library (1 game, 11 parts). Nothing in it was lost or changed (every file checked), but tests must not run
+  beside real footage. **Known limit:** the test suite runs inside the app, so Mac test runs share the Mac build's own
+  library; once real games are imported there, tests run beside them (as on the phone's Simulators, but this is a real
+  library). Separate test storage is a later step.
 - **Signing:** the Mac build signs to run locally (ad hoc, no team). No team ID, certificate or account is in the repo,
   and the founder's local `DEVELOPMENT_TEAM` lines don't affect it. The scripted Mac test command works on any Mac.
 - **Sandbox:** the Mac build has the App Sandbox (`Courtside/CourtsideMac.entitlements`: sandbox, user-selected files,
-  Photos), so its library is in the app's container under `~/Library/Containers` (a folder macOS names by an ID). It is
-  the same container the "Designed for iPhone" run used, so a library made there appears in the Mac build. Without the sandbox "Documents" would be the
+  Photos), so its library is in `~/Library/Containers/maccatalyst.com.awave.courtside`, empty to start. The library
+  made by "Designed for iPhone" runs stays in its own container, untouched; its games must be re-imported. Without the sandbox "Documents" would be the
   founder's own ~/Documents, so the app refuses to start unsandboxed (`Platform.hasPrivateStorage`), before writing any file.
 - **One helper:** `App/Platform.swift` answers every Mac question (`canRecord`, `controlsDevice`, `keepsGameVideos`).
   On the Mac: orientation locks and window rotation, auto-lock, brightness and haptics are skipped; Record a Game,
@@ -62,5 +69,10 @@ for the founder only.
 - **Footage:** a part's video never expires on the Mac (`GamePart.videoExpiry(keepingEveryVideo:)`), so launch cleanup
   never deletes it and the game page shows no "kept until" date. The keep-or-delete prompt after making clips stays:
   it's the founder's explicit delete. Orphan recovery is unchanged and the same on both.
-- **Window:** resizable, at least 800×600, opened at 1200×820 the first time (`App/MacWindow.swift`); macOS remembers
-  the size after that. The existing iPhone screens fill it; no split view yet.
+- **Window:** resizable, never smaller than 900×650, opened at 1500×1000 on every launch, capped at 90% of the screen
+  (`App/MacWindow.swift`). Sizes are UIKit points, which "Scaled to match iPad" shows at 77%: about 690×500 and
+  1150×770 on screen (1226×786 on a 14-inch MacBook Pro). macOS doesn't keep a Catalyst window's size between launches.
+  The existing iPhone screens fill it; no split view yet.
+- **Rotation on the Mac:** the Mac's HEVC encoder writes a portrait video's rotation into the pixels (identity transform,
+  width and height swapped) where the iPhone keeps it as the track's transform. Both display upright (checked by
+  rendering a frame); the two rotation tests now accept either form and still fail on anything sideways.

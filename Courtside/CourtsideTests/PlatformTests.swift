@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Courtside
 
@@ -36,3 +37,26 @@ final class PlatformTests: XCTestCase {
         AppDelegate.orientationMask = before
     }
 }
+
+#if targetEnvironment(macCatalyst)
+/// The real window of the app the suite runs in.
+@MainActor
+final class MacWindowTests: XCTestCase {
+    func testTheWindowResizesButNotBelowTheMinimum() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        MacWindow.configure()
+        let origin = scene.effectiveGeometry.systemFrame.origin
+
+        scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(origin: origin, size: CGSize(width: 300, height: 300)))) { _ in }
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        let small = scene.effectiveGeometry.systemFrame.size
+        XCTAssertGreaterThanOrEqual(small.width, MacWindow.minimumSize.width - 1, "\(small)")
+        XCTAssertGreaterThanOrEqual(small.height, MacWindow.minimumSize.height - 1, "\(small)")
+
+        let large = CGSize(width: 1200, height: 800)
+        scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(origin: origin, size: large))) { _ in }
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        XCTAssertEqual(scene.effectiveGeometry.systemFrame.size.width, large.width, accuracy: 2)
+    }
+}
+#endif
