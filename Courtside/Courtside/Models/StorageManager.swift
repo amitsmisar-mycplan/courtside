@@ -1,7 +1,9 @@
 import AVFoundation
 import Foundation
+import ImageIO
 import OSLog
 import SwiftData
+import UniformTypeIdentifiers
 
 /// The only place that builds file URLs. Models store relative filenames; paths are rebuilt
 /// here at read time because the app container path changes between installs.
@@ -47,9 +49,15 @@ enum StorageManager {
             .appending(path: "MotionScans", directoryHint: .isDirectory)
     }
 
+    /// Organizers' logos for the end card (decision 0037): copies the app owns, one per organizer at most.
+    static var organizersDirectory: URL {
+        documentsDirectory.appending(path: "Organizers", directoryHint: .isDirectory)
+    }
+
     /// Creates the directories and excludes game/clip storage from iCloud backup.
     static func prepareDirectories() {
-        for directory in [gamesDirectory, clipsDirectory, thumbnailsDirectory, exportsDirectory, momentScansDirectory, motionScansDirectory] {
+        for directory in [gamesDirectory, clipsDirectory, thumbnailsDirectory, exportsDirectory, momentScansDirectory,
+                          motionScansDirectory, organizersDirectory] {
             do {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             } catch {
@@ -323,6 +331,79 @@ enum StorageManager {
         return part
     }
 
+    // MARK: Organizers (decision 0037)
+
+    /// Logos are stored at most this many pixels on the long side: plenty for a 4K end card.
+    static let organizerLogoMaxPixels = 1024
+
+    static func organizerLogoURL(filename: String) -> URL {
+        organizersDirectory.appending(path: filename)
+    }
+
+    /// Copies a picked image into app storage as a PNG (transparency kept, metadata dropped, scaled
+    /// down to `organizerLogoMaxPixels`) and returns its filename. Written aside first, so a failure
+    /// leaves nothing behind. Throws when the data isn't an image.
+    static func saveOrganizerLogo(_ data: Data) throws -> String {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: organizerLogoMaxPixels,
+              ] as CFDictionary)
+        else { throw OrganizerLogoError.notAnImage }
+        try? FileManager.default.createDirectory(at: organizersDirectory, withIntermediateDirectories: true)
+        let filename = "logo-\(UUID().uuidString).png"
+        let destination = organizerLogoURL(filename: filename)
+        let partial = partialURL(for: destination)
+        guard let writer = CGImageDestinationCreateWithURL(partial as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+            throw OrganizerLogoError.notAnImage
+        }
+        CGImageDestinationAddImage(writer, image, nil)
+        guard CGImageDestinationFinalize(writer) else {
+            removeFile(at: partial)
+            throw OrganizerLogoError.notAnImage
+        }
+        do {
+            try moveReplacing(partial, to: destination)
+        } catch {
+            removeFile(at: partial)
+            throw error
+        }
+        return filename
+    }
+
+    /// Copies an image picked in Files. Access to the file is opened and closed here; the app keeps
+    /// its own copy, never a reference.
+    static func saveOrganizerLogo(fromFile url: URL) throws -> String {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        return try saveOrganizerLogo(Data(contentsOf: url))
+    }
+
+    static func removeOrganizerLogo(filename: String) {
+        removeFile(at: organizerLogoURL(filename: filename))
+    }
+
+    /// Removes the organizer's logo, then the organizer. Games and clips aren't linked to organizers.
+    @MainActor static func deleteOrganizer(_ organizer: Organizer, in context: ModelContext) {
+        if let logo = organizer.logoFilename { removeOrganizerLogo(filename: logo) }
+        context.delete(organizer)
+        save(context)
+    }
+
+    /// Removes logo files no organizer uses (an edit cut short by the app closing). Run at launch,
+    /// apart from `performLaunchCleanup` so stores without organizers (tests) never fetch them.
+    /// `directory` is for tests.
+    @MainActor static func removeUnusedOrganizerLogos(in context: ModelContext, directory: URL = organizersDirectory) {
+        guard let organizers = try? context.fetch(FetchDescriptor<Organizer>()) else { return }
+        let used = Set(organizers.compactMap(\.logoFilename))
+        for url in (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        where !used.contains(url.lastPathComponent) {
+            log.info("Removing unused organizer logo \(url.lastPathComponent)")
+            removeFile(at: url)
+        }
+    }
+
     // MARK: Parts migration (decision 0022)
 
     /// Copies the database files once, before the parts schema first opens them, so the data from
@@ -521,4 +602,10 @@ enum StorageManager {
             log.error("Save failed: \(error.localizedDescription)")
         }
     }
+}
+
+enum OrganizerLogoError: LocalizedError {
+    case notAnImage
+
+    var errorDescription: String? { "That file isn't a picture \(AppInfo.name) can use. Try a PNG or JPEG." }
 }

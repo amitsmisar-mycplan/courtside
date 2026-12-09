@@ -11,7 +11,8 @@ struct CourtsideApp: App {
         // Before the parts schema first opens the store (decision 0022).
         StorageManager.backUpStoreBeforeParts(storeURL: ModelConfiguration().url)
         do {
-            container = try ModelContainer(for: Game.self, GamePart.self, Mark.self, Clip.self, SuggestedMoment.self, Player.self)
+            container = try ModelContainer(for: Game.self, GamePart.self, Mark.self, Clip.self, SuggestedMoment.self, Player.self,
+                                           Organizer.self)
         } catch {
             fatalError("Could not open the game database: \(error)")
         }
@@ -21,6 +22,7 @@ struct CourtsideApp: App {
         // launch maintenance mustn't race them (it would "recover" test videos as games).
         guard !AppEnvironment.isUnitTesting else { return }
         StorageManager.performLaunchCleanup(in: container.mainContext)
+        StorageManager.removeUnusedOrganizerLogos(in: container.mainContext)
         let context = container.mainContext
         Task { await StorageManager.recoverRecordings(in: context) }
     }

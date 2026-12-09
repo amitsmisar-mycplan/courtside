@@ -26,7 +26,7 @@ Encoding a quarter of the pixels is ~2.7× faster.
 - **Nothing else changes.** Clips themselves, slow-mo renders and trims are untouched (still HEVC Highest Quality).
   Without a label, Original and Share keep the instant fast path (the clip file itself) and unlabelled Vertical keeps
   HEVC Highest Quality.
-- **Setting "Labelled clip quality"** in Settings → Game labels: "1080p (faster)" (default) or "Full quality", which is
+- **Setting "Labelled clip quality"** (since [0037](0037-organizer-branding.md): "Export quality" in Settings → Exports, covering the mark and end card too) in Settings → Game labels: "1080p (faster)" (default) or "Full quality", which is
   exactly the behavior before this decision. Greyed out while the label is Off.
 - **Same pipeline.** `ExportPlan.maxLongSide` carries the cap; `ExportComposer` sizes the canvas from it; the preset is
   chosen inside `ClipExtractor.exportForSharing`. Still one export path, serial, never passthrough.

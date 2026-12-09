@@ -43,9 +43,10 @@ enum ExportFormat: String, CaseIterable, Identifiable {
     static let verticalRenderSize = CGSize(width: 1080, height: 1920)
 }
 
-/// One per-frame drawing step, applied in order on top of the layout: the game label now
-/// (`LabelStep`, drawn by `TimedOverlay`), the watermark (feature 7) later. `canvas` is the output
-/// frame, origin bottom-left as in Core Image; `time` is seconds into the exported video.
+/// One per-frame drawing step, applied in order on top of the layout: the game label (`LabelStep`)
+/// and the SnagPlay mark (`WatermarkStep`), both drawn by `TimedOverlay`. `canvas` is the output
+/// frame, origin bottom-left as in Core Image; `time` is seconds into the exported video. Steps
+/// draw over the content only, never over the end card.
 protocol ExportFrameStep: Sendable {
     /// Called once before the first frame, with the output size and length, so a step can draw what
     /// it needs once (a label image) and time itself by the final length. Defaults to `self`.
@@ -61,12 +62,15 @@ extension ExportFrameStep {
 ///
 /// 1. **Source** — the file to start from: the clip, or its rendered slow-mo version (feature 9's
 ///    output is a file today; a slow-mo *step* would build an `AVComposition` from this source).
-/// 2. **Timeline** — reserved for steps that change length, such as an end card (feature 7). None yet.
+/// 2. **Timeline** — steps that change length: the end card adds `EndCard.duration` after the
+///    content (decision 0037).
 /// 3. **Layout** — the output frame: as-is, or vertical with a blurred background, zoomed and
 ///    aimed for landscape clips (decision 0024), the aim gliding between points (decision 0028).
-/// 4. **Frame steps** — drawn over each laid-out frame: the game label (decision 0019), later the watermark.
-/// 5. **Export** — `ClipExtractor`, HEVC Highest Quality, never passthrough; labelled exports at
-///    "1080p (faster)" use the HEVC 1080p preset on a canvas capped at 1920 (decision 0021).
+/// 4. **Frame steps** — drawn over each laid-out frame: the game label (decision 0019) and the
+///    SnagPlay mark (decision 0037); then the end card over the added stretch.
+/// 5. **Export** — `ClipExtractor`, HEVC Highest Quality, never passthrough; exports that draw
+///    anything (label, mark or end card) at "1080p (faster)" use the HEVC 1080p preset on a canvas
+///    capped at 1920 (decisions 0021 and 0037).
 struct ExportPlan {
     var source: URL
     var format: ExportFormat
@@ -78,9 +82,11 @@ struct ExportPlan {
     /// Vertical only: the aim over time, in seconds of `source` (decision 0028). Nil holds
     /// `verticalFraming`'s single aim for the whole clip, as before; set only when the aim moves.
     var aimPath: AimPath? = nil
+    /// The closing card, or nil for none (decision 0037).
+    var endCard: EndCard? = nil
 
     /// True when the output would be the source file unchanged, so it can be saved without re-encoding.
-    var isUnchangedSource: Bool { format == .original && frameSteps.isEmpty }
+    var isUnchangedSource: Bool { format == .original && frameSteps.isEmpty && endCard == nil }
 
     /// The 1080p cap: 1920 on the long side.
     static let cappedLongSide: CGFloat = 1920
@@ -96,14 +102,15 @@ struct ExportPlan {
 }
 
 extension ExportPlan {
-    /// A clip's plan as Save to Photos and Share build it: the game label as a frame step when one
-    /// applies, capped at 1080p when it does and the quality setting says so. Without a label nothing
-    /// changes: the fast path and unlabelled Vertical keep today's quality.
+    /// A clip's plan as Save to Photos and Share build it: the game label and the SnagPlay mark as
+    /// frame steps when they apply, the end card when one is picked, capped at 1080p when anything is
+    /// drawn and the quality setting says so. With none of them nothing changes: the fast path and
+    /// plain Vertical keep today's quality.
     /// `framing` and `aim` apply to Vertical only and are ignored for Original. An aim that never
     /// moves (one point) becomes `framing`'s center, so it exports exactly as a single aim did.
     init(
         source: URL, format: ExportFormat, label: LabelStep.LabelText?, quality: LabelledExportQuality = .full,
-        framing: VerticalFraming? = nil, aim: AimPath? = nil
+        framing: VerticalFraming? = nil, aim: AimPath? = nil, watermark: Bool = false, endCard: EndCard? = nil
     ) {
         var framing = format == .vertical ? framing : nil
         var path = framing == nil ? nil : aim
@@ -111,13 +118,15 @@ extension ExportPlan {
             if let first = fixed.keys.first { framing?.center = first.center }
             path = nil
         }
+        let steps: [ExportFrameStep] = (label.map { [LabelStep(label: $0)] } ?? []) + (watermark ? [WatermarkStep()] : [])
         self.init(
             source: source,
             format: format,
-            frameSteps: label.map { [LabelStep(label: $0)] } ?? [],
-            maxLongSide: label != nil && quality == .hd1080 ? Self.cappedLongSide : nil,
+            frameSteps: steps,
+            maxLongSide: (!steps.isEmpty || endCard != nil) && quality == .hd1080 ? Self.cappedLongSide : nil,
             verticalFraming: framing,
-            aimPath: path
+            aimPath: path,
+            endCard: endCard
         )
     }
 }

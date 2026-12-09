@@ -593,3 +593,28 @@ without deleting it.
   Open Settings, on both phones. Open Settings showed the system "◀ SnagPlay" back link; the Simulator's Settings app
   has no per-app page, so "Settings → SnagPlay" is a device check.
 - **In-app Settings** never named the app and still doesn't. No "Courtside" seen on any screen visited.
+
+## Organizer branding — 2026-12-08, "Courtside Tests" (iPhone 17 Pro) and "Courtside Tests SE" (iPhone SE 3rd gen), iOS 27
+Decision 0037. Installed over the existing data on each Simulator. Exported videos were read back from the Simulator's
+Photos library with AVFoundation; frames were inspected locally and not kept.
+- **Settings → Exports:** "SnagPlay mark on exports" (on), "Export quality", Organizers, and the footer, on both phones.
+- **Organizer (Pro):** added "Hoops League" with a tagline, website, orange card color and a logo from Photos. The editor
+  preview showed the logo on the color. The store row had the relative logo filename and color `F06B21`; the file was
+  in Documents/Organizers.
+- **Organizer at the largest text size (SE, AX5):** a long name ("Northwest Regional Invitational Tournament"), no logo.
+  The list, the editor and the Save to Photos "End card" row (stacked) wrap; the menu shows the full name.
+- **End card remembered:** reopening Save to Photos kept the last choice on both phones.
+- **Vertical + organizer card (Pro, 4K 5 s source):** 6.60 s video (5.0 + 1.5 s card, plus frame rounding), audio 5.01 s
+  (card silent), 1080×1920. The card showed logo, name, tagline, website and "Made with SnagPlay"; the mark sat lower
+  left above the label. Render about 2–2.5 min in the Simulator.
+- **Original + organizer card (Pro):** 6.60 s, audio 5.01 s, 1920×1080 (Export quality 1080p). Wide card centered;
+  the mark lower right during the play, not on the card.
+- **Original + SnagPlay card (SE, portrait 13 s source):** 14.52 s, audio 12.97 s, 720×1280. Dark SnagPlay card; mark in
+  the tall position.
+- **Progress title at AX5 (SE):** "Making video with mark…" wraps instead of truncating (fixed during this check).
+- **Delete:** swipe-delete (Pro) and the editor's Delete Organizer (SE) both asked first ("Its logo is removed from the
+  app…"); afterwards no organizer rows and an empty Organizers folder on both. A remembered choice pointing to a deleted
+  organizer falls back to None.
+- **Data untouched:** Pro 5 games, 6 parts, 3 marks, 3 clips; SE 2 / 2 / 2 / 2, before and after.
+- **Not checked here:** posting to Instagram/TikTok, a logo from Files, phone export times; see device-acceptance.md.
+- Known limit seen: at AX5 the "Export quality" value truncates ("108…aster)"), the same Picker style as Clip quality.
