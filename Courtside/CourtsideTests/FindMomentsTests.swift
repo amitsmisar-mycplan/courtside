@@ -261,8 +261,13 @@ final class FindMomentsTests: XCTestCase {
             signal.cheer(at: second, height: 0.15 + 0.004 * Double(index))
         }
         let found = signal.pick()
-        XCTAssertEqual(found.count, 20, "20 per hour")
-        XCTAssertGreaterThan(found.map(\.seconds).min() ?? 0, 2600, "the strongest are kept")
+        // 20 per hour, counted per 10-minute slice and rounded up: 4 in each (decision 0039).
+        XCTAssertEqual(found.count, 24)
+        for start in stride(from: 0.0, to: 3600, by: 600) {
+            let inSlice = found.map(\.seconds).filter { $0 >= start && $0 < start + 600 }
+            XCTAssertEqual(inSlice.count, 4, "slice from \(start): \(inSlice)")
+            XCTAssertGreaterThan(inSlice.min() ?? 0, start + 400, "each slice keeps its strongest")
+        }
         XCTAssertEqual(found.map(\.seconds), found.map(\.seconds).sorted(), "in time order")
 
         // One per started 3 minutes: a 5-minute video gets 2, a 1-minute video 1.
@@ -273,6 +278,139 @@ final class FindMomentsTests: XCTestCase {
         minute.cheer(at: 10)
         minute.cheer(at: 40)
         XCTAssertEqual(minute.pick().count, 1)
+    }
+
+    // MARK: Ten-minute slices (decision 0039)
+
+    /// The picker as it was before slices: one cap for the whole video, strongest first.
+    private var wholeVideoCap: MomentPicker.Settings {
+        var settings = MomentPicker.Settings()
+        settings.sliceLength = .max
+        return settings
+    }
+
+    /// 70 minutes: the first hour full of cheers that all hit the classifier's ceiling, the last
+    /// 10 minutes real but weaker cheers (a noisier crowd lifts less above its floor), as in the
+    /// Edison game.
+    private func endOfGameSignal() -> Synthetic {
+        var signal = Synthetic(seconds: 4200)
+        for second in stride(from: 30, to: 3570, by: 45) {
+            signal.cheer(at: second, height: 1.5, louder: 3)
+            for i in second..<(second + 5) { signal.reaction[i] = min(1, signal.reaction[i]) }
+        }
+        for second in stride(from: 3640, to: 4180, by: 70) { signal.cheer(at: second, height: 0.4, louder: 2) }
+        return signal
+    }
+
+    func testLastMinutesOfALongGameGetTheirOwnSuggestions() {
+        let signal = endOfGameSignal()
+        let before = MomentPicker.pick(reaction: signal.reaction, loudness: signal.loudness, avoiding: [], settings: wholeVideoCap)
+        XCTAssertEqual(before.count, 24)
+        XCTAssertTrue(before.allSatisfy { $0.seconds < 3600 }, "the bug: the early ceiling cheers took every place")
+
+        let found = signal.pick()
+        let last = found.map(\.seconds).filter { $0 >= 3600 }
+        XCTAssertEqual(last.count, 4, "the last slice keeps its own strongest: \(last)")
+        // The total stays near the old cap: 4 per 10 minutes is 28 for 70 minutes, against 24.
+        let slices = MomentPicker.slices(count: 4200)
+        XCTAssertEqual(slices.map(\.limit), [4, 4, 4, 4, 4, 4, 4])
+        XCTAssertEqual(found.count, 28)
+        XCTAssertLessThan(found.count, before.count + slices.count)
+        XCTAssertEqual(found.map(\.seconds), found.map(\.seconds).sorted(), "in time order")
+        for (a, b) in zip(found, found.dropFirst()) { XCTAssertGreaterThanOrEqual(b.seconds - a.seconds, 20) }
+    }
+
+    func testSliceSizes() {
+        let settings = MomentPicker.Settings()
+        func shape(_ n: Int) -> [String] { MomentPicker.slices(count: n).map { "\($0.range.lowerBound)-\($0.range.upperBound):\($0.limit)" } }
+        // Under 10 minutes: one slice, the old cap (one per started 3 minutes, at least one).
+        XCTAssertEqual(shape(60), ["0-60:1"])
+        XCTAssertEqual(shape(540), ["0-540:3"])
+        XCTAssertEqual(shape(600), ["0-600:4"])
+        // The last slice may be shorter; 2 minutes or more gets at least one place.
+        XCTAssertEqual(shape(4131), ["0-600:4", "600-1200:4", "1200-1800:4", "1800-2400:4", "2400-3000:4", "3000-3600:4", "3600-4131:3"])
+        XCTAssertEqual(shape(1320), ["0-600:4", "600-1200:4", "1200-1320:1"])
+        // Under 2 minutes, it joins the slice before: the final buzzer is still in a slice with room.
+        XCTAssertEqual(shape(1290), ["0-600:4", "600-1290:4"])
+        XCTAssertEqual(settings.sliceLength, 600)
+    }
+
+    func testShortVideosPickAsBefore() {
+        for seconds in [60, 300, 540, 599, 600] {
+            var signal = Synthetic(seconds: seconds)
+            for (index, second) in stride(from: 15, to: seconds - 10, by: 25).enumerated() {
+                signal.cheer(at: second, height: 0.1 + 0.03 * Double(index % 7), louder: 1 + Double(index % 3))
+            }
+            let old = MomentPicker.pick(reaction: signal.reaction, loudness: signal.loudness, avoiding: [], settings: wholeVideoCap)
+            XCTAssertFalse(old.isEmpty)
+            XCTAssertEqual(signal.pick(), old, "\(seconds) s")
+            XCTAssertEqual(signal.pick(avoiding: [old[0].seconds]), MomentPicker.pick(
+                reaction: signal.reaction, loudness: signal.loudness, avoiding: [old[0].seconds], settings: wholeVideoCap))
+        }
+    }
+
+    func testSpacingAndMarksHoldAcrossASliceBoundary() {
+        // 20 minutes: two slices. A strong cheer at 590 and a weaker one at 605, either side of 600.
+        var signal = Synthetic(seconds: 1200)
+        signal.cheer(at: 588, height: 0.4)
+        signal.cheer(at: 603, height: 0.25)
+        signal.cheer(at: 898, height: 0.2)
+        assertNear(times(signal.pick()), [590, 900], within: 1)
+
+        // A mark at 596, in the first slice, still clears 605 in the second.
+        var marked = Synthetic(seconds: 1200)
+        marked.cheer(at: 603, height: 0.4)
+        marked.cheer(at: 898, height: 0.2)
+        assertNear(times(marked.pick(avoiding: [596])), [900], within: 1)
+        assertNear(times(marked.pick(avoiding: [580])), [605, 900], within: 1)
+    }
+
+    func testTiesAtTheCeilingAreDecidedTheSameWayEveryTime() {
+        // Three minutes: one place. Two cheers at the classifier's ceiling on a perfectly flat
+        // floor score the same on crowd reaction.
+        func flat(louder: [Int: Double]) -> Synthetic {
+            var signal = Synthetic(seconds: 180)
+            signal.reaction = Array(repeating: 0.03, count: 180)
+            signal.loudness = Array(repeating: -22, count: 180)
+            for (second, dB) in louder {
+                for i in second..<(second + 5) {
+                    signal.reaction[i] = 1
+                    signal.loudness[i] += dB
+                }
+            }
+            return signal
+        }
+        // The louder one wins, even though it's later.
+        let louderLater = flat(louder: [40: 2, 120: 4])
+        assertNear(times(louderLater.pick()), [121], within: 1)
+        // Equally loud: the earlier one, every time.
+        let even = flat(louder: [40: 3, 120: 3])
+        let first = even.pick()
+        assertNear(times(first), [41], within: 1)
+        for _ in 0..<5 { XCTAssertEqual(even.pick(), first) }
+
+        // The same across a long game: the same 28 every time.
+        let long = endOfGameSignal()
+        let once = long.pick()
+        XCTAssertEqual(long.pick(), once)
+    }
+
+    func testScanAgainOfALongGameKeepsDecisionsInEverySlice() {
+        let signal = endOfGameSignal()
+        let first = signal.pick()
+        let lastSlice = first.filter { $0.seconds >= 3600 }.map(\.seconds)
+        // The founder accepted the first of the last slice (now a mark) and dismissed the second.
+        let mark = lastSlice[0], dismissed = lastSlice[1]
+        let again = MomentPicker.pick(reaction: signal.reaction, loudness: signal.loudness,
+                                      avoiding: [mark], decided: [mark, dismissed])
+        let settings = MomentPicker.Settings()
+        for moment in again {
+            XCTAssertGreaterThanOrEqual(abs(moment.seconds - mark), settings.markClearance)
+            XCTAssertGreaterThanOrEqual(abs(moment.seconds - dismissed), settings.spacing)
+        }
+        // Decided moments don't spend the slice's places: the last slice still gets 4 new ones.
+        XCTAssertEqual(again.filter { $0.seconds >= 3600 }.count, 4, "\(again.map(\.seconds))")
+        XCTAssertEqual(again.count, 28)
     }
 
     func testEachSuggestionSaysWhatItHeard() {

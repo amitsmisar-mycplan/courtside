@@ -648,3 +648,24 @@ temporary folder and not kept.
   the trim and fade and that it's removed); phone render times; posting to Instagram/TikTok/YouTube; the Mac. See
   device-acceptance.md.
 - Pre-existing, not changed: at AX5 the games list rows truncate the title and wrap the "Recorded" badge.
+
+## Find Moments per 10-minute slice — 2026-12-09, "Courtside Tests" (iPhone 17 Pro) and "Courtside Tests SE", iOS 27
+Decision 0039. A generated 70-minute video (640×360 solid color, no people): pink-noise crowd with a loud 4 s burst
+every 45 s for the first hour and quieter bursts every 70 s in the last 10 minutes. It was made with ffmpeg in a scratch
+folder, added to each Simulator's Photos and imported through Add Game → Import from Photos. Not in the repo.
+- **Before vs after on the same numbers** (`FindMomentsTailDiagnostics` on the file; its selection equals
+  `MomentPicker.pick`): the old whole-video limit chose 24, **0 of them in the last 6 minutes**. Slices:
+  28 (4 per slice), **4 after 60:00**: 60:42, 64:12, 66:32, 67:42. Listening took 23 s.
+- **Pro, Find Moments:** "28 to review"; the end of the list shows 1:04:12, 1:06:32, 1:07:42. The saved suggestions
+  (read from a copy of the store) were exactly the harness's 28.
+- **SE, Find Moments:** the same 28, the same times. "Review 28 Moments" on the game page.
+- **Pro, Scan Again with decisions in the last slice:** accepted 1:07:42 (a mark), dismissed 1:00:42, then "⋯" →
+  Scan Again → confirm. After: the accepted one and its mark unchanged, the dismissed one still dismissed and nothing
+  within 20 s of it, and the last slice again has 4 waiting (1:04:12, 1:05:22, 1:06:32, 1:08:52): decided moments
+  didn't use up its places. 28 waiting in all, header "28 to review · 1 added". Done → "1 clip ready", clip
+  1:07:32–1:07:45.
+- **Cleanup:** the test game deleted in the app on both (Keep at the full-video prompt, then delete the game). Back to
+  5 games on the Pro and 2 on the SE, no suggestions, no saved scans, no new files in the app container. The generated
+  video is still in each Simulator's Photos library.
+- **Not checked here:** the Edison game (a Scan Again on the phone; device-acceptance.md), real crowd sound, phone
+  listening time.

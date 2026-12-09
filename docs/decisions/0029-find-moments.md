@@ -52,7 +52,8 @@ threshold can't work, so everything is measured against each video's own floor (
   - A suggestion must be a local peak at least **3 spreads** above the video's median score and at least 1.5.
   - **At least 20 s apart** (the stronger of two close ones wins), and **none within 13 s** (the default clip window,
     10 + 3) of an existing mark in that part.
-  - **At most 20 per hour** (one per started 3 minutes), the strongest kept, listed in time order.
+  - **At most 20 per hour** (one per started 3 minutes), the strongest kept, listed in time order. *Since
+    [0039](0039-find-moments-time-slices.md): counted per 10-minute slice, so a long game's last minutes get their share.*
   - The suggested time is the score's peak: the cheer just after the play. A mark there gets the usual 10 s before /
     3 s after, which covers the play.
 - **Data.** `SuggestedMoment` (part, seconds in the part's video, score, status pending/accepted/dismissed, the sound
@@ -120,3 +121,8 @@ before a ranking change couldn't get the new ranking. Founder's spec: a way to s
 - **Same for every part**, recorded, imported or mixed; nothing branches on `Game.source`. No schema change.
 - **Tradeoff:** a full re-listen takes as long as the first scan (about 0.3 s per minute of video in the Simulator).
   Keeping the sound numbers after a scan would make it instant but needs storage per part; not done.
+
+## Amendment — per-slice limit (2026-12-09)
+The per-hour limit is now applied to each 10-minute slice, strongest first within each, so the strongest cheers of a
+game's first hour can't take every place. Everything else above is unchanged. See
+[0039](0039-find-moments-time-slices.md).
