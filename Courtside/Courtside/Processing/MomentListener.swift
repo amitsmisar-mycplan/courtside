@@ -9,7 +9,7 @@ enum MomentListenerError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noAudio: "This video has no sound, so there's nothing to listen for."
-        case .unreadable: "Courtside couldn't read this video's sound."
+        case .unreadable: "\(AppInfo.name) couldn't read this video's sound."
         }
     }
 }

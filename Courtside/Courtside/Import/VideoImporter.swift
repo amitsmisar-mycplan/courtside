@@ -27,7 +27,7 @@ enum ImportError: LocalizedError {
         case .noVideoTrack:
             "That file doesn't contain any video."
         case .unreadable:
-            "Courtside can't read that video. Try a different file."
+            "\(AppInfo.name) can't read that video. Try a different file."
         }
     }
 }

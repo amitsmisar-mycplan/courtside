@@ -31,7 +31,7 @@ struct ProcessingView: View {
                 summary(
                     icon: "pause.circle",
                     title: "Paused",
-                    detail: "Courtside was in the background too long. Your clips will finish when you come back."
+                    detail: "\(AppInfo.name) was in the background too long. Your clips will finish when you come back."
                 )
             }
             Spacer()
@@ -109,7 +109,7 @@ struct ProcessingView: View {
                 Text("All clips").font(.caption).foregroundStyle(.secondary)
                 ProgressView(value: extractor.overallProgress)
             }
-            Text("Keep Courtside open until this finishes.")
+            Text("Keep \(AppInfo.name) open until this finishes.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

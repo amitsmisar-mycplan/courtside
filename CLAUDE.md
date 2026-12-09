@@ -33,6 +33,7 @@ manual-testing device: don't build to it, install on it, or run tests on it. 'Co
 ## Hard rules
 
 - **Build order.** Steps 1–5 are done. A device is confirmed (2026-10-07, founder's son's iPhone), so step 6 (recording) is unblocked — first install and verify steps 1–5 on the device, then build step 6.
+- The app is named **SnagPlay** (decision 0036, provisional); the code and project name is still Courtside. User-visible text uses `AppInfo.name`, never a literal.
 - Bundle ID is `com.awave.courtside` (decision 0010). The Simulator app ID changed with it, so the old `com.example.courtside` Simulator data is a separate app.
 - iOS 17 minimum, Swift 5 language mode, SwiftUI + SwiftData, iPhone only, **no third-party dependencies**.
 - **Never store absolute file URLs.** Models store relative filenames; `StorageManager` is the only thing that builds URLs.

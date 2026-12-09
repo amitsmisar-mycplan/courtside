@@ -16,9 +16,9 @@ enum RecordingError: LocalizedError {
         case .noCamera:
             "This device has no camera. Recording works on an iPhone; you can still import videos."
         case .cameraDenied:
-            "Courtside doesn't have permission to use the camera. Turn it on in Settings → Courtside."
+            "\(AppInfo.name) doesn't have permission to use the camera. Turn it on in Settings → \(AppInfo.name)."
         case .microphoneDenied:
-            "Courtside doesn't have permission to use the microphone. Turn it on in Settings → Courtside."
+            "\(AppInfo.name) doesn't have permission to use the microphone. Turn it on in Settings → \(AppInfo.name)."
         case .configurationFailed(let detail):
             "The camera couldn't be set up (\(detail))."
         case .alreadyRecording:

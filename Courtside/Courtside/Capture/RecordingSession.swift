@@ -203,7 +203,7 @@ final class RecordingSession {
 
     /// Leaving the screen (backgrounding) stops and saves, rather than risking the file.
     func handleBackground() async {
-        await stop(reason: "Recording stopped when Courtside left the screen. Everything up to that point is saved.")
+        await stop(reason: "Recording stopped when \(AppInfo.name) left the screen. Everything up to that point is saved.")
     }
 
     func checkDiskSpace() async {

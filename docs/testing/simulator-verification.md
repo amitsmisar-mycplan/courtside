@@ -576,3 +576,20 @@ run, then removed, and 'Courtside Tests'' own data put back. Nothing on 'iPhone 
 - **After:** 23 waiting (the per-hour limit), **3 in the last 6 minutes** (63:25, 64:18, 66:51; the first scan had 0).
   All 16 accepted and their 16 marks unchanged; **all 7 dismissed still dismissed, none suggested again** (no waiting
   suggestion within 20 s of one); none within 13 s of a mark; no two suggestions under 20 s apart; no saved scan left.
+
+
+## Display name SnagPlay — 2026-12-08, "Courtside Tests" (iPhone 17 Pro) and "Courtside Tests SE", iOS 27
+Decision 0036. The SnagPlay build was installed over the existing pre-rename ("Courtside") install on each Simulator,
+without deleting it.
+- **Data survives:** games, parts, marks and clips counted from a read-only copy of the store before and after, plus
+  the files in the app's folders. Pro: 5 games, 6 parts, 3 marks, 3 clips (7 game files, 6 clip files) before and
+  after. SE: 2 games, 2 parts, 2 marks, 2 clips (2 / 2 files) before and after. The games list showed every game.
+- **Home-screen name:** "SnagPlay" under the icon (SE home screen) and as Spotlight's Top Hit (Pro).
+- **Permission prompt** (permissions reset first): Save to Photos → "Allow "SnagPlay" to add photos and videos to your
+  photo library?" with "SnagPlay saves the clips you choose…", on both phones. The camera and microphone prompts
+  can't appear in the Simulator (no camera; the app shows "This device has no camera"); their text is checked by
+  `AppInfoTests`.
+- **Error notice:** Don't Allow → "SnagPlay can't save to Photos" / "Photos access is turned off for SnagPlay…" +
+  Open Settings, on both phones. Open Settings showed the system "◀ SnagPlay" back link; the Simulator's Settings app
+  has no per-app page, so "Settings → SnagPlay" is a device check.
+- **In-app Settings** never named the app and still doesn't. No "Courtside" seen on any screen visited.
