@@ -93,9 +93,9 @@ struct ExportSheet: View {
             }
         case .denied:
             ContentUnavailableView {
-                Label("Courtside can't save to Photos", systemImage: "photo.badge.exclamationmark")
+                Label("\(AppInfo.name) can't save to Photos", systemImage: "photo.badge.exclamationmark")
             } description: {
-                Text("Photos access is turned off for Courtside. Turn on \"Add Photos Only\" in Settings, then try again.")
+                Text("Photos access is turned off for \(AppInfo.name). Turn on \"Add Photos Only\" in Settings, then try again.")
             } actions: {
                 if let url = PhotoLibraryService.settingsURL {
                     Button("Open Settings") { openURL(url) }

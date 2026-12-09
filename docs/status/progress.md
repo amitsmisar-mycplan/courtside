@@ -185,6 +185,10 @@ again from the start and replaces only the suggestions still waiting; accepted o
 nothing new comes near them. The picker now skips decided moments before counting toward its limit. Built on
 `investigate/find-moments-tail`; the ranking itself is unchanged.
 
+**Display name: SnagPlay** ([0036](../decisions/0036-display-name-snagplay.md)). The home screen, Settings, the
+permission prompts and every in-app mention say SnagPlay (`AppInfo.name`). The bundle ID, project, code and storage stay
+"Courtside", so existing data carries over. Provisional, pending a trademark review. Built on `feature/rename-snagplay`.
+
 **Next action:** install on the iPhone, verify import/marking/clips/slow mo, then run a short recording test (docs/testing/device-acceptance.md → First install), then the 90-minute acceptance test.
 
 Remaining Simulator work before calling 1–5 fully verified: see [../testing/simulator-verification.md](../testing/simulator-verification.md#not-yet-verified).

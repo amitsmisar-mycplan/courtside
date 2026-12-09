@@ -11,7 +11,7 @@ struct PlaybackFailedNotice: View {
                 .font(.title)
             Text("This \(subject) can't be played right now")
                 .font(.headline)
-            Text("Nothing has been deleted. Close Courtside completely and open it again.")
+            Text("Nothing has been deleted. Close \(AppInfo.name) completely and open it again.")
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.8))
         }

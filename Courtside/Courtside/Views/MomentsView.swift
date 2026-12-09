@@ -73,7 +73,7 @@ struct MomentsView: View {
             notice(icon: "speaker.slash", title: "Couldn't find moments", detail: message, retry: true)
         case .cancelled where !session.hasResults:
             notice(icon: "pause.circle", title: "Stopped",
-                   detail: "What Courtside heard so far is kept. Find Moments again to pick up where it stopped.", retry: true)
+                   detail: "What \(AppInfo.name) heard so far is kept. Find Moments again to pick up where it stopped.", retry: true)
         default:
             if session.hasResults { results } else { listening }
         }
@@ -98,8 +98,8 @@ struct MomentsView: View {
                     .foregroundStyle(.secondary)
             }
             Text(session.finder.phase == .interrupted
-                 ? "Courtside was in the background too long. It carries on when you come back."
-                 : "Cheering and applause usually follow a good play. This runs on your iPhone; the sound isn't kept or sent anywhere. Keep Courtside open until it finishes.")
+                 ? "\(AppInfo.name) was in the background too long. It carries on when you come back."
+                 : "Cheering and applause usually follow a good play. This runs on your iPhone; the sound isn't kept or sent anywhere. Keep \(AppInfo.name) open until it finishes.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

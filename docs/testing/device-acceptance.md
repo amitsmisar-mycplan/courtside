@@ -3,6 +3,8 @@
 Device: founder's son's iPhone (confirmed 2026-10-07).
 
 ## First install — quick checks (~20 min)
+- [ ] The home screen says **SnagPlay** under the icon; Settings lists it as SnagPlay; the camera, microphone and Photos
+      prompts say SnagPlay; games and clips from before the rename are all still there ([0036](../decisions/0036-display-name-snagplay.md))
 - [ ] App installs and opens; import a Camera-app video; mark, make clips, slow mo (does the log show the H.264 fallback?)
 - [ ] Record Game: camera + microphone permission prompts appear once; preview is upright in both landscape directions
 - [ ] Record 2 minutes on a table: tap 3 marks, Refocus, Undo one, wait 30 s for the screen to dim, tap while dim
@@ -129,7 +131,7 @@ Device: founder's son's iPhone (confirmed 2026-10-07).
       every checked clip shows the chip
 - [ ] Settings → Players → My Player → your kid; the game page shows All / My Player / Untagged / each other player;
       My Player shows only their clips, Untagged only untagged ones
-- [ ] Close Courtside from the app switcher and reopen: the filter and My Player are as you left them
+- [ ] Close SnagPlay from the app switcher and reopen: the filter and My Player are as you left them
 - [ ] Settings → a player → Delete Player: their clips stay (untagged), nothing else changes
 - [ ] Largest text size: the Clip screen's tag moves under the time; rows show the tag (or "#7", or the dot); chips
       scroll sideways
@@ -140,7 +142,7 @@ Device: founder's son's iPhone (confirmed 2026-10-07).
 - [ ] After the first clip, switch to another app for 1 minute (use it; don't just lock the phone)
 - [ ] Return → the screen said "Paused" or kept going, then "Finishing your clips" and it continues by itself
 - [ ] Game page: one clip per mark, no duplicates, earlier clips play; the full game video is still there
-- [ ] Start again on another game, switch apps, then swipe Courtside away in the app switcher; reopen → "Finishing your
+- [ ] Start again on another game, switch apps, then swipe SnagPlay away in the app switcher; reopen → "Finishing your
       clips" opens by itself and makes only the missing clips
 - [ ] Tap Stop mid-run, close and reopen the app → nothing resumes by itself; "Make N Clips" waits on the game page
 - [ ] Slow Mo on the game's first clip (tap in the first 10 s): 0.5× is offered on 30 fps footage ([0018](../decisions/0018-frame-rate-from-frame-gaps.md))

@@ -137,7 +137,7 @@ final class MomentFinder {
             phase = .finished
         } catch {
             Self.log.error("Find Moments failed: \(error.localizedDescription)")
-            phase = .failed((error as? LocalizedError)?.errorDescription ?? "Courtside couldn't listen to this video.")
+            phase = .failed((error as? LocalizedError)?.errorDescription ?? "\(AppInfo.name) couldn't listen to this video.")
         }
     }
 

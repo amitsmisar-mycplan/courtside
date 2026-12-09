@@ -60,7 +60,7 @@ struct ImportFlowView: View {
                 Text("Copying game video… \(Int(progress * 100))%")
                     .font(.headline)
                     .monospacedDigit()
-                Text("A full game can take a minute. Keep Courtside open.")
+                Text("A full game can take a minute. Keep \(AppInfo.name) open.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
