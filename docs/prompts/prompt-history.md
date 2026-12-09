@@ -1,14 +1,20 @@
 # Prompt history
 
-Every prompt pasted into this repo's Claude Code sessions, oldest first: 38 prompts, 2026-09-26 to 2026-12-09.
-Taken from the session transcript. A "pasted prompt" is a message that contained pasted text; short typed replies
-and typed instructions are not included. Each prompt is reproduced exactly as sent, including any text typed around
-the paste; only the app's own wrapper tags and a system notice the app attached to the first message are left out.
-Dates are UTC. "Branch" is the branch created for that prompt.
+Every task, build instruction and decision sent to this repo's Claude Code sessions, oldest first: 78 messages,
+2026-09-26 to 2026-12-09. **39 pasted** prompts and **39 typed** messages, each marked.
 
-## 1. 2026-09-26 (14:50 UTC)
+- **Pasted:** every message that contained pasted text. Reproduced exactly as sent, including any text typed around
+  the paste; only the app's wrapper tags and a system notice the app attached to the first message are left out.
+- **Typed:** messages typed directly that gave a task, a build instruction or a decision, exactly as sent. Left out:
+  one- and two-word replies ("yes", "go ahead", "GO", "Stop", "done", "merged it, go ahead"), "ok, let me know when it
+  finishes" and status checks, status reports, questions about how to do something, and any message containing a key,
+  token or password.
 
-**Branch:** none directly (`phase-1/steps-1-5` was made on 2026-09-28, after you asked to put the code in git)
+Taken from the session transcript. Dates are UTC. "Branch" is the branch the message created, if any.
+
+## 1. 2026-09-26 (14:50 UTC) · pasted
+
+**Branch:** none directly (`phase-1/steps-1-5` came from your typed reply of 2026-09-28 17:16, below)
 
 ````text
 Courtside — Phase 1 Technical Spec
@@ -257,7 +263,90 @@ Device (steps 6–8). Before relying on this for a real game:
 Do not skip #1. A 90-minute capture behaves nothing like a 5-minute test.
 ````
 
-## 2. 2026-09-30 (00:03 UTC)
+## 2. 2026-09-28 (15:54 UTC) · typed
+
+**Branch:** none
+
+````text
+Create a folder structure and let us save all documentation there.
+
+Where is the code currently?
+````
+
+## 3. 2026-09-28 (17:12 UTC) · typed
+
+**Branch:** none
+
+````text
+I think/code is better?
+
+Should we create a place in git and commit code there?
+````
+
+## 4. 2026-09-28 (17:16 UTC) · typed
+
+**Branch:** `phase-1/steps-1-5`
+
+````text
+* CLAUDE.md: should I replace it with a short Courtside version (spec summary, build order, the "do not start step 6" rule, links to `docs/`), or leave it alone? the one for KASH, do not touch it. Create a new one for this project
+* GitHub: should I also create a private GitHub repo and push to it? Creating it puts your code on GitHub, so I'll only do that on a clear yes. Yes.
+````
+
+## 5. 2026-09-28 (17:19 UTC) · typed
+
+**Branch:** none
+
+````text
+⚠️ Future sessions will still load that Kash file as well. It says, among other things, "never create native iOS code". The new file overrides it, but two contradicting instruction files is fragile. When you're ready, moving the Kash file into your Kash project would fix it for good. Your Documents folder also has a CLAUDE.md for "mycplan", which loads for every project under Documents. SUGGEST A WAY TO FIX THIS, LET US DO THIS FIRST
+````
+
+## 6. 2026-09-28 (17:27 UTC) · typed
+
+**Branch:** none
+
+````text
+I have moved some files in the documents folder.
+
+Check the moves and NOW make the suggested changes.
+
+I will create a new github repo for courtside
+````
+
+## 7. 2026-09-28 (18:14 UTC) · typed
+
+**Branch:** `keep-video-forever`
+
+````text
+* Revoke the token you pasted in chat, if you haven't yet. GitHub Desktop doesn't need it: https://github.com/settings/personal-access-tokens DONE
+* Merge the branch into `main` when you're happy with it. The usual way is a pull request on GitHub, which gives you a page to review everything first. I can open one with a summary of what's in it, but I'd need you to do the GitHub side in GitHub Desktop (Branch → Create Pull Request). DONE
+* Answer the open question about whether "Keep the full game video" means 7 days or forever. It's in docs/status/open-questions.md. FOREVER
+````
+
+## 8. 2026-09-28 (18:18 UTC) · typed
+
+**Branch:** none
+
+````text
+let us get claude connected to terminal and git, so I don't have to keep going to multiple places
+````
+
+## 9. 2026-09-28 (18:19 UTC) · typed
+
+**Branch:** none
+
+````text
+keep using github desktop
+````
+
+## 10. 2026-09-28 (19:56 UTC) · typed
+
+**Branch:** none
+
+````text
+create the folder, I will get the videos
+````
+
+## 11. 2026-09-30 (00:03 UTC) · pasted
 
 **Branch:** none (a summary question)
 
@@ -272,9 +361,135 @@ Summarize this repo for me in 12 lines or fewer, no file dumps:
 - Run the typecheck/lint/test commands that exist and report pass/fail counts only
 ````
 
-## 3. 2026-10-30 (19:03 UTC)
+## 12. 2026-09-30 (18:59 UTC) · typed
 
-**Branch:** none directly (`feature/slowmo-fullscreen-preview` was made after your follow-up "Go ahead, but auto-rotate the preview…")
+**Branch:** `testing/full-length-sim-run` (made after you added the video)
+
+````text
+Want me to create the Courtside Test Videos folder? And do you already have game footage, or do you still need to get some? create it
+````
+
+## 13. 2026-10-01 (00:07 UTC) · typed
+
+**Branch:** `feature/slow-motion`
+
+````text
+Read docs/feature-slow-motion.md. Build it. The Clip schema change needs my approval first — show me the migration plan before applying it.
+````
+
+## 14. 2026-10-01 (19:52 UTC) · typed
+
+**Branch:** `feature/marking-any-orientation`
+
+````text
+keep the old branches  for now.
+
+Portrait videos appear tiny in the landscape-locked marking screen. Options: (a) lock marking to the video's own orientation, (b) allow both orientations when marking, (c) leave as is — most game footage is landscape. ANSWER IS B
+````
+
+## 15. 2026-10-06 (19:35 UTC) · typed
+
+**Branch:** `docs/open-question-4`
+
+````text
+<!-- reply 1 -->
+> (a) Leave it, since clips that short are rare.
+
+a
+````
+
+## 16. 2026-10-06 (19:36 UTC) · typed
+
+**Branch:** none
+
+````text
+Done.
+
+And kep duplicates
+````
+
+## 17. 2026-10-06 (19:37 UTC) · typed
+
+**Branch:** none
+
+````text
+can I see the slow mo clips and can I try to creat them as well
+````
+
+## 18. 2026-10-06 (19:45 UTC) · typed
+
+**Branch:** none
+
+````text
+DJI_20261004_103627_14_null_video
+DJI_20261004_103320_13_null_video
+
+Load these two in the simulator. New folder. let us call it Game - Oct 4 - Amit Test.
+````
+
+## 19. 2026-10-06 (19:46 UTC) · typed
+
+**Branch:** none
+
+````text
+<!-- reply 1 -->
+> (a) Name both games after the folder: "Game - Oct 4 - Amit Test 1" and "… 2". I'd import …103627… and rename the DJI game that's already in the app. Easy, and they sit together in the list.
+
+ok
+````
+
+## 20. 2026-10-07 (14:00 UTC) · typed
+
+**Branch:** `chore/bundle-id-awave`
+
+````text
+Two things on my side before either option:
+
+* The app's ID needs changing. It's currently `com.example.courtside`, a placeholder Apple won't accept for signing. I'd change it to something unique, like `com.amitmisar.courtside`. It's a one-line change on a branch; just say yes or give me the name you want. NAME: AWAVE
+* Recording (step 6) is still locked. Your spec says not to start it until you confirm you have a device. Is this a real iPhone you have now? If so, confirm it and I'll start step 6 after the first install. Everything you can test today (import, marking, clips, slow mo) works on the phone as soon as it's installed. Testing on the phone also answers the H.264 fallback question. I HAVE AN IPHONE, MY SON'S.
+````
+
+## 21. 2026-10-07 (16:47 UTC) · typed
+
+**Branch:** `feature/step-6-recording`
+
+````text
+<!-- reply 1 -->
+> One option for while you're out: I could start building step 6 (recording) now, so it's ready to install tonight with everything else. I can build it and run its tests here, but the camera parts can only really be checked on the phone. Want me to start on it, or wait until the current app is on the phone?
+
+Start
+````
+
+## 22. 2026-10-08 (20:19 UTC) · typed
+
+**Branch:** none
+
+````text
+I think I should create a test app. And get it on the phone.
+````
+
+## 23. 2026-10-30 (18:07 UTC) · typed
+
+**Branch:** none
+
+````text
+<!-- reply 1 -->
+> Do you want me to load the new Oct 7 and Oct 14 videos into the Simulator too, so we can check them on the Mac first?
+
+Yes
+````
+
+## 24. 2026-10-30 (18:11 UTC) · typed
+
+**Branch:** `fix/playback-failure-message` (made after your "yes, make the fix")
+
+````text
+I added the .42 second video, it is not playing in the simulator
+````
+
+## 25. 2026-10-30 (19:03 UTC) · pasted
+
+**Branch:** none directly (`feature/slowmo-fullscreen-preview` came from your typed follow-up of 2026-10-30 19:29, below)
 
 ````text
 Read CLAUDE.md and docs/feature-slow-motion.md.
@@ -331,7 +546,26 @@ Work on a branch. Update docs/status/progress.md and
 docs/testing/simulator-verification.md when done.
 ````
 
-## 4. 2026-10-30 (20:02 UTC)
+## 26. 2026-10-30 (19:29 UTC) · typed
+
+**Branch:** `feature/slowmo-fullscreen-preview`
+
+````text
+Go ahead, but auto-rotate the preview to match the video’s orientation rather than waiting for the phone to be turned. Record it in 0012 as a deliberate departure from 0008, with the reasoning: marking is a long session where the parent sets the phone down, preview is a short glance.
+````
+
+## 27. 2026-10-30 (19:52 UTC) · typed
+
+**Branch:** `fix/clip-count-wording`
+
+````text
+<!-- reply 1 -->
+> Small bug: I spotted “1 clips ready” on the clip-making screen; it should say “1 clip ready”. It’s a one-line fix if you want it.
+
+Fix it
+````
+
+## 28. 2026-10-30 (20:02 UTC) · pasted
 
 **Branch:** `feature/game-library`
 
@@ -355,7 +589,7 @@ Acceptance:
 - Existing v1 data migrates without loss.
 ````
 
-## 5. 2026-10-30 (20:21 UTC)
+## 29. 2026-10-30 (20:21 UTC) · pasted
 
 **Branch:** `feature/undo-and-clip-delete`
 
@@ -377,7 +611,7 @@ Acceptance:
 - After deleting clips, the files are gone from disk.
 ````
 
-## 6. 2026-10-30 (20:38 UTC)
+## 30. 2026-10-30 (20:38 UTC) · pasted
 
 **Branch:** none (commits on `feature/undo-and-clip-delete`)
 
@@ -389,7 +623,23 @@ Make two separate commits on this branch, in this order:
 Don't push and don't touch any other branch. When done, show me `git log --oneline -4` and `git status`.
 ````
 
-## 7. 2026-10-30 (20:55 UTC)
+## 31. 2026-10-30 (20:45 UTC) · typed
+
+**Branch:** none
+
+````text
+Check out main (it should be at bbc9992). Run the full test suite and confirm all tests pass with zero warnings. Don't change anything.
+````
+
+## 32. 2026-10-30 (20:51 UTC) · typed
+
+**Branch:** none
+
+````text
+Check out feature/undo-and-clip-delete and run `git merge origin/main`. Resolve any conflicts in docs/decisions/README.md, docs/status/progress.md, and docs/testing/simulator-verification.md by keeping BOTH sides' entries in date order (decisions 0012, 0013, 0014 should all be present, in that order). Don't change any code. Run the full test suite from a clean build and confirm all tests pass with zero warnings. Commit the merge, don't push. Show me `git status`, `git log --oneline -5`, and the conflicted files with how each was resolved.
+````
+
+## 33. 2026-10-30 (20:55 UTC) · pasted
 
 **Branch:** `feature/clip-trim`
 
@@ -412,7 +662,31 @@ Acceptance:
 - Old clip file is replaced, not left behind.
 ````
 
-## 8. 2026-10-30 (22:19 UTC)
+## 34. 2026-10-30 (22:05 UTC) · typed
+
+**Branch:** none
+
+````text
+Small fix on this branch: when a clip is deleted (swipe or multi-select), also delete its mark, so the game's mark count matches its clips. Add a test, update docs/status/progress.md, run the full tests from a clean build, commit separately from the trim commit, and don't push. End with a SHIP STATUS block.
+````
+
+## 35. 2026-10-30 (22:11 UTC) · typed
+
+**Branch:** none
+
+````text
+On feature/clip-trim, run `git branch --unset-upstream`, then `git push -u origin feature/clip-trim` so the branch is created on GitHub under its own name. Don't touch main. If the push fails (for example, no credentials), only unset the upstream and tell me. Then show `git branch -vv`.
+````
+
+## 36. 2026-10-30 (22:16 UTC) · typed
+
+**Branch:** none
+
+````text
+From main, delete these local branches using `git branch -d` (the safe delete, which refuses if anything isn't merged): feature/game-library, fix/clip-count-wording, feature/slowmo-fullscreen-preview, feature/undo-and-clip-delete, feature/clip-trim. If any refuses, stop and tell me why. Don't delete remote branches. Then show `git branch -vv`.
+````
+
+## 37. 2026-10-30 (22:19 UTC) · pasted
 
 **Branch:** `feature/export-vertical`
 
@@ -434,7 +708,15 @@ Acceptance:
 - Cancel leaves no partial files.
 ````
 
-## 9. 2026-10-30 (23:50 UTC)
+## 38. 2026-10-30 (23:43 UTC) · typed
+
+**Branch:** none
+
+````text
+On feature/export-vertical, run `git branch --unset-upstream`, then `git push -u origin feature/export-vertical`. Don't touch main. If the push fails, only unset the upstream and tell me. Show `git branch -vv`.
+````
+
+## 39. 2026-10-30 (23:50 UTC) · pasted
 
 **Branch:** `chore/ship-rule`
 
@@ -450,7 +732,7 @@ A task is not done until the work is safe on GitHub.
 5. End every report with a SHIP STATUS block: branch, last commit, working tree clean (yes/no), pushed (yes/no), tests (count and warnings), pull request link, and the one action left for the founder.
 ````
 
-## 10. 2026-11-02 (15:38 UTC)
+## 40. 2026-11-02 (15:38 UTC) · pasted
 
 **Branch:** `test/corpus-nov-1`
 
@@ -486,7 +768,7 @@ Step 3: Run and report
 Finish: run the full normal test suite (without the folder variable) from a clean build to confirm all tests still pass with zero warnings. Commit, push the branch to its own name, open a pull request if gh is available, and end with a SHIP STATUS block.
 ````
 
-## 11. 2026-11-02 (17:05 UTC)
+## 41. 2026-11-02 (17:05 UTC) · pasted
 
 **Branch:** none (worked on `test/corpus-nov-1`)
 
@@ -500,7 +782,7 @@ Don't flag clips as "over 60 s" in the Simulator. Note instead that the Simulato
 While it runs, don't switch branches or start other builds in this folder. When it finishes, finish the remaining steps: write the results into docs/testing/corpus-nov-1.md, load the videos into the Simulator's Photos, run the normal test suite from a clean build, commit, push, and end with a SHIP STATUS block. Estimate the new run time before you start and tell me.
 ````
 
-## 12. 2026-11-02 (20:10 UTC)
+## 42. 2026-11-02 (20:10 UTC) · pasted
 
 **Branch:** `fix/background-clips-and-slowmo`
 
@@ -520,7 +802,7 @@ Fix 2: Slow motion should not be switched off by the brief startup gap at the st
 Run the full test suite from a clean build with zero warnings. Update docs/status/progress.md. Commit, merge origin/main in, push the branch to its own name, and end with a SHIP STATUS block.
 ````
 
-## 13. 2026-11-02 (20:43 UTC)
+## 43. 2026-11-02 (20:43 UTC) · pasted
 
 **Branch:** `feature/game-labels`
 
@@ -556,7 +838,7 @@ Tests and acceptance
 Finish by committing, merging origin/main in, pushing the branch to its own name, and ending with a SHIP STATUS block.
 ````
 
-## 14. 2026-11-02 (21:42 UTC)
+## 44. 2026-11-02 (21:42 UTC) · pasted
 
 **Branch:** `feature/label-on-share`
 
@@ -575,7 +857,17 @@ Make Share carry the game label the same way Save to Photos does.
 Finish by committing, merging origin/main in, pushing the branch to its own name, and ending with a SHIP STATUS block.
 ````
 
-## 15. 2026-11-02 (23:36 UTC)
+## 45. 2026-11-02 (23:18 UTC) · typed
+
+**Branch:** `chore/test-simulator`
+
+````text
+Start by running scripts/repo-health.sh. Create the branch with `git checkout -b chore/test-simulator --no-track origin/main`. Follow CLAUDE.md.
+
+Automated tests must never use the iPhone 17 Simulator, which I use for manual testing. Create a dedicated Simulator device named "Courtside Tests" (iPhone 17 Pro or the nearest equivalent) if it doesn't exist. Change the test command in CLAUDE.md, scripts, and docs to use it. Make the change in CLAUDE.md as a rule too: "Automated builds and tests use the 'Courtside Tests' Simulator, never 'iPhone 17'." Run the full test suite on it from a clean build with zero warnings. Don't change any app code. Commit, merge origin/main in, push the branch, open a pull request with gh if available, and end with a SHIP STATUS block.
+````
+
+## 46. 2026-11-02 (23:36 UTC) · pasted
 
 **Branch:** `feature/faster-label-export`
 
@@ -596,7 +888,7 @@ Step 2: Implement.
 Step 3: Verify. Report the before and after timings in the same format, run the full test suite from a clean build with zero warnings, update docs/status/progress.md, and don't build anything else. Commit, merge origin/main in, push the branch to its own name, open a pull request with gh if available, and end with a SHIP STATUS block.
 ````
 
-## 16. 2026-11-03 (18:46 UTC)
+## 47. 2026-11-03 (18:46 UTC) · pasted
 
 **Branch:** `feature/multi-part-games`
 
@@ -640,7 +932,7 @@ Tests and verification:
 Finish by committing, merging origin/main in, pushing the branch to its own name, opening a pull request with gh if available, and ending with a SHIP STATUS block.
 ````
 
-## 17. 2026-11-03 (19:01 UTC)
+## 48. 2026-11-03 (19:01 UTC) · pasted
 
 **Branch:** none (follow-up on `feature/multi-part-games`)
 
@@ -662,7 +954,21 @@ On a game's page, a button "Add Video" imports another video into that game, thr
 What questions still remain.
 ````
 
-## 18. 2026-11-03 (21:51 UTC)
+## 49. 2026-11-03 (19:05 UTC) · typed
+
+**Branch:** none
+
+````text
+1. Part order: parts go in the order you add them, so a video added second is Part 2 even if it was filmed earlier, and reordering isn’t built. The other option is to sort parts by when each video was filmed. CONFIRMED
+2. Game date: the game keeps Part 1’s date. Adding a part doesn’t change it. CONFIRMED
+3. Mark button with several parts: the “Mark More Plays” button gives way to the Parts list, and you tap a part to mark it. A game with one part keeps the button as today. CONFIRMED
+4. Same video added twice: allowed, with no warning. Catching it would mean comparing files. CONFIRMED
+5. Part name in the clip player: “Part 2” appears in the clip player’s details (multi-part games only). It’s never burned into exported or shared videos; those keep today’s game label. CONFIRMED
+6. An Add Video cut off by a crash: that video comes back as its own “Recovered” game, and you can delete it or import it again. Moving it into the right game would need merging games, which is on the extras list. CONFIRMED
+7. Database backup: the one-time backup copy stays on the phone until a later decision removes the old video fields. It’s small, since it holds records, not videos. CONFIRMED
+````
+
+## 50. 2026-11-03 (21:51 UTC) · pasted
 
 **Branch:** `feature/clip-quality`
 
@@ -685,7 +991,7 @@ Step 3: Verify. Report the before and after timings in the same format. Run the 
 Commit, merge origin/main in, push the branch to its own name, open a pull request with gh if available, and end with a SHIP STATUS block.
 ````
 
-## 19. 2026-11-03 (23:31 UTC)
+## 51. 2026-11-03 (23:31 UTC) · pasted
 
 **Branch:** `feature/vertical-zoom`
 
@@ -707,7 +1013,15 @@ Tests and verification: unit tests for the crop-window math (limits, centering, 
 Commit, merge origin/main in, push the branch to its own name, open a pull request with gh if available, and end with a SHIP STATUS block.
 ````
 
-## 20. 2026-11-05 (22:16 UTC)
+## 52. 2026-11-04 (16:30 UTC) · typed
+
+**Branch:** none
+
+````text
+clear the test videos from the Courtside Tests Photos
+````
+
+## 53. 2026-11-05 (22:16 UTC) · pasted
 
 **Branch:** `feature/bigger-video`
 
@@ -771,7 +1085,7 @@ End the report with: what changed, what to test on a real device, known limits,
 possible extras (not built).
 ````
 
-## 21. 2026-11-11 (17:15 UTC)
+## 54. 2026-11-11 (17:15 UTC) · pasted
 
 **Branch:** `feature/ultra-wide-lens`
 
@@ -817,7 +1131,7 @@ name, PR link, SHIP STATUS block). End with: what changed, what to test on a rea
 device, known limits, possible extras (not built).
 ````
 
-## 22. 2026-11-11 (22:22 UTC)
+## 55. 2026-11-11 (22:22 UTC) · pasted
 
 **Branch:** `spike/tap-to-follow`
 
@@ -856,7 +1170,7 @@ Ship per the shipping rule. End with: what changed, what to test on a real devic
 known limits, possible extras (not built).
 ````
 
-## 23. 2026-11-12 (04:39 UTC)
+## 56. 2026-11-12 (04:39 UTC) · pasted
 
 **Branch:** `feature/aim-keyframes`
 
@@ -912,7 +1226,7 @@ docs/status/progress.md and docs/testing/. End with: what changed, what to test 
 real device, known limits, possible extras (not built).
 ````
 
-## 24. 2026-11-12 (15:28 UTC)
+## 57. 2026-11-12 (15:28 UTC) · pasted
 
 **Branch:** `feature/find-moments`
 
@@ -979,7 +1293,7 @@ docs/status/progress.md and docs/testing/. End with: what changed, what to test 
 real device, known limits, possible extras (not built).
 ````
 
-## 25. 2026-11-12 (17:38 UTC)
+## 58. 2026-11-12 (17:38 UTC) · pasted
 
 **Branch:** `docs/tap-to-follow-findings`
 
@@ -995,7 +1309,7 @@ In decision 0027 add one line saying the code remains unmerged on that branch.
 No source code changes. Ship per the shipping rule and give me the PR link.
 ````
 
-## 26. 2026-11-12 (18:14 UTC)
+## 59. 2026-11-12 (18:14 UTC) · pasted
 
 **Branch:** none (asked for approval first; `feature/player-tag` came from the next prompt)
 
@@ -1053,7 +1367,7 @@ docs/status/progress.md and docs/testing/. End with: what changed, what to test 
 real device, known limits, possible extras (not built).
 ````
 
-## 27. 2026-11-12 (18:38 UTC)
+## 60. 2026-11-12 (18:38 UTC) · pasted
 
 **Branch:** `feature/player-tag`
 
@@ -1075,7 +1389,17 @@ Then continue with the original requirements. Branch from origin/main with --no-
 never push to main, and ship per the shipping rule.
 ````
 
-## 28. 2026-11-18 (06:12 UTC)
+## 61. 2026-11-18 (01:10 UTC) · typed
+
+**Branch:** `feature/moments-review-layout`
+
+````text
+This UI, we need to make the video larger.
+
+The moments can fade away after accepted/dismissed
+````
+
+## 62. 2026-11-18 (06:12 UTC) · pasted
 
 **Branch:** `feature/clearer-export-screens`
 
@@ -1131,7 +1455,7 @@ docs/status/progress.md and docs/testing/. End with: what changed, what to test 
 real device, known limits, possible extras (not built).
 ````
 
-## 29. 2026-11-18 (06:50 UTC)
+## 63. 2026-11-18 (06:50 UTC) · pasted
 
 **Branch:** `feature/framing-presets`
 
@@ -1178,7 +1502,7 @@ docs/status/progress.md and docs/testing/. End with: what changed, what to test 
 real device, known limits, possible extras (not built).
 ````
 
-## 30. 2026-11-18 (18:53 UTC)
+## 64. 2026-11-18 (18:53 UTC) · pasted
 
 **Branch:** `feature/auto-follow`
 
@@ -1209,7 +1533,7 @@ Rules: zero warnings; add unit tests for the analyzer on synthetic moving-block 
 End the report with: what changed, the evaluation table and the default decision, what to test on a real device, known limits.
 ````
 
-## 31. 2026-11-19 (04:54 UTC)
+## 65. 2026-11-19 (04:54 UTC) · pasted
 
 **Branch:** `fix/recording-flow`
 
@@ -1231,7 +1555,7 @@ Setup: scripts/repo-health.sh; git checkout -b fix/recording-flow --no-track ori
 Rules: zero warnings; full test suite from a clean build; update docs/status/progress.md and docs/testing/device-acceptance.md (a short checklist for each item: screen stays on for a 20-minute recording; touching the phone after a long idle does not add a flag; stop, then Record again, creates Part 2 in the same game; app backgrounded or recording ended restores auto-lock). Verify what the Simulator can show and say plainly what only a device can show. Ship per the shipping rule (merge origin/main, push to the branch's own name, PR link, SHIP STATUS block). End with: what changed, the cause of item 3, what to test on a real device, known limits, extras not built.
 ````
 
-## 32. 2026-11-19 (06:21 UTC)
+## 66. 2026-11-19 (06:21 UTC) · pasted
 
 **Branch:** `fix/recording-dim-and-stop`
 
@@ -1249,7 +1573,37 @@ The founder answers open question 5 with option (b), plus backdating:
 Rules: do only these items; zero warnings; full tests from a clean build; update progress.md, device-acceptance.md (checklist: touch to wake does not flag; wake plus quick second tap does mark at the right moment; the dimmed screen shows a recording state; Settings switch Off never dims; stop by tap, then Record Part N continues the same game) and open-questions.md (close item 5). State what only a real device can show. List extras instead of building. Ship per the shipping rule with a SHIP STATUS block.
 ````
 
-## 33. 2026-11-24 (17:20 UTC)
+## 67. 2026-11-19 (17:08 UTC) · typed
+
+**Branch:** none
+
+````text
+turn on remote control
+````
+
+## 68. 2026-11-20 (20:24 UTC) · typed
+
+**Branch:** none
+
+````text
+I recorded 3–4 slow-motion clips in my app running on the booted iOS Simulator. Find them and copy them to ~/Desktop/sim_clips so I can review them on my Mac.
+
+Check both places: the simulator’s Photos library (data/Media/DCIM under the booted device’s CoreSimulator folder) and my app’s data container (use xcrun simctl get_app_container booted <bundle ID from this project> data). Look for .mov and .mp4 files created in the last 4 hours.
+
+Copy them, don’t move them. Afterward, list each file with its size, duration and frame rate (use ffprobe if it’s installed), so I can confirm they really are slow motion, then open the folder.
+````
+
+## 69. 2026-11-20 (20:37 UTC) · typed
+
+**Branch:** none
+
+````text
+look into why HEVC failed on those two
+
+Also, copy 4 more slo mo videos created to the same folder
+````
+
+## 70. 2026-11-24 (17:20 UTC) · pasted
 
 **Branch:** `investigate/find-moments-tail`
 
@@ -1266,7 +1620,7 @@ Do this:
 Ship only docs and the diagnostic harness (skipped by default, zero warnings, full tests from a clean build). End with the findings table, the recommended option and why, and a SHIP STATUS block.
 ````
 
-## 34. 2026-11-24 (19:31 UTC)
+## 71. 2026-11-24 (19:31 UTC) · pasted
 
 **Branch:** none (added to `investigate/find-moments-tail`)
 
@@ -1287,7 +1641,7 @@ Build:
 Add the decision record (amend 0029), update progress.md and the device checklist. Do only this; list extras. Ship per the shipping rule and note a failed push instead of working around it.
 ````
 
-## 35. 2026-12-09 (02:57 UTC)
+## 72. 2026-12-09 (02:57 UTC) · pasted
 
 **Branch:** `feature/rename-snagplay`
 
@@ -1308,7 +1662,7 @@ Verify: existing data survives (install the new build over an existing Simulator
 Rules: zero warnings; full tests from a clean build; ship per the shipping rule with a SHIP STATUS block, and report a failed push rather than working around it.
 ````
 
-## 36. 2026-12-09 (03:22 UTC)
+## 73. 2026-12-09 (03:22 UTC) · pasted
 
 **Branch:** `feature/organizer-branding`
 
@@ -1329,7 +1683,7 @@ Verify in the Simulator with screenshots and a short exported test clip on both 
 Report: what changed, what to test on a real device, known limits, and extras not built (for example, per-organizer color themes, a logo in the watermark, organizer on the game page).
 ````
 
-## 37. 2026-12-09 (05:03 UTC)
+## 74. 2026-12-09 (05:03 UTC) · pasted
 
 **Branch:** `feature/highlight-reel`
 
@@ -1355,7 +1709,7 @@ Build:
 Decision record, update progress.md, device-acceptance.md (include: it works when the app runs on a Mac as "Designed for iPhone", with drag-to-reorder) and simulator-verification.md. Zero warnings; full tests from a clean build; ship per the shipping rule with a SHIP STATUS block, and report a failed push rather than working around it. List extras instead of building them.
 ````
 
-## 38. 2026-12-09 (15:54 UTC)
+## 75. 2026-12-09 (15:54 UTC) · pasted
 
 **Branch:** `fix/find-moments-time-slices`
 
@@ -1376,4 +1730,42 @@ Tests: a synthetic 70-minute timeline where early cheers tie at the ceiling and 
 Verify on both test Simulators with a long imported video. Do not commit media. State what only the phone or the founder's Edison game can show.
 
 Decision record (amend 0029 or add a new numbered one), update progress.md and simulator-verification.md. Zero warnings; full tests from a clean build; ship per the shipping rule with a SHIP STATUS block, and report a failed push rather than working around it. List extras instead of building them.
+````
+
+## 76. 2026-12-09 (18:57 UTC) · typed
+
+**Branch:** `docs/prompt-history`
+
+````text
+List every prompt I pasted into this repo's Claude Code sessions, oldest first, with the date and the branch each one created. Print each prompt in full, exactly as I sent it. Do not summarize or edit them. Save the result to docs/prompts/prompt-history.md and commit it on a branch named docs/prompt-history.
+````
+
+## 77. 2026-12-09 (19:06 UTC) · pasted
+
+**Branch:** `docs/mac-app-spike`
+
+````text
+Task: Feasibility spike for a Mac version of SnagPlay (an admin tool for the founder). Do NOT build it. Branch: docs/mac-app-spike from origin/main with --no-track. Read the spec, CLAUDE.md, decisions 0010, 0022, 0037, 0038, 0039 and the project's Info.plist and build settings.
+
+Context: the founder runs the iPhone app on his MacBook as "My Mac (Designed for iPhone)". It is unusable: the window is tiny and phone-sized, the Games list appears rotated sideways and cut off, with a black block at the bottom. He wants a proper desktop tool to import game videos, mark or find moments, make clips, reels and tournament recaps, apply organizer branding, and export to a Mac folder, without the Simulator. It is for the founder only; the app stays private.
+
+Answer these, with file and line references where relevant:
+1. Why does the Designed-for-iPhone run look this way (orientation lock, scene or window settings, layout assumptions)? Is there a cheap fix, and what would it leave unsolved?
+2. Mac Catalyst: what would adding it involve? Which of our files use UIKit-only or iOS-only APIs (capture, haptics, UIScreen brightness or idle timer, PhotosUI, share sheet, document pickers, orientation)? Which of AVFoundation, Vision, SoundAnalysis, SwiftData, Core Image and Photos behave differently on Mac? Does anything block it?
+3. A native macOS target sharing code with the iOS target: what could be shared (Models, Processing, Services), what must be rewritten (Views, Import, Capture), and the duplication risk against the "folder-synced, single app target" setup.
+4. Signing and running with the free Apple account for each option.
+5. Mac-specific needs: drag and drop of video files, Finder file import, choosing an export folder, large-file performance, window resizing, keyboard shortcuts, menus.
+6. Where the library lives on the Mac and how videos and any marks get from the phone (AirDrop or Finder only; no iCloud, no backend). Do not design sync.
+7. Which rules in CLAUDE.md would need a numbered decision to change (iPhone only, single target, others), with proposed wording.
+8. A recommendation among: fix Designed-for-iPhone, Mac Catalyst, native macOS. Give a size estimate for each (small, medium, large), the first 3 steps of the build, and the main risks.
+
+Deliver only docs/spikes/mac-app.md (a short design doc with a text sketch of the main Mac window) and a decision stub in docs/decisions/ marked Proposed. Change no app code and no project settings. Do not commit media. Zero warnings and full tests from a clean build are still required. Ship per the shipping rule with a SHIP STATUS block, and report a failed push rather than working around it. List extras instead of building them.
+````
+
+## 78. 2026-12-09 (19:16 UTC) · typed
+
+**Branch:** none
+
+````text
+Add to docs/prompts/prompt-history.md every message I typed (not only the ones I pasted) that gave you a task, a build instruction or a decision: for example "Read docs/feature-slow-motion.md. Build it…" (2026-10-01) and the chore/test-simulator request (2026-11-02). Keep the same format: date, time in UTC, the branch it created, and the exact text. Mark each one "typed" so I can tell them from pasted prompts. Leave out one-word replies like "yes", "go ahead", "merged" and thanks, and leave out any message that contains a key, token or password. Scan the whole file again for secrets before committing. Then finish the clean test run and push as planned, with a SHIP STATUS block.
 ````
