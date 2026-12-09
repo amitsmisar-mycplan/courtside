@@ -70,10 +70,15 @@ enum MomentPicker {
         /// No suggestion this close to an existing mark: the default clip window, 10 s + 3 s.
         var markClearance: Double = ClipWindow.defaultPreRoll + ClipWindow.defaultPostRoll
         /// At most this many per hour of video (one per started 3 minutes), the strongest first,
-        /// so the list stays reviewable.
+        /// so the list stays reviewable. Counted per slice (below), not across the whole video.
         var perHour: Double = 20
         /// Even a very short video can get this many.
         var minimumCount = 1
+        /// The video is split into slices this long, each with its own share of the list, so a
+        /// long game's last minutes aren't crowded out by its first (decision 0039).
+        var sliceLength = 600
+        /// A last slice shorter than this joins the one before it.
+        var minimumSliceLength = 120
 
         /// Below this, the classifier heard nothing crowd-like at that second.
         static let quietReaction: Float = 0.02
@@ -140,9 +145,15 @@ enum MomentPicker {
             return a < b
         }
 
-        let limit = max(settings.minimumCount, Int((Double(n) / 3600 * settings.perHour).rounded(.up)))
+        // Each slice keeps its own strongest. Taking peaks strongest first across the whole video,
+        // each only while its slice has room, keeps that and lets the stronger of two close ones
+        // win across a slice boundary too.
+        let slices = slices(count: n, settings: settings)
+        var room = slices.map(\.limit)
         var chosen: [Candidate] = []
-        for i in peaks where chosen.count < limit {
+        for i in peaks {
+            let slice = min(i / max(1, settings.sliceLength), slices.count - 1)
+            guard room[slice] > 0 else { continue }
             let seconds = Double(i)
             // A scan again (decision 0029) leaves decided moments alone and spends none of the
             // list on them: a dismissed one never comes back.
@@ -151,8 +162,21 @@ enum MomentPicker {
                   !chosen.contains(where: { abs($0.seconds - seconds) < settings.spacing })
             else { continue }
             chosen.append(Candidate(seconds: seconds, score: score[i], sound: .loud))
+            room[slice] -= 1
         }
         return chosen.sorted { $0.seconds < $1.seconds }
+    }
+
+    /// Consecutive `sliceLength` slices of an `n`-second video and how many suggestions each may
+    /// have: `perHour` for its length, rounded up. A last slice under `minimumSliceLength` joins
+    /// the one before. A video of one slice gets what the whole video got before slices.
+    static func slices(count n: Int, settings: Settings = Settings()) -> [(range: Range<Int>, limit: Int)] {
+        func limit(_ seconds: Int) -> Int { Int((Double(seconds) / 3600 * settings.perHour).rounded(.up)) }
+        var starts = Array(stride(from: 0, to: max(n, 1), by: max(1, settings.sliceLength)))
+        if starts.count > 1, n - starts.last! < settings.minimumSliceLength { starts.removeLast() }
+        let ranges = starts.indices.map { starts[$0]..<(starts.indices.contains($0 + 1) ? starts[$0 + 1] : n) }
+        if ranges.count == 1 { return [(0..<n, max(settings.minimumCount, limit(n)))] }
+        return ranges.map { ($0, max(1, limit($0.count))) }
     }
 
     /// How far each value stands above its rolling-median floor, in units of the signal's own

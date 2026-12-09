@@ -1,6 +1,7 @@
 # Find Moments: nothing in the last 6 minutes of a 68.9-minute game
 
-**2026-11-24 · investigation only, no behavior change.** Decisions [0029](../decisions/0029-find-moments.md) and
+**2026-11-24 · investigation only, no behavior change.** **Fixed 2026-12-09 by [0039](../decisions/0039-find-moments-time-slices.md)** (a
+limit per 10-minute slice, the founder's variant of option (a) below). Decisions [0029](../decisions/0029-find-moments.md) and
 [0031](../decisions/0031-moments-review-layout.md).
 
 **The game.** The founder's "Finale" game: one part of 4,131 s, on the founder's "iPhone 17" Simulator. The video was

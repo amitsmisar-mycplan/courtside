@@ -220,6 +220,18 @@ Built on `feature/organizer-branding`; Simulator-verified on "Courtside Tests" a
 
 Built on `feature/highlight-reel`; Simulator-verified on "Courtside Tests" and "Courtside Tests SE" (largest text).
 
+**Fix: Find Moments at the end of long games** ([0039](../decisions/0039-find-moments-time-slices.md)):
+- The 20-per-hour limit now applies to each 10-minute slice of the video (rounded up: 4 per full slice; a last slice
+  under 2 minutes joins the one before), strongest first within each, merged in time order. Before, the strongest
+  cheers of the first hour took every place: the Edison game's minutes 55–69 got none.
+- Scoring, the 1.5 minimum, 20 s spacing and 13 s mark clearance are unchanged and still apply across slice
+  boundaries; ties go to the louder, then the earlier. Videos of 10 minutes or less pick exactly as before.
+- Scan Again uses the new limit and keeps accepted (with their marks and clips) and dismissed ones.
+- Long games get a few more suggestions: 70 minutes, 28 instead of 24.
+
+Built on `fix/find-moments-time-slices`; Simulator-verified with a generated 70-minute video on "Courtside Tests" and
+"Courtside Tests SE". The Edison game itself needs a Scan Again on the phone (device-acceptance.md → Find Moments).
+
 **Next action:** install on the iPhone, verify import/marking/clips/slow mo, then run a short recording test (docs/testing/device-acceptance.md → First install), then the 90-minute acceptance test.
 
 Remaining Simulator work before calling 1–5 fully verified: see [../testing/simulator-verification.md](../testing/simulator-verification.md#not-yet-verified).

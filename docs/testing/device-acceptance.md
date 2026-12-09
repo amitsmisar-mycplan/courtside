@@ -123,6 +123,11 @@ Device: founder's son's iPhone (confirmed 2026-10-07).
       waiting list is new. **Note how long it took**
 - [ ] Scan Again, then Stop part way: the list is exactly as it was; Scan Again again picks up where it stopped
 - [ ] Scan Again, switch to another app for a minute and come back: it carries on, as the first scan does
+- [ ] **Per-slice limit ([0039](../decisions/0039-find-moments-time-slices.md)) — the Edison game:** Scan Again on
+      Northwood vs Edison. When it finishes, the waiting list has suggestions after 60:00 (before: none after 54:12),
+      your 16 marks and clips are unchanged, and none of the 7 dismissed moments is back. Watch the late ones: are they
+      plays? **Note the total** (at most 27; it was 23)
+- [ ] Another long game (60+ min) never scanned: every 10 minutes with any crowd reaction has at least one suggestion
 
 ## Player tags ([decision 0030](../decisions/0030-player-tags.md))
 - [ ] Open a clip: "Tag Player" sits beside the time line under the video; the video is the same size as before

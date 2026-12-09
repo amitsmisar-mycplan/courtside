@@ -1,8 +1,8 @@
 import XCTest
 @testable import Courtside
 
-/// Why a long game's last minutes got no Find Moments suggestions (investigation, no behavior
-/// change; see docs/investigations/find-moments-tail.md). Skipped unless
+/// Why a long game's last minutes got no Find Moments suggestions (investigation; see
+/// docs/investigations/find-moments-tail.md, fixed by decision 0039's 10-minute slices). Skipped unless
 /// `COURTSIDE_MOMENTS_DIAG` names a JSON file:
 /// `{"video": path, "out": folder, "marks": [seconds], "found": [seconds of the existing suggestions]}`.
 /// Listens to the video once (the numbers are cached in `out` as `signal.json`; no audio is kept),
@@ -65,19 +65,24 @@ final class FindMomentsTailDiagnostics: XCTestCase {
         }
     }
 
-    /// The picker's selection loop, recording why each peak was or wasn't kept.
-    private func select(_ peaks: [Int], limit: Int, marks: [Double], settings: MomentPicker.Settings,
-                        preset: [Int] = []) -> (chosen: [Int], fate: [Int: Fate]) {
+    /// The picker's selection loop, recording why each peak was or wasn't kept. `slices` are the
+    /// picker's own (decision 0039); one slice of the whole video is the cap before them.
+    private func select(_ peaks: [Int], slices: [(range: Range<Int>, limit: Int)], marks: [Double],
+                        settings: MomentPicker.Settings, preset: [Int] = []) -> (chosen: [Int], fate: [Int: Fate]) {
         var chosen = preset
         var fate: [Int: Fate] = [:]
         for i in preset { fate[i] = .chosen }
+        var room = slices.map(\.limit)
+        func slice(_ i: Int) -> Int { slices.firstIndex { $0.range.contains(i) } ?? slices.count - 1 }
+        for i in preset { room[slice(i)] -= 1 }
         for i in peaks where fate[i] == nil {
             let seconds = Double(i)
-            if chosen.count >= limit { fate[i] = .cap; continue }
+            if room[slice(i)] <= 0 { fate[i] = .cap; continue }
             if marks.contains(where: { abs($0 - seconds) < settings.markClearance }) { fate[i] = .marks; continue }
             if chosen.contains(where: { abs(Double($0) - seconds) < settings.spacing }) { fate[i] = .spacing; continue }
             chosen.append(i)
             fate[i] = .chosen
+            room[slice(i)] -= 1
         }
         return (chosen.sorted(), fate)
     }
@@ -112,13 +117,15 @@ final class FindMomentsTailDiagnostics: XCTestCase {
         let s = scored(signal, settings: settings)
         let n = s.score.count
         let cap = limit(n, settings)
+        let slices = MomentPicker.slices(count: n, settings: settings)
+        let whole = [(range: 0..<n, limit: cap)]
         let tailStart = max(0, n - 360)
         lines.append(String(format: "Seconds: %d. Typical score %.3f, spread %.3f, threshold %.3f (= max(%.1f, typical + %.1f × max(spread, 0.25))). Cap %d.",
                             n, s.typical, s.spread, s.threshold, settings.minimumScore, settings.spreads, cap))
 
         func report(_ name: String, marks: [Double]) {
             let all = peaks(s, threshold: { _ in s.threshold })
-            let (chosen, fate) = select(all, limit: cap, marks: marks, settings: settings)
+            let (chosen, fate) = select(all, slices: slices, marks: marks, settings: settings)
             // The copy must match the app's picker exactly.
             let app = MomentPicker.pick(signal, avoiding: marks, settings: settings).map { Int($0.seconds) }
             XCTAssertEqual(chosen, app, "diagnostic selection matches MomentPicker.pick (\(name))")
@@ -159,7 +166,8 @@ final class FindMomentsTailDiagnostics: XCTestCase {
             lines.append("\(name) | \(chosen.count) | \(tail) | \(onFound)")
         }
         let base = peaks(s, threshold: { _ in s.threshold })
-        line("today", select(base, limit: cap, marks: [], settings: settings).chosen)
+        line("before slices", select(base, slices: whole, marks: [], settings: settings).chosen)
+        line("10-minute slices (decision 0039), caps \(slices.map(\.limit))", select(base, slices: slices, marks: [], settings: settings).chosen)
 
         // (a) The same cap, but every 10-minute slice first keeps its best peak.
         for slice in [600, 300] {
@@ -170,7 +178,7 @@ final class FindMomentsTailDiagnostics: XCTestCase {
                     preset.append(best)
                 }
             }
-            line("(a) slices of \(slice / 60) min, cap \(cap)", select(base, limit: cap, marks: [], settings: settings, preset: preset).chosen)
+            line("(a) slices of \(slice / 60) min, cap \(cap)", select(base, slices: whole, marks: [], settings: settings, preset: preset).chosen)
         }
 
         // (b) The threshold measured within each 10-minute section instead of the whole game.
@@ -182,14 +190,14 @@ final class FindMomentsTailDiagnostics: XCTestCase {
             for i in start..<min(n, start + section) { sectionThreshold[i] = t }
         }
         let sectioned = peaks(s, threshold: { sectionThreshold[$0] })
-        line("(b) threshold per 10 min, cap \(cap)", select(sectioned, limit: cap, marks: [], settings: settings).chosen)
+        line("(b) threshold per 10 min, cap \(cap)", select(sectioned, slices: whole, marks: [], settings: settings).chosen)
         lines.append(String(format: "    per-section thresholds: %@", stride(from: 0, to: n, by: section).map { String(format: "%.2f", sectionThreshold[$0]) }.joined(separator: " ")))
         // (b) also needs the cap spread out to change anything when the global top 23 are elsewhere:
         var sectionPreset: [Int] = []
         for start in stride(from: 0, to: n, by: section) {
             if let best = sectioned.first(where: { $0 >= start && $0 < start + section }) { sectionPreset.append(best) }
         }
-        line("(b)+(a) per-section threshold, best per 10 min first", select(sectioned, limit: cap, marks: [], settings: settings, preset: sectionPreset).chosen)
+        line("(b)+(a) per-section threshold, best per 10 min first", select(sectioned, slices: whole, marks: [], settings: settings, preset: sectionPreset).chosen)
 
         // (c) A lower `spreads` (the threshold), the same strongest-first cap.
         for spreads in [2.5, 2.0, 1.5] {
@@ -197,7 +205,7 @@ final class FindMomentsTailDiagnostics: XCTestCase {
             lower.spreads = spreads
             let t = max(lower.minimumScore, s.typical + spreads * max(s.spread, 0.25))
             line(String(format: "(c) spreads %.1f (threshold %.2f), cap %d", spreads, t, cap),
-                 select(peaks(s, threshold: { _ in t }), limit: cap, marks: [], settings: lower).chosen)
+                 select(peaks(s, threshold: { _ in t }), slices: whole, marks: [], settings: lower).chosen)
         }
 
         let text = lines.joined(separator: "\n")
