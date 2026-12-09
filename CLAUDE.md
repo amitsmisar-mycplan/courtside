@@ -23,7 +23,14 @@ non-trivial change.
 xcodebuild -project Courtside/Courtside.xcodeproj -scheme Courtside -destination 'platform=iOS Simulator,name=Courtside Tests' test
 ```
 
-All tests must pass and the build must have zero warnings before committing.
+For Mac changes (decision 0040), the same suite also runs on Mac Catalyst (`scripts/test-mac.sh`):
+
+```
+xcodebuild -project Courtside/Courtside.xcodeproj -scheme Courtside -destination 'platform=macOS,variant=Mac Catalyst' test
+```
+
+All tests must pass and the build must have zero warnings before committing. The Mac build signs to run locally (ad hoc,
+no team) and must run in its App Sandbox; never commit a team ID, certificate or account name.
 
 Automated builds and tests use the 'Courtside Tests' Simulator, never 'iPhone 17'. 'iPhone 17' is the founder's
 manual-testing device: don't build to it, install on it, or run tests on it. 'Courtside Tests' is an iPhone 17 Pro
@@ -35,7 +42,9 @@ manual-testing device: don't build to it, install on it, or run tests on it. 'Co
 - **Build order.** Steps 1–5 are done. A device is confirmed (2026-10-07, founder's son's iPhone), so step 6 (recording) is unblocked — first install and verify steps 1–5 on the device, then build step 6.
 - The app is named **SnagPlay** (decision 0036, provisional); the code and project name is still Courtside. User-visible text uses `AppInfo.name`, never a literal.
 - Bundle ID is `com.awave.courtside` (decision 0010). The Simulator app ID changed with it, so the old `com.example.courtside` Simulator data is a separate app.
-- iOS 17 minimum, Swift 5 language mode, SwiftUI + SwiftData, iPhone only, **no third-party dependencies**.
+- iOS 17 minimum, Swift 5 language mode, SwiftUI + SwiftData, iPhone app plus a founder-only Mac Catalyst build
+  (decision 0040), **no third-party dependencies**. The iPad device family is enabled only for Catalyst; no iPad
+  layouts, testing or release. Mac differences go through `Platform` (`App/Platform.swift`), never scattered checks.
 - **Never store absolute file URLs.** Models store relative filenames; `StorageManager` is the only thing that builds URLs.
 - **Ownership:** `ClipExtractor` is the only thing that runs an export; `CaptureSessionController` (step 6) the only thing that touches `AVCaptureSession`.
   Views render state and send intents — no AVFoundation logic, no file system, no queries beyond `@Query`
@@ -46,7 +55,9 @@ manual-testing device: don't build to it, install on it, or run tests on it. 'Co
   exports (decision 0021) and clips and trims at "Clip quality: 1080p" from footage over 1920 on the long side
   (decision 0023) may use the HEVC 1080p preset.
 - **Losing footage is the one unforgivable bug.** Never delete a complete game video that has no `Game` record — orphans are for step 7 recovery.
-- Non-goals (computer vision, stats, cloud/accounts, rosters, Android/iPad/Watch) are out of scope.
+  On the Mac, game videos are kept until the founder deletes them (no 7-day cleanup, decision 0040).
+- Non-goals (computer vision, stats, cloud/accounts, rosters, Android, iPad layouts, Watch) are out of scope. The Mac
+  exists only as the founder's admin tool (0040) and is never distributed.
   Lightweight player tags (name, number, color on clips) and highlight reels are allowed. Rosters, teams, seasons, stats,
   computer vision and cloud/accounts remain out of scope, except where a numbered decision record grants a specific
   exception (see 0027 and 0029).

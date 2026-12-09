@@ -29,13 +29,7 @@ final class ClipExportTests: XCTestCase {
         let duration = try await asset.load(.duration).seconds
         XCTAssertEqual(duration, 13, accuracy: 0.1)
 
-        let tracks = try await asset.loadTracks(withMediaType: .video)
-        let track = try XCTUnwrap(tracks.first)
-        let transform = try await track.load(.preferredTransform)
-        XCTAssertEqual(transform.a, rotation.a, accuracy: 0.001)
-        XCTAssertEqual(transform.b, rotation.b, accuracy: 0.001)
-        XCTAssertEqual(transform.c, rotation.c, accuracy: 0.001)
-        XCTAssertEqual(transform.d, rotation.d, accuracy: 0.001)
+        try await assertDisplaysLikeSource(destination, source: source)
 
         // The clip's first frame should match source frame 300 (t=10s). Gray levels drift a
         // little through two lossy encodes, so find the closest-matching source frame nearby.

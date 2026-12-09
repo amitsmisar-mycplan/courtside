@@ -57,9 +57,13 @@ extension GamePart {
     }
 
     /// When the launch-time cleanup will delete this part's video, if ever: 7 days after its own
-    /// clips were made, unless the game is kept. A part never processed never expires.
-    var videoExpiresAt: Date? {
-        guard isVideoAvailable, game?.keepsVideo != true, let processedAt else { return nil }
+    /// clips were made, unless the game is kept. A part never processed never expires, and on the
+    /// Mac none does (decision 0040).
+    var videoExpiresAt: Date? { videoExpiry(keepingEveryVideo: Platform.keepsGameVideos) }
+
+    /// `keepingEveryVideo` is the Mac's rule; tests pass it to check both platforms' behavior.
+    func videoExpiry(keepingEveryVideo: Bool) -> Date? {
+        guard !keepingEveryVideo, isVideoAvailable, game?.keepsVideo != true, let processedAt else { return nil }
         return processedAt.addingTimeInterval(Game.videoRetention)
     }
 }

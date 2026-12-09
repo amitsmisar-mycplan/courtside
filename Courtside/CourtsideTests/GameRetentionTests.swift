@@ -21,7 +21,7 @@ final class GameRetentionTests: XCTestCase {
         let game = makeGame()
         let processedAt = Date(timeIntervalSince1970: 1_000_000)
         game.firstPart.processedAt = processedAt
-        XCTAssertEqual(game.videoExpiresAt, processedAt.addingTimeInterval(7 * 24 * 60 * 60))
+        XCTAssertEqual(game.firstPart.videoExpiry(keepingEveryVideo: false), processedAt.addingTimeInterval(7 * 24 * 60 * 60))
     }
 
     func testKeptVideoNeverExpires() {
@@ -36,5 +36,25 @@ final class GameRetentionTests: XCTestCase {
         game.firstPart.processedAt = .now
         game.firstPart.isVideoAvailable = false
         XCTAssertNil(game.videoExpiresAt)
+    }
+
+    // MARK: The Mac keeps every video (decision 0040)
+
+    func testOnTheMacAProcessedVideoNeverExpires() {
+        let game = makeGame()
+        game.firstPart.processedAt = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertNil(game.firstPart.videoExpiry(keepingEveryVideo: true))
+    }
+
+    func testEachPlatformUsesItsOwnRule() {
+        let game = makeGame()
+        game.firstPart.processedAt = .now
+        #if targetEnvironment(macCatalyst)
+        XCTAssertTrue(Platform.keepsGameVideos)
+        XCTAssertNil(game.videoExpiresAt, "nothing on the Mac shows or uses an expiry date")
+        #else
+        XCTAssertFalse(Platform.keepsGameVideos)
+        XCTAssertNotNil(game.videoExpiresAt, "the iPhone's 7-day rule is unchanged")
+        #endif
     }
 }

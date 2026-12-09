@@ -14,7 +14,7 @@ struct PlaybackMarkingView: View {
     @State private var session: MarkingSession?
     @State private var flashOpacity = 0.0
     @State private var isTouching = false
-    @State private var haptics = UIImpactFeedbackGenerator(style: .heavy)
+    @State private var haptics = MarkHaptics()
 
     var body: some View {
         ZStack {

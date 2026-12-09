@@ -7,6 +7,10 @@ struct CourtsideApp: App {
     private let container: ModelContainer
 
     init() {
+        // Before any file is written: the Mac build only ever stores inside its sandbox (decision 0040).
+        guard Platform.hasPrivateStorage else {
+            fatalError("SnagPlay for Mac must run in its App Sandbox; build it with CourtsideMac.entitlements.")
+        }
         StorageManager.prepareDirectories()
         // Before the parts schema first opens the store (decision 0022).
         StorageManager.backUpStoreBeforeParts(storeURL: ModelConfiguration().url)
@@ -30,6 +34,7 @@ struct CourtsideApp: App {
     var body: some Scene {
         WindowGroup {
             GamesListView()
+                .macWindowSizing()
         }
         .modelContainer(container)
     }

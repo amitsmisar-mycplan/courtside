@@ -66,12 +66,14 @@ struct SettingsView: View {
                 } footer: {
                     Text("The mark is a small \"\(BrandingCopy.watermark)\" in a lower corner of saved and shared clips. Organizers are for the end card you can add when saving. Adding a label, the mark or an end card re-makes the video: 1080p is several times faster than full quality for 4K clips.")
                 }
-                Section {
-                    Toggle("Dim screen while recording", isOn: $dimWhileRecording)
-                } header: {
-                    Text("Recording")
-                } footer: {
-                    Text("Saves battery over a long game: after 30 seconds without a touch, the screen goes dark but keeps showing that it's recording. The first touch only wakes it. The phone never locks while recording either way.")
+                if Platform.canRecord {
+                    Section {
+                        Toggle("Dim screen while recording", isOn: $dimWhileRecording)
+                    } header: {
+                        Text("Recording")
+                    } footer: {
+                        Text("Saves battery over a long game: after 30 seconds without a touch, the screen goes dark but keeps showing that it's recording. The first touch only wakes it. The phone never locks while recording either way.")
+                    }
                 }
                 playersSection
                 Section {
