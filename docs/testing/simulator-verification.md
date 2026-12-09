@@ -682,7 +682,10 @@ folder, added to each Simulator's Photos and imported through Add Game → Impor
   - A generated 150 s test pattern with a tone, placed in the Mac library's Games folder, came up as a recovered game
     (orphan recovery works on the Mac).
   - The window opened at 1226×786 on screen on two launches in a row.
-  - The window test asked the real window for 300×300: it stopped at the minimum. Asked for 1200 wide, it grew to 1200.
+  - The window test asks the real window for 300×300: it stops at the minimum, 693×501 on screen (900×650 UIKit
+    points ×0.77), then grows again when asked. A first version waited a fixed second and assumed UIKit units; it
+    failed once in the full run, and the rewrite (waits until the window stops changing, accepts either unit)
+    passed 3 runs in a row and the final full run.
 - **Not seen:** no screenshots, and nothing seen on screen. Screen capture and computer use were refused (the Claude app
   has no Screen Recording or Accessibility permission here). Upright screens, hidden Record buttons on the Mac, a game
   page and the clip player are for the founder's Mac checklist (device-acceptance.md).
