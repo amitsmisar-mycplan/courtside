@@ -203,6 +203,23 @@ permission prompts and every in-app mention say SnagPlay (`AppInfo.name`). The b
 
 Built on `feature/organizer-branding`; Simulator-verified on "Courtside Tests" and "Courtside Tests SE" (largest text).
 
+**Feature: highlight reels and recaps** ([0038](../decisions/0038-highlight-reel.md)):
+- **Make Reel / Make Recap.** "Make Reel" on a game's clip list; "Make Recap" on the games list for clips from several
+  games, filterable by Tournament. Pick clips, then drag to reorder, remove, and switch to a clip's slow-mo version.
+  Default order: game date, then part, then time in the game. Nothing is stored: the arrangement lives while the screen
+  is open.
+- **Cards and labels.** Optional 1.5 s opening title (editable, styled like the organizer card), the end card from
+  0037, the mark as set, and the game label on each clip (on by default for recaps).
+- **Format.** 16:9, or 9:16 where landscape clips follow the action at Medium framing from saved motion scans
+  (missing ones are scanned first: "Finding the action… clip 3 of 8").
+- **Sound.** None, Clip audio only, or music from Files under the clips' sound, faded out over the last 1.5 s, copied in
+  for the export and removed afterwards. A line reminds that the music must be licensed.
+- **Export.** One composition built by `ReelComposer` and run by `ClipExtractor` (no second export path): cancellable,
+  no partial files, honors Export quality. Missing clip files are skipped with a notice. Length shown live, with a soft
+  warning above 60 s (one game) or 180 s (recap).
+
+Built on `feature/highlight-reel`; Simulator-verified on "Courtside Tests" and "Courtside Tests SE" (largest text).
+
 **Next action:** install on the iPhone, verify import/marking/clips/slow mo, then run a short recording test (docs/testing/device-acceptance.md → First install), then the 90-minute acceptance test.
 
 Remaining Simulator work before calling 1–5 fully verified: see [../testing/simulator-verification.md](../testing/simulator-verification.md#not-yet-verified).

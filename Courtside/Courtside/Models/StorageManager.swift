@@ -54,10 +54,16 @@ enum StorageManager {
         documentsDirectory.appending(path: "Organizers", directoryHint: .isDirectory)
     }
 
+    /// Music picked for a reel (decision 0038): the app's own copy while the reel is being made,
+    /// removed when the reel is finished or cancelled, and swept at launch.
+    static var reelMusicDirectory: URL {
+        FileManager.default.temporaryDirectory.appending(path: "ReelMusic", directoryHint: .isDirectory)
+    }
+
     /// Creates the directories and excludes game/clip storage from iCloud backup.
     static func prepareDirectories() {
         for directory in [gamesDirectory, clipsDirectory, thumbnailsDirectory, exportsDirectory, momentScansDirectory,
-                          motionScansDirectory, organizersDirectory] {
+                          motionScansDirectory, organizersDirectory, reelMusicDirectory] {
             do {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             } catch {
@@ -99,6 +105,11 @@ enum StorageManager {
         for name in names where name.hasPrefix(id.uuidString) {
             removeFile(at: exportsDirectory.appending(path: name))
         }
+    }
+
+    /// A new temporary file for a reel or recap (decision 0038), removed once saved or shared.
+    static func makeReelExportURL() -> URL {
+        exportsDirectory.appending(path: "reel-\(UUID().uuidString.prefix(8)).mov")
     }
 
     static func makeClipFilename(id: UUID) -> String {
@@ -404,6 +415,28 @@ enum StorageManager {
         }
     }
 
+    // MARK: Reel music (decision 0038)
+
+    static func reelMusicURL(filename: String) -> URL {
+        reelMusicDirectory.appending(path: filename, directoryHint: .notDirectory)
+    }
+
+    /// Copies a song picked in Files and returns its relative filename. Access to the file is
+    /// opened and closed here; the app keeps its own copy, never a reference.
+    static func saveReelMusic(fromFile url: URL) throws -> String {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let fileExtension = url.pathExtension.isEmpty ? "m4a" : url.pathExtension.lowercased()
+        let filename = "music-\(UUID().uuidString).\(fileExtension)"
+        try FileManager.default.createDirectory(at: reelMusicDirectory, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: url, to: reelMusicURL(filename: filename))
+        return filename
+    }
+
+    static func removeReelMusic(filename: String) {
+        removeFile(at: reelMusicURL(filename: filename))
+    }
+
     // MARK: Parts migration (decision 0022)
 
     /// Copies the database files once, before the parts schema first opens them, so the data from
@@ -480,6 +513,11 @@ enum StorageManager {
         // Exports are only kept until saved or, for labelled copies, while the app runs (decision 0021).
         for url in (try? FileManager.default.contentsOfDirectory(at: exportsDirectory, includingPropertiesForKeys: nil)) ?? [] {
             log.info("Removing leftover export \(url.lastPathComponent)")
+            removeFile(at: url)
+        }
+
+        // No reel outlives the app's run, so neither does its music (decision 0038).
+        for url in (try? FileManager.default.contentsOfDirectory(at: reelMusicDirectory, includingPropertiesForKeys: nil)) ?? [] {
             removeFile(at: url)
         }
 

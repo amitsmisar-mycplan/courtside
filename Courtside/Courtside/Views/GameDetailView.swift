@@ -24,6 +24,8 @@ struct GameDetailView: View {
     @State private var selection = Set<UUID>()
     @State private var confirmDeleteSelected = false
     @State private var addingPlayer = false
+    /// "Make Reel" from this game's clips (decision 0038).
+    @State private var makingReel = false
     /// Remembered across games and launches (decision 0030).
     @AppStorage(PlayerSettings.clipFilterKey) private var storedFilter = ClipFilter.all
     @AppStorage(PlayerSettings.myPlayerKey) private var myPlayerRaw = ""
@@ -93,6 +95,9 @@ struct GameDetailView: View {
         }
         .sheet(isPresented: $isEditing) {
             GameInfoEditor(game: game, modelContext: modelContext)
+        }
+        .fullScreenCover(isPresented: $makingReel) {
+            ReelFlowView(kind: .game, game: game)
         }
         .navigationDestination(for: Clip.self) { clip in
             ClipPlayerView(clip: clip)
@@ -448,19 +453,34 @@ struct GameDetailView: View {
     }
 
     private func clipsHeaderRow(shown: Int, total: Int) -> some View {
-        HStack {
-            Text(shown == total
-                 ? (total == 1 ? "1 Clip" : "\(total) Clips")
-                 : "\(shown) of \(total) Clips")
-            Spacer()
+        let count = Text(shown == total
+                         ? (total == 1 ? "1 Clip" : "\(total) Clips")
+                         : "\(shown) of \(total) Clips")
+        let buttons = HStack(spacing: 16) {
+            if !editMode.isEditing {
+                Button("Make Reel", systemImage: "film.stack") { makingReel = true }
+                    .labelStyle(.titleAndIcon)
+            }
             Button(editMode.isEditing ? "Done" : "Select") {
                 withAnimation {
                     editMode = editMode.isEditing ? .inactive : .active
                     selection.removeAll()
                 }
             }
-            .font(.subheadline.weight(.semibold))
-            .textCase(nil)
+        }
+        .font(.subheadline.weight(.semibold))
+        .textCase(nil)
+        // Side by side, or stacked at the largest text sizes.
+        return ViewThatFits(in: .horizontal) {
+            HStack {
+                count
+                Spacer()
+                buttons
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                count
+                buttons
+            }
         }
     }
 
@@ -590,8 +610,25 @@ private struct ClipRow: View {
 }
 
 struct ClipThumbnailView: View {
-    let clip: Clip
+    let id: UUID
+    let url: URL
+    /// Clip length; the thumbnail is its middle frame.
+    let duration: Double
+    /// Changes when the clip is trimmed, so the thumbnail is made again.
+    var version = ""
     @State private var image: UIImage?
+
+    init(clip: Clip) {
+        self.init(id: clip.id, url: clip.fileURL, duration: clip.window.duration, version: "\(clip.startSeconds)-\(clip.endSeconds)")
+    }
+
+    /// For a clip a reel holds as a copy of its details (decision 0038).
+    init(id: UUID, url: URL, duration: Double, version: String = "") {
+        self.id = id
+        self.url = url
+        self.duration = duration
+        self.version = version
+    }
 
     var body: some View {
         Color.black
@@ -607,12 +644,8 @@ struct ClipThumbnailView: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 8))
-            .task(id: "\(clip.id)-\(clip.startSeconds)-\(clip.endSeconds)") {
-                image = await ThumbnailGenerator.thumbnail(
-                    clipID: clip.id,
-                    clipURL: clip.fileURL,
-                    clipDuration: clip.window.duration
-                )
+            .task(id: "\(id)-\(version)") {
+                image = await ThumbnailGenerator.thumbnail(clipID: id, clipURL: url, clipDuration: duration)
             }
     }
 }

@@ -99,7 +99,7 @@ enum ExportComposer {
         }
     }
 
-    private static func displaySize(naturalSize: CGSize, orientation: CGImagePropertyOrientation) -> CGSize {
+    static func displaySize(naturalSize: CGSize, orientation: CGImagePropertyOrientation) -> CGSize {
         switch orientation {
         case .left, .right, .leftMirrored, .rightMirrored:
             CGSize(width: abs(naturalSize.height), height: abs(naturalSize.width))
@@ -111,7 +111,7 @@ enum ExportComposer {
     /// Frames as the video is meant to be watched, origin at zero. AVFoundation hands the filter
     /// frames with the track's rotation already applied (checked by test for 0°, ±90° and 180°);
     /// the shape check only guards against a quarter turn arriving unapplied.
-    private static func upright(_ image: CIImage, orientation: CGImagePropertyOrientation, videoSize: CGSize) -> CIImage {
+    static func upright(_ image: CIImage, orientation: CGImagePropertyOrientation, videoSize: CGSize) -> CIImage {
         let stored = image.extent.size
         let hasStoredShape = abs(stored.width - videoSize.width) >= 1 || abs(stored.height - videoSize.height) >= 1
         let isQuarterTurn = [.left, .right, .leftMirrored, .rightMirrored].contains(orientation)
@@ -121,12 +121,12 @@ enum ExportComposer {
 
     // MARK: Layout
 
-    private static func place(_ image: CIImage, in rect: CGRect) -> CIImage {
+    static func place(_ image: CIImage, in rect: CGRect) -> CIImage {
         let scale = CGAffineTransform(scaleX: rect.width / max(image.extent.width, 1), y: rect.height / max(image.extent.height, 1))
         return image.transformed(by: scale.concatenating(CGAffineTransform(translationX: rect.minX, y: rect.minY)))
     }
 
-    private static func blurredBackground(_ image: CIImage, in rect: CGRect, canvas: CGRect) -> CIImage {
+    static func blurredBackground(_ image: CIImage, in rect: CGRect, canvas: CGRect) -> CIImage {
         place(image, in: rect)
             // Extend the edges so the blur doesn't fade to transparent at the borders.
             .clampedToExtent()

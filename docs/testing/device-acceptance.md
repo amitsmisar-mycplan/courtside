@@ -156,6 +156,27 @@ Device: founder's son's iPhone (confirmed 2026-10-07).
 - [ ] **Delete:** swipe an organizer away → confirm. Save to Photos then offers None / SnagPlay only, and a video saved
       earlier with its card still plays with it
 
+## Highlight reels and recaps ([decision 0038](../decisions/0038-highlight-reel.md))
+- [ ] **One game, 8 clips:** on a real game's clip list, Make Reel → Select All → Next. Drag two clips to new places,
+      remove one, turn Slow mo on for a clip that has it. Length updates; above 60 s the warning shows but nothing blocks
+- [ ] **9:16:** Save to Photos. Clips without a saved scan show "Finding the action… clip N of M" first. In Photos: title
+      card, each clip following the play at Medium, hard cuts, the end card last, sound throughout. Note the time from
+      tapping Save to "Saved" and how warm the phone gets
+- [ ] **16:9:** the same reel as 16:9; portrait clips appear whole over a blurred fill. Post as a draft to YouTube or
+      share to a Mac: it looks right full screen
+- [ ] **Tournament recap:** with 2+ games that share a Tournament (one recorded, one imported if you have both), Make
+      Recap → filter by the tournament → pick clips from both. The title defaults to the tournament; each clip carries
+      its game's label; order is by game, then time
+- [ ] **Music:** Sound → Add music from Files → a song you own. It plays quietly under the crowd noise and fades out at
+      the end; a song shorter than the reel just stops. Close the screen, then Settings → General → iPhone Storage →
+      SnagPlay: storage doesn't grow with each song
+- [ ] **Cancel:** Cancel during a render → back to the editor with the clips as they were; nothing new in Photos
+- [ ] **Long recap:** 20+ clips across 3 games, 9:16, Full quality on 4K footage. It finishes without the app being
+      closed by the system; note the time
+- [ ] **On a Mac ("Designed for iPhone"):** run SnagPlay on an Apple-silicon Mac from the App Store / TestFlight. Make
+      Recap opens, clips can be picked with clicks, **drag-to-reorder works with click-and-drag** (and the remove buttons
+      with a click), music can be picked from the Mac's files, and Save to Photos / Share work
+
 ## Background clip-making ([decision 0017](../decisions/0017-background-clip-resume.md))
 - [ ] Import a long game (10+ min), tap 8+ marks, Done → "Making clip 1 of 8"
 - [ ] After the first clip, switch to another app for 1 minute (use it; don't just lock the phone)

@@ -344,10 +344,27 @@ final class ClipExtractor {
         )
     }
 
+    /// Renders a highlight reel or tournament recap (decision 0038): `ReelComposer` lays the clips,
+    /// cards and music out, then the same export as every other. Same preset rule as
+    /// `exportForSharing`; cancelling removes the partial file.
+    nonisolated static func exportReel(
+        _ plan: ReelPlan,
+        to destination: URL,
+        progress: @escaping @MainActor (Double) -> Void
+    ) async throws {
+        let output = try await ReelComposer.build(plan)
+        let preset = plan.maxLongSide != nil ? AVAssetExportPresetHEVC1920x1080 : AVAssetExportPresetHEVCHighestQuality
+        try await run(
+            asset: output.asset, timeRange: nil, videoComposition: output.videoComposition, audioMix: output.audioMix,
+            to: destination, preset: preset, progress: progress
+        )
+    }
+
     private nonisolated static func run(
         asset: AVAsset,
         timeRange: CMTimeRange?,
         videoComposition: AVVideoComposition? = nil,
+        audioMix: AVAudioMix? = nil,
         to destination: URL,
         preset: String = AVAssetExportPresetHEVCHighestQuality,
         progress: @escaping @MainActor (Double) -> Void
@@ -370,6 +387,9 @@ final class ClipExtractor {
         }
         if let videoComposition {
             session.videoComposition = videoComposition
+        }
+        if let audioMix {
+            session.audioMix = audioMix
         }
 
         let poller = Task { @MainActor in
