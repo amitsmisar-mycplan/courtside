@@ -328,9 +328,9 @@ final class ClipExtractor {
         }
     }
 
-    /// Renders a clip for posting (vertical layout, label, later watermark and end card) to `destination`.
+    /// Renders a clip for posting (vertical layout, label, SnagPlay mark, end card) to `destination`.
     /// Same preset as every other export, except a plan capped at 1080p, which uses the HEVC 1080p
-    /// preset (labelled exports only, decision 0021). Cancelling removes the partial file.
+    /// preset (exports that draw something, decisions 0021 and 0037). Cancelling removes the partial file.
     nonisolated static func exportForSharing(
         _ plan: ExportPlan,
         to destination: URL,

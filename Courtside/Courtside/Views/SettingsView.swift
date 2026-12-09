@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(LabelSettings.labelledQualityKey) private var labelledQuality = LabelledExportQuality.hd1080
     @AppStorage(PlayerSettings.myPlayerKey) private var myPlayerRaw = ""
     @AppStorage(RecordingSettings.dimWhileRecordingKey) private var dimWhileRecording = true
+    @AppStorage(BrandingSettings.watermarkKey) private var showsWatermark = true
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Player.name) private var players: [Player]
     @State private var addingPlayer = false
@@ -47,16 +48,23 @@ struct SettingsView: View {
                             Text(mode.title).tag(mode)
                         }
                     }
-                    Picker("Labelled clip quality", selection: $labelledQuality) {
+                } header: {
+                    Text("Game labels")
+                } footer: {
+                    Text("New games start with your team; change it on any game. Saved and shared clips show the team, opponent, tournament and date for a few seconds at the start and end. Never the score.")
+                }
+                Section {
+                    Toggle("\(AppInfo.name) mark on exports", isOn: $showsWatermark)
+                    Picker("Export quality", selection: $labelledQuality) {
                         ForEach(LabelledExportQuality.allCases) { quality in
                             Text(quality.title).tag(quality)
                         }
                     }
-                    .disabled(exportLabel == .off)
+                    NavigationLink("Organizers") { OrganizersView() }
                 } header: {
-                    Text("Game labels")
+                    Text("Exports")
                 } footer: {
-                    Text("New games start with your team; change it on any game. Saved and shared clips show the team, opponent, tournament and date for a few seconds at the start and end. Never the score. Adding a label re-makes the video: 1080p is several times faster than full quality for 4K clips.")
+                    Text("The mark is a small \"\(BrandingCopy.watermark)\" in a lower corner of saved and shared clips. Organizers are for the end card you can add when saving. Adding a label, the mark or an end card re-makes the video: 1080p is several times faster than full quality for 4K clips.")
                 }
                 Section {
                     Toggle("Dim screen while recording", isOn: $dimWhileRecording)

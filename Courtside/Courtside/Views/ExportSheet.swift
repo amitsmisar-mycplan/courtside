@@ -29,7 +29,8 @@ struct ExportSheet: View {
                     }
                 }
         }
-        .presentationDetents(session.phase == .framing ? [.large] : [.medium])
+        // The format list can be pulled up: with the end card row it runs long at large text sizes.
+        .presentationDetents(session.phase == .framing ? [.large] : session.phase == .choosing ? [.medium, .large] : [.medium])
         .interactiveDismissDisabled(session.isBusy)
         .task { await session.load() }
         .onDisappear { session.close() }
@@ -39,46 +40,45 @@ struct ExportSheet: View {
     private var content: some View {
         switch session.phase {
         case .choosing:
-            VStack(spacing: 12) {
-                ForEach(ExportFormat.allCases) { format in
-                    Button {
-                        session.choose(format)
-                    } label: {
-                        HStack(spacing: 14) {
-                            FormatIcon(isTall: format == .vertical || (session.sourceSize.map { $0.height > $0.width } ?? false))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(format.title).font(.headline)
-                                Text(format.detail(sourceSize: session.sourceSize)).font(.subheadline).foregroundStyle(.secondary)
-                                if format == .original {
-                                    // Without a label Original saves the clip as it is, in about a second.
-                                    Text(session.addsLabel ? "Adding label, takes longer" : "Fast, no label")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+            ScrollView {
+                VStack(spacing: 12) {
+                    EndCardPicker(session: session)
+                    ForEach(ExportFormat.allCases) { format in
+                        Button {
+                            session.choose(format)
+                        } label: {
+                            HStack(spacing: 14) {
+                                FormatIcon(isTall: format == .vertical || (session.sourceSize.map { $0.height > $0.width } ?? false))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(format.title).font(.headline)
+                                    Text(format.detail(sourceSize: session.sourceSize)).font(.subheadline).foregroundStyle(.secondary)
+                                    if format == .original {
+                                        // With nothing to add, Original saves the clip as it is, in about a second.
+                                        Text(session.rendersOriginal
+                                             ? "Adding \(BrandingCopy.list(session.additions)), takes longer" : "Fast, no label")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
+                                Spacer()
+                                Image(systemName: "square.and.arrow.down")
                             }
-                            Spacer()
-                            Image(systemName: "square.and.arrow.down")
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
                         }
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
-                Spacer()
             }
         case .framing:
             VerticalFramingEditor(session: session)
         case .exporting:
-            VStack(spacing: 14) {
-                Text("Making \(session.format == .vertical ? "vertical video" : "video")\(session.addsLabel ? " with label" : "")…").font(.headline)
-                ProgressView(value: session.progress)
-                Text("\(Int(session.progress * 100))%").monospacedDigit().foregroundStyle(.secondary)
-                if let start = session.renderStartedAt {
-                    Text("Elapsed \(Text(start, style: .timer))").font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                }
+            // Centered; scrolls instead of cutting the title short at the largest text sizes.
+            ViewThatFits(in: .vertical) {
+                exportProgress.frame(maxHeight: .infinity)
+                ScrollView { exportProgress }
             }
-            .frame(maxHeight: .infinity)
         case .saving:
             ProgressView("Saving to Photos…")
                 .frame(maxHeight: .infinity)
@@ -114,6 +114,54 @@ struct ExportSheet: View {
                 }
             }
         }
+    }
+}
+
+extension ExportSheet {
+    private var exportProgress: some View {
+        VStack(spacing: 14) {
+            Text("Making \(session.format == .vertical ? "vertical video" : "video")\(session.additions.isEmpty ? "" : " with \(BrandingCopy.list(session.additions))")…")
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            ProgressView(value: session.progress)
+            Text("\(Int(session.progress * 100))%").monospacedDigit().foregroundStyle(.secondary)
+            if let start = session.renderStartedAt {
+                Text("Elapsed \(Text(start, style: .timer))").font(.caption).monospacedDigit().foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// "End card": None, SnagPlay, or an organizer (decision 0037), shown in the format list.
+private struct EndCardPicker: View {
+    let session: ClipExportSession
+
+    var body: some View {
+        let picker = Picker("End card", selection: Binding(
+            get: { session.endCardChoice },
+            set: { session.chooseEndCard($0) }
+        )) {
+            ForEach(session.endCardOptions) { option in
+                Text(option.title).tag(option.choice)
+            }
+        }
+        .pickerStyle(.menu)
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                Text("End card").font(.headline)
+                Spacer(minLength: 8)
+                picker
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("End card").font(.headline)
+                picker
+            }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
     }
 }
 

@@ -137,6 +137,25 @@ Device: founder's son's iPhone (confirmed 2026-10-07).
       scroll sideways
 - [ ] Save or share a tagged clip: the video has no player name on it
 
+## Organizer branding ([decision 0037](../decisions/0037-organizer-branding.md))
+- [ ] **Organizer:** Settings → Exports → Organizers → Add Organizer. Name, tagline and website, a card color, and a real
+      organizer logo from Photos (try a PNG with a transparent background) and one from Files. The preview shows the logo
+      on the color. Save, then edit it and replace the logo; Cancel an edit after picking a logo: nothing changes
+- [ ] **End card:** on a clip, Save to Photos → End card → the organizer → Vertical. In Photos the video runs 1.5 s
+      longer and ends on the card: logo, name, tagline, website and "Made with SnagPlay", readable on the phone and not
+      under Instagram's or TikTok's captions. The card is silent; the sound ends with the play
+- [ ] **Remembered:** close and reopen Save to Photos (and after a force-quit): the organizer is still picked. End card
+      SnagPlay → Original: the dark card with the orange name
+- [ ] **The mark:** a small "SnagPlay" in the lower right of Original videos and lower left in Vertical, just above
+      where the label sits. Readable but not distracting over a bright gym floor and a dark one. Post a Vertical to
+      Instagram Reels and TikTok as drafts: the mark isn't under their buttons or captions
+- [ ] **Share:** Share now shows "Making video with mark…" the first time (a few seconds), then instantly for the same
+      clip. Settings → Exports → mark off: Share and Original Save are instant again with no label and no end card
+- [ ] **Timing:** note how long Save to Photos takes with the mark on (Original and Vertical) for a 15 s clip, and with
+      Export quality at Full quality on a 4K clip
+- [ ] **Delete:** swipe an organizer away → confirm. Save to Photos then offers None / SnagPlay only, and a video saved
+      earlier with its card still plays with it
+
 ## Background clip-making ([decision 0017](../decisions/0017-background-clip-resume.md))
 - [ ] Import a long game (10+ min), tap 8+ marks, Done → "Making clip 1 of 8"
 - [ ] After the first clip, switch to another app for 1 minute (use it; don't just lock the phone)

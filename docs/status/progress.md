@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-11-18_
+_Last updated: 2026-12-08_
 
 | Step | What | Status |
 |---|---|---|
@@ -188,6 +188,20 @@ nothing new comes near them. The picker now skips decided moments before countin
 **Display name: SnagPlay** ([0036](../decisions/0036-display-name-snagplay.md)). The home screen, Settings, the
 permission prompts and every in-app mention say SnagPlay (`AppInfo.name`). The bundle ID, project, code and storage stay
 "Courtside", so existing data carries over. Provisional, pending a trademark review. Built on `feature/rename-snagplay`.
+
+**Feature: organizer branding** ([0037](../decisions/0037-organizer-branding.md)):
+- **The mark.** Every saved or shared video carries a small "SnagPlay" in a lower corner, drawn as text: lower right in
+  16:9, lower left above the label in 9:16. Settings → Exports → "SnagPlay mark on exports" (on by default) is the one
+  switch.
+- **End card.** Save to Photos has an "End card" choice: None (default), SnagPlay, or an organizer. It adds a 1.5 s
+  silent card: the organizer's logo, name, tagline and website on their color, with "Made with SnagPlay". The last
+  choice is remembered and Share uses it.
+- **Organizers.** Settings → Exports → Organizers adds, edits and deletes them, with logos from Photos or Files. Logos
+  are copied into the app and removed with the organizer. New `Organizer` model (lightweight migration).
+- **Same pipeline.** Both are steps in the existing pipeline. Exports that draw anything follow "Export quality" (was
+  "Labelled clip quality").
+
+Built on `feature/organizer-branding`; Simulator-verified on "Courtside Tests" and "Courtside Tests SE" (largest text).
 
 **Next action:** install on the iPhone, verify import/marking/clips/slow mo, then run a short recording test (docs/testing/device-acceptance.md → First install), then the 90-minute acceptance test.
 

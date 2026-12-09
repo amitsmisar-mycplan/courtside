@@ -17,12 +17,15 @@ enum ExportComposer {
     }
 
     static func build(_ plan: ExportPlan) async throws -> Output {
-        let asset = AVURLAsset(url: plan.source)
-        // Timeline steps (end card) will extend `asset` here, before the frames are laid out.
-        guard plan.format == .vertical || !plan.frameSteps.isEmpty else {
-            return Output(asset: asset, videoComposition: nil)
+        let source = AVURLAsset(url: plan.source)
+        guard plan.format == .vertical || !plan.frameSteps.isEmpty || plan.endCard != nil else {
+            return Output(asset: source, videoComposition: nil)
         }
-        guard let track = try await asset.loadTracks(withMediaType: .video).first else {
+        // The content's own length: labels and the mark are timed by it, and the end card starts there.
+        let duration = try await source.load(.duration).seconds
+        // Timeline step: the end card adds its seconds after the content (decision 0037).
+        let asset: AVAsset = plan.endCard == nil ? source : try await EndCardTimeline.extended(source)
+        guard let track = try await source.loadTracks(withMediaType: .video).first else {
             throw SlowMoError.noVideoTrack
         }
         let (naturalSize, transform, frameRate) = try await track.load(.naturalSize, .preferredTransform, .nominalFrameRate)
@@ -53,15 +56,19 @@ enum ExportComposer {
         let background: CGRect? = plan.format == .vertical && !covers
             ? VerticalLayout.background(videoSize: videoSize, canvas: canvas)
             : nil
-        // Steps are timed by the exported file's own length: a trimmed or slow-mo clip gets its
-        // closing label at its real end.
-        let duration = try await asset.load(.duration).seconds
+        // Steps are timed by the content's own length: a trimmed or slow-mo clip gets its closing
+        // label at its real end, before any end card.
         let steps = plan.frameSteps.map { $0.prepared(canvas: canvas, duration: duration) }
+        let card = plan.endCard.flatMap { EndCardStep(card: $0, canvas: canvas, start: duration) }
         let canvasRect = CGRect(origin: .zero, size: canvas)
         let aim = motion
 
         let composition = try await AVMutableVideoComposition.videoComposition(with: asset) { request in
             let time = request.compositionTime.seconds
+            if let card, card.covers(time) {
+                request.finish(with: card.apply(canvas: canvasRect, time: time), context: nil)
+                return
+            }
             let frame = upright(request.sourceImage, orientation: orientation, videoSize: videoSize)
             let placed = aim.map { $0.framing(at: time).foreground(videoSize: videoSize, canvas: canvas) } ?? foreground
             var output = place(frame, in: placed)

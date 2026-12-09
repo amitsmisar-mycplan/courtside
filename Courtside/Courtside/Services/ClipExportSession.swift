@@ -32,8 +32,14 @@ final class ClipExportSession: Identifiable {
     private(set) var sourceSize: CGSize?
     /// The game label to burn in, or nil when the setting is Off or the game has no label text.
     let label: LabelStep.LabelText?
-    /// Resolution of labelled exports (decision 0021); no effect without a label.
+    /// Resolution of exports that draw something (decisions 0021 and 0037); no effect on plain ones.
     let quality: LabelledExportQuality
+    /// The SnagPlay mark in the corner (decision 0037).
+    let watermark: Bool
+    /// The "End card" picker: None, SnagPlay, then each organizer.
+    let endCardOptions: [EndCardOption]
+    /// The card picked; None unless the parent picks one (or picked one last time).
+    private(set) var endCardChoice: EndCardChoice
     /// When the current render started, for the elapsed time on screen.
     private(set) var renderStartedAt: Date?
     /// Vertical zoom for a landscape clip (decision 0024): one value for the whole export. Starts at
@@ -69,6 +75,7 @@ final class ClipExportSession: Identifiable {
     let timeline: AimTimeline?
 
     @ObservationIgnored private let photos: PhotoLibrarySaving
+    @ObservationIgnored private let rememberEndCard: ((EndCardChoice) -> Void)?
     @ObservationIgnored private let saveAim: (@MainActor (AimTrack?) -> Void)?
     @ObservationIgnored private var task: Task<Void, Never>?
     /// True while a drag has changed a stored point, so it's saved when the drag ends.
@@ -92,12 +99,20 @@ final class ClipExportSession: Identifiable {
         timeline: AimTimeline? = nil,
         saveAim: (@MainActor (AimTrack?) -> Void)? = nil,
         followsByDefault: Bool = false,
+        watermark: Bool = false,
+        endCardOptions: [EndCardOption] = [],
+        endCardChoice: EndCardChoice = .none,
+        rememberEndCard: ((EndCardChoice) -> Void)? = nil,
         photos: PhotoLibrarySaving = PhotoLibraryService()
     ) {
         self.clipID = clipID
         self.source = source
         self.label = label
         self.quality = quality
+        self.watermark = watermark
+        self.endCardOptions = endCardOptions
+        self.endCardChoice = EndCardOption.resolve(endCardChoice, in: endCardOptions).choice
+        self.rememberEndCard = rememberEndCard
         self.timeline = timeline
         self.saveAim = saveAim
         self.photos = photos
@@ -126,21 +141,42 @@ final class ClipExportSession: Identifiable {
                 clip.aimTrack = track
                 try? context.save()
             },
-            followsByDefault: AutoFollowSettings.isOnByDefault
+            followsByDefault: AutoFollowSettings.isOnByDefault,
+            watermark: BrandingSettings.showsWatermark(),
+            endCardOptions: EndCardOption.all(organizers: Organizer.all(in: context)),
+            endCardChoice: BrandingSettings.lastEndCard(),
+            rememberEndCard: { BrandingSettings.rememberEndCard($0) }
         )
     }
 
     func plan(for format: ExportFormat) -> ExportPlan {
         ExportPlan(source: source, format: format, label: label, quality: quality,
-                   framing: framing(for: format), aim: format == .vertical && canFrame ? AimPath(keys: aimKeys) : nil)
+                   framing: framing(for: format), aim: format == .vertical && canFrame ? AimPath(keys: aimKeys) : nil,
+                   watermark: watermark, endCard: endCard)
     }
 
-    /// The labelled-copy cache key for `plan`, or nil without a label (nothing is cached then).
+    /// The cached-copy key for `plan`, or nil when nothing is drawn (nothing is cached then).
     private func cacheKey(for plan: ExportPlan) -> LabelledExportCache.Key? {
-        label.map {
-            LabelledExportCache.Key(clipID: clipID, source: .init(source), format: plan.format, label: $0, quality: quality,
-                                    framing: plan.verticalFraming, aim: plan.aimPath)
-        }
+        guard label != nil || watermark || endCard != nil else { return nil }
+        return LabelledExportCache.Key(clipID: clipID, source: .init(source), format: plan.format, label: label, quality: quality,
+                                       framing: plan.verticalFraming, aim: plan.aimPath, watermark: watermark, endCard: endCard)
+    }
+
+    // MARK: End card (decision 0037)
+
+    /// The card the picked option draws; nil for None.
+    var endCard: EndCard? { EndCardOption.resolve(endCardChoice, in: endCardOptions).card }
+
+    /// Picking in the "End card" menu; remembered for next time.
+    func chooseEndCard(_ choice: EndCardChoice) {
+        guard !isBusy else { return }
+        endCardChoice = EndCardOption.resolve(choice, in: endCardOptions).choice
+        rememberEndCard?(endCardChoice)
+    }
+
+    /// What a render adds, for the sheet's wording: "label", "mark", "end card".
+    var additions: [String] {
+        (label != nil ? ["label"] : []) + (watermark ? ["mark"] : []) + (endCard != nil ? ["end card"] : [])
     }
 
     /// The framing a Vertical export of this clip uses; nil for Original and portrait clips.
@@ -417,6 +453,9 @@ final class ClipExportSession: Identifiable {
 
     /// True when Original has to be rendered to add the label (slower than saving the clip as it is).
     var addsLabel: Bool { label != nil }
+
+    /// True when Original has to be rendered at all (label, mark or end card).
+    var rendersOriginal: Bool { !additions.isEmpty }
 
     var isBusy: Bool { phase == .exporting || phase == .saving }
 
