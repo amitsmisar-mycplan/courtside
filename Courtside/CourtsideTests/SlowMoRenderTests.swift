@@ -39,9 +39,7 @@ final class SlowMoRenderTests: XCTestCase {
         // 8 - 1.5 + 1.5 / 0.25 = 12.5
         XCTAssertEqual(duration, 12.5, accuracy: 0.1)
 
-        let transform = try await asset.loadTracks(withMediaType: .video)[0].load(.preferredTransform)
-        XCTAssertEqual(transform.b, rotation.b, accuracy: 0.001, "portrait/rotated footage must not render sideways")
-        XCTAssertEqual(transform.c, rotation.c, accuracy: 0.001)
+        try await assertDisplaysLikeSource(output, source: clip, "portrait/rotated footage must not render sideways")
 
         // Audio: normal [0, 3), silent through the 6 s stretched segment [3, 9), normal [9, 12.5).
         let before = try await TestMedia.audioLevel(of: output, from: 0.5, to: 2.5)

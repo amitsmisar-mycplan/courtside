@@ -500,8 +500,10 @@ enum StorageManager {
     /// Sweeps abandoned partial files and leftover exports, and deletes part videos past their retention window.
     ///
     /// Complete game videos with no `Game` record are never deleted here —
-    /// `recoverRecordings(in:)` turns them into games.
-    @MainActor static func performLaunchCleanup(in context: ModelContext, now: Date = .now) {
+    /// `recoverRecordings(in:)` turns them into games. With `keepsEveryVideo` (the Mac, decision 0040)
+    /// no part's video expires.
+    @MainActor static func performLaunchCleanup(in context: ModelContext, now: Date = .now,
+                                                keepsEveryVideo: Bool = Platform.keepsGameVideos) {
         for directory in [gamesDirectory, clipsDirectory] {
             let contents = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
             for url in contents where url.lastPathComponent.contains(partialMarker) {
@@ -528,7 +530,7 @@ enum StorageManager {
                 log.error("Video missing for part \(part.id); marking unavailable")
                 part.isVideoAvailable = false
                 removeMoments(of: part, in: context)
-            } else if let expiresAt = part.videoExpiresAt, expiresAt <= now {
+            } else if let expiresAt = part.videoExpiry(keepingEveryVideo: keepsEveryVideo), expiresAt <= now {
                 log.info("Video for part \(part.id) passed retention; deleting")
                 removeFile(at: videoURL(for: part))
                 part.isVideoAvailable = false

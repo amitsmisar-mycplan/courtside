@@ -26,10 +26,14 @@ struct GamesListView: View {
                     ContentUnavailableView {
                         Label("No games yet", systemImage: "basketball")
                     } description: {
-                        Text("Record a game or import one you've already filmed, tap whenever something good happens, and get your kid's clips.")
+                        Text(Platform.canRecord
+                             ? "Record a game or import one you've already filmed, tap whenever something good happens, and get your kid's clips."
+                             : "Import a game you've filmed, mark whenever something good happens, and get your kid's clips.")
                     } actions: {
-                        Button("Record a Game", systemImage: "video") { showRecording = true }
-                            .buttonStyle(.borderedProminent)
+                        if Platform.canRecord {
+                            Button("Record a Game", systemImage: "video") { showRecording = true }
+                                .buttonStyle(.borderedProminent)
+                        }
                         importMenu {
                             Label("Import a Video", systemImage: "square.and.arrow.down")
                         }
@@ -160,7 +164,9 @@ struct GamesListView: View {
         Menu {
             Button("Import from Photos", systemImage: "photo.on.rectangle") { showPhotosPicker = true }
             Button("Import from Files", systemImage: "folder") { showFileImporter = true }
-            Button("Record Game", systemImage: "video") { showRecording = true }
+            if Platform.canRecord {
+                Button("Record Game", systemImage: "video") { showRecording = true }
+            }
         } label: {
             Label("Add Game", systemImage: "plus")
                 .font(.headline)

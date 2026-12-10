@@ -13,7 +13,10 @@ final class ScreenAwake {
         case findMoments
     }
 
-    static let shared = ScreenAwake { UIApplication.shared.isIdleTimerDisabled = $0 }
+    static let shared = ScreenAwake { awake in
+        // The Mac has no auto-lock to hold off (decision 0040).
+        if Platform.controlsDevice { UIApplication.shared.isIdleTimerDisabled = awake }
+    }
 
     private var holders: Set<Holder> = []
     private let apply: (Bool) -> Void

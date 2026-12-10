@@ -287,18 +287,44 @@ final class MultiPartGameTests: XCTestCase {
         _ = try await makeClips(game)
         XCTAssertTrue(one.isProcessed)
         XCTAssertFalse(two.isProcessed, "never marked")
-        XCTAssertNotNil(one.videoExpiresAt)
-        XCTAssertNil(two.videoExpiresAt, "a part never processed never expires")
+        XCTAssertNotNil(one.videoExpiry(keepingEveryVideo: false))
+        XCTAssertNil(two.videoExpiry(keepingEveryVideo: false), "a part never processed never expires")
         XCTAssertEqual(game.processedAvailableParts.map(\.index), [0])
 
         // Launch cleanup 8 days later: only Part 1's video goes.
-        StorageManager.performLaunchCleanup(in: context, now: .now.addingTimeInterval(8 * 24 * 60 * 60))
+        StorageManager.performLaunchCleanup(in: context, now: .now.addingTimeInterval(8 * 24 * 60 * 60), keepsEveryVideo: false)
         XCTAssertFalse(one.isVideoAvailable)
         XCTAssertFalse(StorageManager.fileExists(at: StorageManager.videoURL(for: one)))
         XCTAssertTrue(two.isVideoAvailable)
         XCTAssertTrue(StorageManager.fileExists(at: StorageManager.videoURL(for: two)))
         XCTAssertTrue(game.isVideoAvailable)
         XCTAssertEqual(game.clips.count, 1, "clips are kept")
+    }
+
+    /// Decision 0040: on the Mac, launch cleanup never deletes a game video, however old its clips.
+    func testTheMacsLaunchCleanupKeepsEveryVideo() async throws {
+        let game = try await makeTwoPartGame(part1Seconds: 20, part2Seconds: 4)
+        let one = game.orderedParts[0]
+        _ = mark(10, in: one, of: game)
+        _ = try await makeClips(game)
+        XCTAssertTrue(one.isProcessed)
+
+        StorageManager.performLaunchCleanup(in: context, now: .now.addingTimeInterval(365 * 24 * 60 * 60), keepsEveryVideo: true)
+        XCTAssertTrue(one.isVideoAvailable)
+        XCTAssertTrue(StorageManager.fileExists(at: StorageManager.videoURL(for: one)))
+        XCTAssertEqual(game.clips.count, 1)
+    }
+
+    /// The app's own launch uses each platform's rule: the iPhone's 7 days, the Mac's never.
+    func testLaunchCleanupDefaultFollowsThePlatform() async throws {
+        let game = try await makeTwoPartGame(part1Seconds: 20, part2Seconds: 4)
+        let one = game.orderedParts[0]
+        _ = mark(10, in: one, of: game)
+        _ = try await makeClips(game)
+
+        StorageManager.performLaunchCleanup(in: context, now: .now.addingTimeInterval(8 * 24 * 60 * 60))
+        XCTAssertEqual(one.isVideoAvailable, Platform.keepsGameVideos)
+        XCTAssertEqual(StorageManager.fileExists(at: StorageManager.videoURL(for: one)), Platform.keepsGameVideos)
     }
 
     func testPromptDeleteRemovesOnlyProcessedPartsAndKeepCoversLaterParts() async throws {

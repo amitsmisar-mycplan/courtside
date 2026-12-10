@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-09_
 
 | Step | What | Status |
 |---|---|---|
@@ -235,3 +235,19 @@ Built on `fix/find-moments-time-slices`; Simulator-verified with a generated 70-
 **Next action:** install on the iPhone, verify import/marking/clips/slow mo, then run a short recording test (docs/testing/device-acceptance.md → First install), then the 90-minute acceptance test.
 
 Remaining Simulator work before calling 1–5 fully verified: see [../testing/simulator-verification.md](../testing/simulator-verification.md#not-yet-verified).
+
+**Mac step 1: the Mac Catalyst foundation** ([0040](../decisions/0040-mac-admin-app.md), accepted):
+- The app builds, launches and runs on the Mac as a Catalyst app ("My Mac" in Xcode), from the same single target,
+  with no new Mac screens yet. The iPhone build is unchanged: same Info.plist (compared byte for byte), device family,
+  signing and bundle ID.
+- The Mac build is `maccatalyst.com.awave.courtside`, sandboxed, signed to run locally (no account or team), with its
+  own empty library. Libraries from earlier "Designed for iPhone" runs stay where they are.
+- On the Mac: no Record buttons or Recording settings, and no orientation locks, auto-lock, brightness or haptics
+  (`App/Platform.swift`). Game videos are never auto-deleted. The window is resizable with a minimum size and opens at
+  a comfortable size.
+- The suite runs on both destinations; `scripts/test-mac.sh` runs the Mac one.
+- Known limits: Mac test runs share the Mac build's library. Not yet built: the split-view window, drag and drop,
+  menus, keyboard shortcuts, export to a folder (~/Movies/SnagPlay), marks transfer.
+
+Built on `feature/mac-catalyst-foundation`; tested on "Courtside Tests" and Mac Catalyst. Mac screenshots weren't
+possible (no Screen Recording permission); the founder's Mac checklist is in device-acceptance.md.

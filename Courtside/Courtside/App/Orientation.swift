@@ -8,12 +8,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         supportedInterfaceOrientationsFor window: UIWindow?
     ) -> UIInterfaceOrientationMask {
-        Self.orientationMask
+        // A Mac window isn't rotated (decision 0040).
+        Platform.controlsDevice ? Self.orientationMask : .all
     }
 }
 
 enum OrientationLock {
     @MainActor static func set(_ mask: UIInterfaceOrientationMask) {
+        guard Platform.controlsDevice else { return }
         AppDelegate.orientationMask = mask
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
             var controller = scene.keyWindow?.rootViewController

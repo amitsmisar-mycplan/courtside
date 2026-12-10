@@ -261,7 +261,9 @@ struct GameDetailView: View {
 
             Menu {
                 // Recorded or imported, a game takes its next part either way (decision 0022).
-                Button("Record Part \(game.nextPartIndex + 1)", systemImage: "video") { showRecording = true }
+                if Platform.canRecord {
+                    Button("Record Part \(game.nextPartIndex + 1)", systemImage: "video") { showRecording = true }
+                }
                 Button("Import from Photos", systemImage: "photo.on.rectangle") { showPhotosPicker = true }
                 Button("Import from Files", systemImage: "folder") { showFileImporter = true }
             } label: {

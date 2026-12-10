@@ -18,7 +18,7 @@ struct RecordingView: View {
     @State private var flashOpacity = 0.0
     @State private var showProcessing = false
     @State private var savedBrightness: CGFloat?
-    @State private var haptics = UIImpactFeedbackGenerator(style: .heavy)
+    @State private var haptics = MarkHaptics()
 
     var body: some View {
         ZStack {
@@ -354,7 +354,9 @@ struct RecordingView: View {
     // MARK: Brightness
 
     private var screen: UIScreen? {
-        UIApplication.shared.connectedScenes
+        // The Mac never records; its display brightness is never touched (decision 0040).
+        guard Platform.controlsDevice else { return nil }
+        return UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }?
             .screen

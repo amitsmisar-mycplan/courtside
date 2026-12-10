@@ -178,9 +178,30 @@ Device: founder's son's iPhone (confirmed 2026-10-07).
 - [ ] **Cancel:** Cancel during a render → back to the editor with the clips as they were; nothing new in Photos
 - [ ] **Long recap:** 20+ clips across 3 games, 9:16, Full quality on 4K footage. It finishes without the app being
       closed by the system; note the time
-- [ ] **On a Mac ("Designed for iPhone"):** run SnagPlay on an Apple-silicon Mac from the App Store / TestFlight. Make
-      Recap opens, clips can be picked with clicks, **drag-to-reorder works with click-and-drag** (and the remove buttons
-      with a click), music can be picked from the Mac's files, and Save to Photos / Share work
+- [ ] **On the Mac:** the Mac build (below; "Designed for iPhone" is now off). Make Recap opens, clips can be picked
+      with clicks, **drag-to-reorder works with click-and-drag** (and the remove buttons with a click), music can be
+      picked from the Mac's files, and Save to Photos / Share work
+
+## The Mac build ([decision 0040](../decisions/0040-mac-admin-app.md)) — on the founder's Mac, run from Xcode
+In Xcode, pick the **Courtside** scheme and **My Mac** as the destination, then Run (⌘R). It signs to run locally, so no
+account or team is needed. Its library (`maccatalyst.com.awave.courtside`) starts empty: games from the phone or from
+earlier "Designed for iPhone" runs must be imported again.
+- [ ] **Window:** it opens at a comfortable size (about 1150×770 on screen). Drag a corner smaller and larger: it stops
+      at a minimum (about 690×500) and the screens follow the window. Go into a game and back: the size you set stays.
+      Quit and reopen: it opens at the comfortable size again
+- [ ] **Nothing sideways or cut off:** the Games list, a game page, a clip, the marking screen and Find Moments all
+      stay upright and fill the window. Close the marking screen: the Games list is still upright (the old bug)
+- [ ] **Recording hidden:** no Record a Game on the empty list, no Record Game under Add Game, no Record Part N under
+      Add Video, no Recording section in Settings
+- [ ] **Import:** Add Game → Import from Files → a game video AirDropped from the phone. It's copied in (the original in
+      Downloads is untouched) and plays. Import from Photos works too if the video is in the Mac's Photos
+- [ ] **A clip still works:** mark 2 moments (click the mark button), Make Clips, play a clip, then Save to Photos and
+      Share. The keep-or-delete question appears; choose **Keep**
+- [ ] **Videos are not auto-deleted:** the game page shows no "kept until" date. On a game where you answered Delete
+      instead, only that game's video goes. Optional, after a week: an older game's video is still there
+- [ ] **Find Moments and a reel:** Find Moments on a long game finishes; Make Reel → Save to Photos works
+- [ ] **Signing:** if macOS says the app is damaged or can't be opened, note the exact message (ad hoc signing is
+      untested on your Mac)
 
 ## Background clip-making ([decision 0017](../decisions/0017-background-clip-resume.md))
 - [ ] Import a long game (10+ min), tap 8+ marks, Done → "Making clip 1 of 8"

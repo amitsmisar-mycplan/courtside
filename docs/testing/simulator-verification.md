@@ -669,3 +669,31 @@ folder, added to each Simulator's Photos and imported through Add Game → Impor
   video is still in each Simulator's Photos library.
 - **Not checked here:** the Edison game (a Scan Again on the phone; device-acceptance.md), real crowd sound, phone
   listening time.
+
+## Mac Catalyst foundation — 2026-12-09, "Courtside Tests" (iPhone 17 Pro, iOS 27) and this Mac (macOS 26.6, Apple silicon)
+- **Full suite, both destinations, clean builds, zero warnings:** iOS 387 tests (9 skipped), Mac Catalyst 387 tests
+  (9 skipped), plus the Mac-only window test. Two rotation tests first failed on the Mac: the Mac's HEVC encoder writes
+  a portrait clip's rotation into the pixels. A standalone check rendered a frame of source and clip: both 180×320 with
+  the marker on top, so upright. The tests now accept either form.
+- **iPhone unchanged:** the built app's Info.plist is identical to main's; device family 1, Automatic signing,
+  `com.awave.courtside`, no sandbox entitlement. In the Simulator, Add Game still offers Record Game, Import from
+  Files and Import from Photos.
+- **Mac launch** (the app built by the test command, run with `open`):
+  - A generated 150 s test pattern with a tone, placed in the Mac library's Games folder, came up as a recovered game
+    (orphan recovery works on the Mac).
+  - The window opened at 1226×786 on screen on two launches in a row.
+  - The window test asks the real window for 300×300: it stops at the minimum, 693×501 on screen (900×650 UIKit
+    points ×0.77), then grows again when asked. A first version waited a fixed second and assumed UIKit units; it
+    failed once in the full run, and the rewrite (waits until the window stops changing, accepts either unit)
+    passed 3 runs in a row and the final full run.
+- **Not seen:** no screenshots, and nothing seen on screen. Screen capture and computer use were refused (the Claude app
+  has no Screen Recording or Accessibility permission here). Upright screens, hidden Record buttons on the Mac, a game
+  page and the clip player are for the founder's Mac checklist (device-acceptance.md).
+- **Founder's library:** the first Mac test runs (before the Mac bundle ID) ran in the container of the founder's
+  "Designed for iPhone" runs. Checked from a copy of its store: 1 game, 11 parts, every video present with the size the
+  store records, no clips or marks, store not written since 11:04. After the Mac ID change, the time and size of all 14
+  of its files were the same before and after the Mac test run and launches.
+- **Cleanup:** the Mac build's own container (made by these runs: test leftovers and the test pattern game) emptied.
+  The generated video and the scratch copy of the founder's store were deleted. "Courtside Tests" has the branch
+  build installed, with its 5 games unchanged.
+

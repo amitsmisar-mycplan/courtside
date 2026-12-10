@@ -170,7 +170,7 @@ final class PartsMigrationTests: XCTestCase {
         XCTAssertEqual(game.durationSeconds, 1_234.5)
         XCTAssertEqual(game.availableVideoBytes, 987_654_321)
         XCTAssertTrue(game.isVideoAvailable)
-        XCTAssertEqual(game.videoExpiresAt, ids.processedAt.addingTimeInterval(Game.videoRetention))
+        XCTAssertEqual(part.videoExpiry(keepingEveryVideo: false), ids.processedAt.addingTimeInterval(Game.videoRetention))
 
         // Marks and clips: all there, all in Part 1, times unchanged.
         XCTAssertEqual(Set(game.marks.map(\.id)), Set(ids.marks))
