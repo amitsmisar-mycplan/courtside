@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-14_
 
 | Step | What | Status |
 |---|---|---|
@@ -251,3 +251,19 @@ Remaining Simulator work before calling 1–5 fully verified: see [../testing/si
 
 Built on `feature/mac-catalyst-foundation`; tested on "Courtside Tests" and Mac Catalyst. Mac screenshots weren't
 possible (no Screen Recording permission); the founder's Mac checklist is in device-acceptance.md.
+
+**Mac step 2: the Mac window** ([0040](../decisions/0040-mac-admin-app.md), "Step 2 as built"):
+- Mac test runs now use a library of their own (test folders and an in-memory store), so they never see, change or
+  delete the founder's real Mac games. A test proves it.
+- On the Mac only: a split-view window. Games with search, Organizers, Make Recap, used and free space, and a drop
+  zone on the left; the selected game's player, timeline, Moments panel, parts and clips on the right.
+- Marking happens in the player: M or the Mark button, through the phone's marking session (same marks, guard and Undo).
+- Drag and drop: videos on the sidebar become new games (several at once), on a game page its next parts. File >
+  Import Game… (⌘I). Each goes through the existing import copy with progress and Cancel.
+- Menus: Import Game…, New Recap, Undo Mark, Find Moments, Make Reel, Show Reviewed. Shortcuts: Space, M, arrows,
+  ⇧arrows, ⌘Z, A and D; none of them fire while typing.
+- The iPhone app is unchanged.
+- Not built: one timeline across all parts, export to a folder (step 3), marks transfer, remembering the window size,
+  keeping the Mac awake.
+
+Built on `feature/mac-window`; the founder's Mac checklist is in device-acceptance.md ("The Mac window, step 2").

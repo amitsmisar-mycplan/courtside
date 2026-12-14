@@ -187,7 +187,7 @@ In Xcode, pick the **Courtside** scheme and **My Mac** as the destination, then 
 account or team is needed. Its library (`maccatalyst.com.awave.courtside`) starts empty: games from the phone or from
 earlier "Designed for iPhone" runs must be imported again.
 - [ ] **Window:** it opens at a comfortable size (about 1150×770 on screen). Drag a corner smaller and larger: it stops
-      at a minimum (about 690×500) and the screens follow the window. Go into a game and back: the size you set stays.
+      at a minimum (about 690×460 since step 2) and the screens follow the window. Go into a game and back: the size you set stays.
       Quit and reopen: it opens at the comfortable size again
 - [ ] **Nothing sideways or cut off:** the Games list, a game page, a clip, the marking screen and Find Moments all
       stay upright and fill the window. Close the marking screen: the Games list is still upright (the old bug)
@@ -202,6 +202,43 @@ earlier "Designed for iPhone" runs must be imported again.
 - [ ] **Find Moments and a reel:** Find Moments on a long game finishes; Make Reel → Save to Photos works
 - [ ] **Signing:** if macOS says the app is damaged or can't be opened, note the exact message (ad hoc signing is
       untested on your Mac)
+
+## The Mac window, step 2 ([decision 0040](../decisions/0040-mac-admin-app.md)) — on the founder's Mac
+Quit any running copy first, then Run from Xcode (My Mac). Use real games you don't mind marking; nothing here deletes a
+video unless you choose Delete.
+- [ ] **Layout:** games on the left (title, tournament and date, clips, length, size), a search box, Organizers, Make
+      Recap, "X used · Y free" above the games, and "Drop videos here to import" at the bottom. Choose a game: its
+      player, timeline, Moments panel, parts (if several) and clips appear on the right. Drag the window to its
+      smallest: nothing important is cut off
+- [ ] **Search:** type an opponent or tournament name: the list narrows; clear it: all games are back. While typing,
+      M, Space, A and D only type letters (nothing marks or plays)
+- [ ] **Drop one video** from Finder onto the sidebar: the drop zone highlights, then "Importing" with a percentage and
+      Cancel; a new game appears and the original file is still in Finder
+- [ ] **Drop several videos** at once: "Importing 1 of 3", "2 of 3"… one new game each. Drop a non-video file with
+      them: it's skipped. Start another big drop and press Cancel: the import stops and nothing half-copied stays
+- [ ] **Drop onto a game page:** "Drop to add as Part N" shows; after the copy the game has one more part, in order.
+      The parts row switches the player between parts
+- [ ] **File > Import Game… (⌘I):** the open panel allows several files; each becomes a new game. Add Video… on a game
+      adds parts the same way
+- [ ] **Mark with M:** play a game, press M at a good play: the player flashes, the Mark count goes up, a yellow tick
+      appears on the timeline. Press M twice quickly: only one mark (2-second guard). Click Mark: another mark
+- [ ] **Undo:** ⌘Z (or Edit > Undo Mark) removes the last mark; repeat. In the search box ⌘Z undoes typing instead
+- [ ] **Shortcuts:** Space plays and pauses; ← / → jump 5 s; ⇧← / ⇧→ 1 s. If they don't respond after clicking a game
+      in the sidebar, click the player once and try again (note which)
+- [ ] **Make Clips:** after marking, "Make N Clips" appears above the clips; it makes them and the clips show with
+      thumbnails; click one: the clip screen opens, Back returns to the game
+- [ ] **Find Moments:** the button (and Game > Find Moments) starts listening with progress and Stop. When done, the
+      panel lists moments; click one: the player jumps there and plays; A accepts, D dismisses the selected one; the
+      row says Added or Dismissed, then fades and the next one plays. View > Show Reviewed brings them back with Undo;
+      "…" > Scan Again asks first
+- [ ] **Make Reel** (button and Game menu; disabled with no clips) and **Make Recap** (sidebar and File > New Recap)
+      open the reel screens; a reel saves
+- [ ] **Menus:** with no game selected, Undo Mark, Find Moments, Make Reel and Show Reviewed are grey; there's no
+      Format menu and no New Window
+- [ ] **Free space:** the numbers above the games and in the game header match Finder's "available" roughly, and go
+      down after an import
+- [ ] **Organizers** in the sidebar opens the organizer list; Edit on a game page opens opponent, score and notes
+- [ ] **Delete:** right-click a game > Delete Game… asks first and frees its size
 
 ## Background clip-making ([decision 0017](../decisions/0017-background-clip-resume.md))
 - [ ] Import a long game (10+ min), tap 8+ marks, Done → "Making clip 1 of 8"

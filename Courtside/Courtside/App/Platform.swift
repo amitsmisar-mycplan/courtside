@@ -15,6 +15,10 @@ enum Platform {
     /// Orientation locks, auto-lock, brightness and haptics belong to a phone; on the Mac they're skipped.
     static var controlsDevice: Bool { !isMac }
 
+    /// The Mac gets one split-view window (games beside the selected game, marking in place); the phone keeps its
+    /// pushed screens. Chosen by platform, never by size class, so no iPad layout can come from it.
+    static var usesSplitWindow: Bool { isMac }
+
     /// On the Mac, game videos are kept until the founder deletes them: nothing expires after 7 days.
     static var keepsGameVideos: Bool { isMac }
 

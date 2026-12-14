@@ -178,7 +178,7 @@ struct GamesListView: View {
     }
 }
 
-private struct GameRow: View {
+struct GameRow: View {
     let game: Game
 
     var body: some View {
