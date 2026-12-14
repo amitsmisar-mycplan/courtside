@@ -437,7 +437,7 @@ struct MomentsView: View {
 }
 
 /// One suggestion: when, what was heard, and Accept / Dismiss (or its outcome, with Undo).
-private struct MomentRow: View {
+struct MomentRow: View {
     let moment: SuggestedMoment
     let isSelected: Bool
     let select: () -> Void

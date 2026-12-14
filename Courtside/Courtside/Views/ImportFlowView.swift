@@ -126,41 +126,19 @@ struct ImportFlowView: View {
     }
 
     private func startImport() {
-        let source = request.source
-        let target = request.addingTo
         let context = modelContext
         importTask = Task {
             let report: @Sendable (Double) -> Void = { value in
                 Task { @MainActor in progress = value }
             }
             do {
-                let video: ImportedVideo
-                switch source {
-                case .photos(let item):
-                    video = try await VideoImporter.importFromPhotos(item, progress: report)
-                case .file(let url):
-                    video = try await VideoImporter.importFromFile(at: url, progress: report)
-                }
-                if let target {
-                    try StorageManager.addPart(video, to: target, in: context)
+                switch try await GameImporter.run(request, in: context, progress: report) {
+                case .addedPart:
                     dismiss()
-                    return
+                case .newGame(let game):
+                    phase = .details(game)
+                    opponentFocused = true
                 }
-                let recordedAt = video.createdAt ?? .now
-                let game = Game(
-                    id: video.videoID,
-                    label: "",
-                    recordedAt: recordedAt,
-                    videoFilename: video.filename,
-                    durationSeconds: video.durationSeconds,
-                    source: .imported,
-                    videoFileSize: video.fileSize,
-                    team: LabelSettings.myTeam
-                )
-                context.insert(game)
-                try context.save()
-                phase = .details(game)
-                opponentFocused = true
             } catch {
                 guard !Task.isCancelled, !(error is CancellationError) else { return }
                 phase = .failed(error.localizedDescription)

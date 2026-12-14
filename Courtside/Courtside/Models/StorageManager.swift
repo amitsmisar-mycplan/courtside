@@ -13,8 +13,25 @@ enum StorageManager {
 
     // MARK: Directories
 
+    /// On the Mac, unit tests run inside the app that holds the founder's real library, so they get a
+    /// library of their own: every directory below lives under this root instead (decision 0040).
+    /// Nil everywhere else, including the iPhone's tests, which run on throwaway Simulators.
+    static let testLibraryRoot: URL? = AppEnvironment.usesTestLibrary
+        ? FileManager.default.temporaryDirectory.appending(path: "UnitTestLibrary", directoryHint: .isDirectory)
+        : nil
+
     private static var documentsDirectory: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        testLibraryRoot?.appending(path: "Documents", directoryHint: .isDirectory)
+            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    }
+
+    private static var cachesDirectory: URL {
+        testLibraryRoot?.appending(path: "Caches", directoryHint: .isDirectory)
+            ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+    }
+
+    private static var temporaryDirectory: URL {
+        testLibraryRoot?.appending(path: "tmp", directoryHint: .isDirectory) ?? FileManager.default.temporaryDirectory
     }
 
     static var gamesDirectory: URL {
@@ -27,25 +44,25 @@ enum StorageManager {
 
     /// Videos rendered for posting. Temporary: removed once saved, and swept on launch.
     static var exportsDirectory: URL {
-        FileManager.default.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
+        temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
     }
 
     static var thumbnailsDirectory: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        cachesDirectory
             .appending(path: "Thumbnails", directoryHint: .isDirectory)
     }
 
     /// What "Find Moments" has heard so far in each part's video, so a scan cut short resumes
     /// (decision 0029). Numbers only, no audio; removed when the scan finishes or the video goes.
     static var momentScansDirectory: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        cachesDirectory
             .appending(path: "MomentScans", directoryHint: .isDirectory)
     }
 
     /// Where the motion is in each clip file, for auto-follow (decision 0033). Numbers only, no
     /// pictures; removed with the clip, its slow-mo version, or its game.
     static var motionScansDirectory: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        cachesDirectory
             .appending(path: "MotionScans", directoryHint: .isDirectory)
     }
 
@@ -57,7 +74,7 @@ enum StorageManager {
     /// Music picked for a reel (decision 0038): the app's own copy while the reel is being made,
     /// removed when the reel is finished or cancelled, and swept at launch.
     static var reelMusicDirectory: URL {
-        FileManager.default.temporaryDirectory.appending(path: "ReelMusic", directoryHint: .isDirectory)
+        temporaryDirectory.appending(path: "ReelMusic", directoryHint: .isDirectory)
     }
 
     /// Creates the directories and excludes game/clip storage from iCloud backup.

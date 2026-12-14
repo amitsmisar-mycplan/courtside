@@ -7,7 +7,7 @@ import UIKit
 /// Sizes are UIKit points, which "Scaled to match iPad" shows at 77%: 1500×1000 is about 1150×770 on screen.
 @MainActor
 enum MacWindow {
-    static let minimumSize = CGSize(width: 900, height: 650)
+    static let minimumSize = CGSize(width: 900, height: 600)
     static let openingSize = CGSize(width: 1500, height: 1000)
     private static let log = Logger(subsystem: "Courtside", category: "MacWindow")
     /// Windows already sized: the Games list appears again after every Back, which mustn't resize it.

@@ -19,11 +19,15 @@ final class MomentReviewSession {
     private(set) var leavingIDs: Set<UUID> = []
 
     @ObservationIgnored private let context: ModelContext
+    /// The phone loops the selected moment in `preview`; the Mac window plays it in its own player
+    /// instead (decision 0040), so selecting only selects.
+    @ObservationIgnored private let loopsPreview: Bool
 
-    init(part: GamePart, context: ModelContext, finder: MomentFinder? = nil) {
+    init(part: GamePart, context: ModelContext, finder: MomentFinder? = nil, loopsPreview: Bool = true) {
         self.part = part
         self.context = context
         self.finder = finder ?? MomentFinder()
+        self.loopsPreview = loopsPreview
     }
 
     /// The scan has finished for this part at least once.
@@ -109,6 +113,7 @@ final class MomentReviewSession {
     func select(_ moment: SuggestedMoment) {
         guard part.isVideoAvailable else { return }
         selectedID = moment.id
+        guard loopsPreview else { return }
         preview.load(StorageManager.videoURL(for: part), range: window(for: moment))
     }
 

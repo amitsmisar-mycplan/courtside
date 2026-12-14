@@ -549,7 +549,7 @@ private struct PartRow: View {
 
 /// A clip in the game's list: thumbnail, where it sits in the game, and its length. The part is
 /// named only when the game has more than one.
-private struct ClipRow: View {
+struct ClipRow: View {
     let clip: Clip
     var showsPart = false
 

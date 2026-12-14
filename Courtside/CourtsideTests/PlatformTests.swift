@@ -47,7 +47,7 @@ final class MacWindowTests: XCTestCase {
         MacWindow.configure()
         let origin = scene.effectiveGeometry.systemFrame.origin
 
-        // Asked for far less than the minimum, it stops at the minimum: 900×650 UIKit points, which macOS may
+        // Asked for far less than the minimum, it stops at the minimum: 900×600 UIKit points, which macOS may
         // report scaled to the screen (×0.77, "Scaled to match iPad").
         let small = try await resize(scene, to: CGSize(width: 300, height: 300), from: origin)
         let scale = small.width / MacWindow.minimumSize.width

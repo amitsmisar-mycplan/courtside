@@ -697,3 +697,31 @@ folder, added to each Simulator's Photos and imported through Add Game → Impor
   The generated video and the scratch copy of the founder's store were deleted. "Courtside Tests" has the branch
   build installed, with its 5 games unchanged.
 
+
+## Mac window, step 2 — 2026-12-14, "Courtside Tests" (iPhone 17 Pro, iOS 27) and this Mac (Xcode 27, Apple silicon)
+- **Full suite, both destinations, clean builds, zero warnings:** iOS 398 tests (9 skipped), Mac Catalyst 399 tests
+  (9 skipped; the extra one is the Mac-only window test). New: `MacWindowModelTests` (11), which covers:
+  - the split window is Mac-only;
+  - Mac tests never see the real library (every folder under the test root, the app's store in memory with no games);
+  - dropped videos become new games through the import copy, with the originals left in place;
+  - a drop on a game adds its next parts in order;
+  - Cancel stops a batch and leaves no partial file;
+  - sidebar search;
+  - M and the Mark button make the phone's Mark (same guard, same Undo);
+  - the step shortcuts move the playhead;
+  - the shortcut keys match the spec;
+  - shortcuts are off while a text field or text view is edited;
+  - the shared monitor sees a real text field.
+- **Build setting:** Xcode 27 warns that `DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER` is unsupported. It was replaced
+  by a Mac-SDK `PRODUCT_BUNDLE_IDENTIFIER` with the same IDs: the built Mac app is still `maccatalyst.com.awave.courtside`
+  and sandboxed, and the iPhone app is still `com.awave.courtside` with device family 1.
+- **Founder's Mac library:**
+  - the founder's Mac app was running throughout;
+  - all 10 game videos had the same names, sizes and times before and after the Mac test run (checked against a
+    snapshot), and the founder's app was still running afterwards;
+  - the test library (`tmp/UnitTestLibrary`) held no files after the run and was removed.
+- **iPhone unchanged:** in "Courtside Tests" the games list opens as before (Make Recap, Settings, rows, Add Game).
+- **Not seen:** the Mac window itself. No screenshots were possible (the Claude app has no Screen Recording or
+  Accessibility permission). The branch build was also not launched by hand: it would have opened the founder's real
+  library next to his running app. Layout, drag and drop from Finder, menus, key focus and the shortcuts are all on the
+  founder's checklist in device-acceptance.md ("The Mac window, step 2").
