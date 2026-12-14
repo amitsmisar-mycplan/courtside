@@ -725,3 +725,32 @@ folder, added to each Simulator's Photos and imported through Add Game → Impor
   Accessibility permission). The branch build was also not launched by hand: it would have opened the founder's real
   library next to his running app. Layout, drag and drop from Finder, menus, key focus and the shortcuts are all on the
   founder's checklist in device-acceptance.md ("The Mac window, step 2").
+
+## Mac step 3: export to a folder — 2026-12-14, "Courtside Tests" (iPhone 17 Pro, iOS 27) and this Mac (Xcode 27, Apple silicon)
+- **Full suite, both destinations, clean builds, zero warnings:** iOS 409 tests (9 skipped), Mac Catalyst 410 tests
+  (9 skipped). The first Mac run, made while the iOS suite ran at the same time, had one failure in `ClipResumeTests`
+  (a `.partial` clip file still there after the background-expiry test). That class passed alone, and a second clean
+  full Mac run with nothing else running passed. New: `ExportFolderTests` (11). Each uses a temporary folder and
+  settings of its own, never ~/Movies or the real library. They cover:
+  - names cleaned for Finder, and readable clip, game-folder and reel names;
+  - an existing file is never replaced ("Clip 2.mov") and no hidden partial file is left;
+  - the bookmark round trip; unreadable, moved and deleted folders (asks again, never ready at the old place);
+  - an export (a real render with the mark) lands in the game's folder and its tmp/Exports file is removed;
+  - Cancel removes everything the export copied in, including the new game folder;
+  - not enough space refuses before anything is made;
+  - no folder means no export until one is chosen;
+  - a reel exports into its game's folder (not Photos or Share);
+  - reels open on 16:9 and remember the last format;
+  - the iPhone's Save to Photos and Share still go to Photos and the share sheet.
+- **Seen on the Mac** (the founder agreed to quit his app; the branch build was run on his library, looked at, and
+  stopped; nothing exported, imported or deleted):
+  - the game header stays at the top while the page scrolls, with its stats line and Edit beside Find Moments, Make
+    Reel and Add Video…;
+  - the faint "Games" window title is gone;
+  - the Moments panel is a white card with an edge and full-strength text;
+  - Export All… opens the export sheet, which asks for a folder first and keeps Export disabled until then;
+  - the folder picker opens in Movies > SnagPlay. This made the empty ~/Movies/SnagPlay folder; no folder was chosen.
+  - Not seen: the Settings row (the sheet couldn't be scrolled from the background), an actual export, Show in Finder,
+    and the reel screen. These are on the "Mac step 3" checklist.
+- **Founder's Mac library:** all 10 game videos had the same names, sizes and times after every run. The tests' own
+  settings files were removed from the container, and no export folder or reel format was saved in the app's settings.

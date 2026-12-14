@@ -36,6 +36,22 @@ final class MacGameSession {
         if moments.hasResults { moments.appear() }
     }
 
+    // MARK: Clips (decision 0041)
+
+    /// Clips picked in the clips area for Export Selected; empty exports all of them.
+    var selectedClipIDs: Set<UUID> = []
+
+    func toggleSelection(_ clip: Clip) {
+        if selectedClipIDs.contains(clip.id) { selectedClipIDs.remove(clip.id) } else { selectedClipIDs.insert(clip.id) }
+    }
+
+    /// The picked clips in the clips area's order; all of the game's when none are picked.
+    var clipsToExport: [Clip] {
+        let clips = game.sortedClips
+        let picked = clips.filter { selectedClipIDs.contains($0.id) }
+        return picked.isEmpty ? clips : picked
+    }
+
     // MARK: Player
 
     func togglePlayback() { marking?.togglePlayback() }

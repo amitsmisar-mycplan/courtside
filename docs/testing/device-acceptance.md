@@ -240,6 +240,38 @@ video unless you choose Delete.
 - [ ] **Organizers** in the sidebar opens the organizer list; Edit on a game page opens opponent, score and notes
 - [ ] **Delete:** right-click a game > Delete Game… asks first and frees its size
 
+## Mac step 3: export to a folder ([decision 0041](../decisions/0041-mac-export-folder.md)) — on the founder's Mac
+Quit any running copy first, then Run from Xcode (My Mac). Use a game with a few clips.
+- [ ] **Choose the folder:** Export All… on a game (or File > Choose Export Folder…, or Settings > Export folder) says
+      to choose the folder first. The picker opens in Movies > SnagPlay; click Open. Settings > Export folder now shows
+      "~/Movies/SnagPlay". Quit and relaunch: it's still chosen (nothing asks again)
+- [ ] **One clip:** open a clip, click Export to Folder (no Save to Photos or Share on the Mac). The sheet shows the
+      folder, End card, and what's added. Export: progress, then "Exported 1 clip" with Show in Finder. Show in Finder
+      opens the game's folder (it opens the folder; it doesn't select the file)
+- [ ] **A slow-mo clip:** with its slow-mo version showing, Export Slow Mo to Folder: the file name ends "- Slow Mo"
+- [ ] **Several clips:** Select in the clips area, tick three, "Export 3 Clips…": "Making clip 2 of 3…", then all three
+      are in the game's folder. Right-click a clip > Export to Folder… exports just that one
+- [ ] **A game's clips:** Export All… (and File > Export Clips… with nothing selected) exports every clip of the game
+- [ ] **Files and names:** a folder named for the game and its date ("vs Huntington Beach High 2026-12-08"); clips
+      named like "vs Huntington Beach High - Part 5 - 2.18 to 2.31"; they play in QuickTime
+- [ ] **No overwrite:** export the same clip again: a second file "… 2.mov" appears; the first is untouched
+- [ ] **Cancel:** start Export All… on a game with many clips and press Cancel after the first finishes: the files from
+      this export and the new game folder are gone; nothing half-written is left (Finder: View > Show hidden files too)
+- [ ] **Branding visible:** with the SnagPlay mark on and an organizer end card picked, the exported clip shows the mark
+      in a corner and ends on the organizer's card; with Settings > Export quality at 1080p, a 4K clip comes out 1080p
+- [ ] **Reel at 16:9:** Make Reel opens on 16:9. Export to Folder: "Exported to Folder", file named for the reel's
+      title in the game's folder; Show in Finder opens it. The file is wide (court not cropped)
+- [ ] **Recap at 16:9:** Make Recap, also on 16:9; exported at the top of the export folder, named for its title
+- [ ] **Remembers 9:16:** pick 9:16 on a reel, close it, open Make Reel again: it opens on 9:16. Switch back to 16:9
+- [ ] **Folder gone:** rename or delete the SnagPlay folder in Finder, then export: it says the folder can't be found
+      and offers Choose Export Folder… (it doesn't fail silently). A renamed folder may simply be found again
+- [ ] **Header:** the game's title, one stats line and the buttons (Find Moments, Make Reel, Add Video…, Edit) stay at
+      the top while you scroll the page; nothing slides faded under the title bar; no faint "Games" beside the window
+      controls. Narrow the window: the buttons become icons
+- [ ] **Moments panel:** a white card with an edge, black text that wraps; nothing overlaps its text
+- [ ] **Phone unchanged:** on the iPhone, a clip still has Save to Photos and Share, and a reel Save to Photos and Share.
+      Make Reel opens on 16:9 there too (the one phone change)
+
 ## Background clip-making ([decision 0017](../decisions/0017-background-clip-resume.md))
 - [ ] Import a long game (10+ min), tap 8+ marks, Done → "Making clip 1 of 8"
 - [ ] After the first clip, switch to another app for 1 minute (use it; don't just lock the phone)

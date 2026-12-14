@@ -2,7 +2,8 @@ import SwiftData
 import SwiftUI
 
 /// A game in the Mac window (decision 0040): the player, marked in place with M or the Mark button, its
-/// moments beside it, then its parts and clips. Drop videos here to add them as parts.
+/// moments beside it, then its parts and clips. Drop videos here to add them as parts. The header stays
+/// put above the scrolling page, so nothing slides under the window's title bar (decision 0041).
 struct MacGameDetailView: View {
     let session: MacGameSession
     let workspace: MacWorkspace
@@ -10,27 +11,20 @@ struct MacGameDetailView: View {
     @State private var isEditing = false
     @State private var showProcessing = false
     @State private var dropTargeted = false
+    /// Picking clips for Export Selected (decision 0041).
+    @State private var selectingClips = false
 
     private var game: Game { session.game }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                HStack(alignment: .top, spacing: 16) {
-                    MacPlayerPanel(session: session)
-                        .frame(maxWidth: .infinity)
-                    if let moments = session.moments {
-                        MacMomentsPanel(session: session, moments: moments)
-                            .frame(width: 300)
-                    }
-                }
-                if game.hasSeveralParts {
-                    parts
-                }
-                clips
-            }
-            .padding(20)
+        VStack(spacing: 0) {
+            header
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.systemBackground))
+            Divider()
+            page
         }
         .overlay {
             if dropTargeted {
@@ -50,12 +44,11 @@ struct MacGameDetailView: View {
         .dropDestination(for: URL.self) { urls, _ in
             workspace.importFiles(urls, addingTo: game)
         } isTargeted: { dropTargeted = $0 }
+        // The title is the header's; the bar keeps it only for the clip screen's Back button.
         .navigationTitle(game.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("Edit") { isEditing = true }
-            }
+            ToolbarItem(placement: .principal) { Text(verbatim: "") }
         }
         .sheet(isPresented: $isEditing) {
             GameInfoEditor(game: game, modelContext: modelContext)
@@ -67,37 +60,76 @@ struct MacGameDetailView: View {
         .onDisappear { session.pause() }
     }
 
+    private var page: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top, spacing: 16) {
+                    MacPlayerPanel(session: session)
+                        .frame(maxWidth: .infinity)
+                    if let moments = session.moments {
+                        MacMomentsPanel(session: session, moments: moments)
+                            .frame(width: 300)
+                    }
+                }
+                if game.hasSeveralParts {
+                    parts
+                }
+                clips
+            }
+            .padding(20)
+        }
+    }
+
+    /// Title and score, then when and how big; the game's actions on the right, icons only when the
+    /// window is too narrow for their names.
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(game.displayTitle)
                         .font(.title2.weight(.bold))
+                        .lineLimit(1)
                     if let score = game.scoreText {
                         Text(score)
                             .font(.title3.monospacedDigit())
                     }
                 }
-                Text(game.listSubtitle)
+                Text(stats)
+                    .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
-                HStack(spacing: 12) {
-                    Label(Format.duration(game.durationSeconds), systemImage: "clock")
-                    Label(game.marks.count == 1 ? "1 mark" : "\(game.marks.count) marks", systemImage: "flag")
-                    Label(Format.bytes(game.storageBytes), systemImage: "internaldrive")
-                    Text("\(Format.bytes(workspace.freeBytes)) free on this Mac")
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
-            Spacer()
+            .layoutPriority(1)
+            Spacer(minLength: 0)
+            ViewThatFits(in: .horizontal) {
+                actions.labelStyle(.titleAndIcon)
+                actions.labelStyle(.iconOnly)
+            }
+            .buttonStyle(.bordered)
+        }
+    }
+
+    /// "Dec 8, 2026 · 28:55 · 43 marks · 10.27 GB · 561.2 GB free on this Mac"
+    private var stats: String {
+        [
+            game.listSubtitle,
+            Format.duration(game.durationSeconds),
+            game.marks.count == 1 ? "1 mark" : "\(game.marks.count) marks",
+            Format.bytes(game.storageBytes),
+            "\(Format.bytes(workspace.freeBytes)) free on this Mac",
+        ].joined(separator: " · ")
+    }
+
+    private var actions: some View {
+        HStack(spacing: 8) {
             Button("Find Moments", systemImage: "waveform") { session.findMoments() }
                 .disabled(!session.canFindMoments)
             Button("Make Reel", systemImage: "film.stack") { workspace.makingReel = true }
                 .disabled(game.clips.isEmpty)
             Button("Add Video…", systemImage: "plus.rectangle.on.rectangle") { workspace.importGames(addingTo: game) }
+            Button("Edit", systemImage: "pencil") { isEditing = true }
         }
-        .buttonStyle(.bordered)
-        .labelStyle(.titleAndIcon)
+        .fixedSize()
     }
 
     /// One chip per video; the one playing is highlighted.
@@ -136,11 +168,31 @@ struct MacGameDetailView: View {
     private var clips: some View {
         let clips = game.sortedClips
         let pending = game.extractableMarks.count
+        let picked = clips.filter { session.selectedClipIDs.contains($0.id) }
         return VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            HStack(spacing: 8) {
                 Text(clips.count == 1 ? "1 Clip" : "\(clips.count) Clips")
                     .font(.headline)
+                if selectingClips {
+                    Text("\(picked.count) selected")
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
+                if !clips.isEmpty {
+                    if selectingClips {
+                        Button("Export \(picked.count == 1 ? "1 Clip" : "\(picked.count) Clips")…", systemImage: "folder.badge.plus") {
+                            workspace.exportClips(picked)
+                        }
+                        .disabled(picked.isEmpty)
+                        Button("Done") {
+                            selectingClips = false
+                            session.selectedClipIDs = []
+                        }
+                    } else {
+                        Button("Select") { selectingClips = true }
+                        Button("Export All…", systemImage: "folder.badge.plus") { workspace.exportClips(clips) }
+                    }
+                }
                 if pending > 0 {
                     Button("Make \(pending) \(pending == 1 ? "Clip" : "Clips")", systemImage: "scissors") {
                         session.pause()
@@ -155,14 +207,43 @@ struct MacGameDetailView: View {
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 12)], alignment: .leading, spacing: 8) {
                     ForEach(clips) { clip in
-                        NavigationLink(value: clip) {
-                            ClipRow(clip: clip, showsPart: game.hasSeveralParts)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                        clipCell(clip)
+                            .contextMenu {
+                                Button("Export to Folder…", systemImage: "folder.badge.plus") { workspace.exportClips([clip]) }
+                            }
                     }
                 }
             }
+        }
+        .buttonStyle(.bordered)
+    }
+
+    /// Opens the clip, or while selecting, picks it.
+    @ViewBuilder
+    private func clipCell(_ clip: Clip) -> some View {
+        if selectingClips {
+            let isPicked = session.selectedClipIDs.contains(clip.id)
+            Button {
+                session.toggleSelection(clip)
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(isPicked ? Color.accentColor : Color.secondary)
+                    ClipRow(clip: clip, showsPart: game.hasSeveralParts)
+                }
+                .contentShape(Rectangle())
+                .padding(4)
+                .background(isPicked ? Color.accentColor.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 8))
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isPicked ? .isSelected : [])
+        } else {
+            NavigationLink(value: clip) {
+                ClipRow(clip: clip, showsPart: game.hasSeveralParts)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 }
@@ -304,6 +385,7 @@ private struct MacTimeline: View {
 
 /// The part's Find Moments review in a panel (decision 0029): the phone's rows, Accept and Dismiss
 /// (A and D for the selected one), Scan Again, Show Reviewed. Decided moments fade out of the list.
+/// A card with its own edge and full-strength text, its title row apart from what's under it (decision 0041).
 private struct MacMomentsPanel: View {
     let session: MacGameSession
     @Bindable var moments: MomentReviewSession
@@ -331,11 +413,17 @@ private struct MacMomentsPanel: View {
                     .buttonStyle(.borderless)
                 }
             }
+            Divider()
             content
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)
         .frame(minHeight: 260, alignment: .top)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(Color(.separator), lineWidth: 1)
+        }
         .background {
             // A and D decide on the selected moment; the buttons themselves are in its row.
             Button("Accept Selected Moment") { decide(.acceptMoment) }
@@ -395,7 +483,8 @@ private struct MacMomentsPanel: View {
             }
             Text(detail)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
             Button("Find Moments", systemImage: "waveform") { moments.find() }
                 .buttonStyle(.borderedProminent)
         }
@@ -406,11 +495,11 @@ private struct MacMomentsPanel: View {
         if moments.moments.isEmpty {
             Text("Nothing stood out in this part's sound. Mark plays yourself while you watch.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         } else if moments.visibleMoments.isEmpty {
             Text(moments.acceptedCount == 0 ? "All reviewed." : "All reviewed. \(moments.acceptedCount) added as marks.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         } else {
             ScrollView {
                 LazyVStack(spacing: 2) {

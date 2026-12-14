@@ -15,6 +15,9 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Player.name) private var players: [Player]
     @State private var addingPlayer = false
+    /// Mac: the export folder (decision 0041).
+    @State private var exportFolder: ExportFolder.Status?
+    @State private var choosingFolder = false
 
     var body: some View {
         NavigationStack {
@@ -66,6 +69,9 @@ struct SettingsView: View {
                 } footer: {
                     Text("The mark is a small \"\(BrandingCopy.watermark)\" in a lower corner of saved and shared clips. Organizers are for the end card you can add when saving. Adding a label, the mark or an end card re-makes the video: 1080p is several times faster than full quality for 4K clips.")
                 }
+                if Platform.exportsToFolder {
+                    exportFolderSection
+                }
                 if Platform.canRecord {
                     Section {
                         Toggle("Dim screen while recording", isOn: $dimWhileRecording)
@@ -86,6 +92,16 @@ struct SettingsView: View {
             .addPlayerAlert(isPresented: $addingPlayer) { name, number in
                 Player.add(name: name, number: number, in: modelContext)
             }
+            .background {
+                // Its own view: one file picker per view.
+                Color.clear.exportFolderPicker(isPresented: $choosingFolder) { url in
+                    try? ExportFolder().choose(url)
+                    exportFolder = ExportFolder().status()
+                }
+            }
+            .onAppear {
+                if Platform.exportsToFolder { exportFolder = ExportFolder().status() }
+            }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -93,6 +109,25 @@ struct SettingsView: View {
                     Button("Done") { dismiss() }
                 }
             }
+        }
+    }
+
+    /// Mac: where Export to Folder puts files (decision 0041).
+    private var exportFolderSection: some View {
+        Section {
+            switch exportFolder {
+            case .ready(let url)?:
+                LabeledContent("Export folder", value: ExportFolder.displayPath(of: url))
+            case .needsChoice(let problem)?:
+                Text(ExportFolderCopy.prompt(for: problem))
+            case nil:
+                EmptyView()
+            }
+            Button("Choose Export Folder…", systemImage: "folder") { choosingFolder = true }
+        } header: {
+            Text("Export folder")
+        } footer: {
+            Text("Clips, reels and recaps are exported here, in a folder for each game. Nothing in it is ever replaced.")
         }
     }
 

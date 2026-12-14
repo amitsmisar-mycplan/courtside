@@ -19,6 +19,10 @@ enum Platform {
     /// pushed screens. Chosen by platform, never by size class, so no iPad layout can come from it.
     static var usesSplitWindow: Bool { isMac }
 
+    /// The Mac exports finished clips, reels and recaps into a folder the founder picks, for handing to
+    /// organizers; the phone saves to Photos and shares (decision 0041).
+    static var exportsToFolder: Bool { isMac }
+
     /// On the Mac, game videos are kept until the founder deletes them: nothing expires after 7 days.
     static var keepsGameVideos: Bool { isMac }
 

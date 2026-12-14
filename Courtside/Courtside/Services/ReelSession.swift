@@ -89,6 +89,20 @@ struct ReelItem: Identifiable, Hashable, Sendable {
     }
 }
 
+/// The reel screen's remembered format, phone and Mac (decision 0041): 16:9 until 9:16 is picked.
+enum ReelSettings {
+    static let formatKey = "lastReelFormat"
+    static let defaultFormat: ReelFormat = .wide
+
+    static func lastFormat(defaults: UserDefaults = .standard) -> ReelFormat {
+        defaults.string(forKey: formatKey).flatMap(ReelFormat.init(rawValue:)) ?? defaultFormat
+    }
+
+    static func rememberFormat(_ format: ReelFormat, defaults: UserDefaults = .standard) {
+        defaults.set(format.rawValue, forKey: formatKey)
+    }
+}
+
 /// Making a highlight reel from one game's clips or a tournament recap across games (decision
 /// 0038): the picked clips, their order and options, the cards and sound, then the render through
 /// `ClipExtractor.exportReel` and the save or share. Lives only while its screen is open; nothing
@@ -126,6 +140,8 @@ final class ReelSession: Identifiable {
         case saving
         case sharing
         case saved
+        /// Written to the Mac's export folder (decision 0041), as this file.
+        case exported(URL)
         /// Photos access is off; only Settings can turn it back on.
         case denied
         case failed(String)
@@ -134,6 +150,8 @@ final class ReelSession: Identifiable {
     enum Destination {
         case photos
         case share
+        /// The Mac's export folder (decision 0041).
+        case folder
     }
 
     /// A soft limit, past which the screen suggests trimming; never enforced.
@@ -152,7 +170,10 @@ final class ReelSession: Identifiable {
     /// The opening title; nothing is drawn when it's empty or `showsTitle` is off.
     var title: String
     var showsTitle = true
-    var format: ReelFormat = .tall
+    /// 16:9 unless the last reel was made 9:16: organizers' court footage is landscape (decision 0041).
+    var format: ReelFormat {
+        didSet { rememberFormat?(format) }
+    }
     /// Each clip's game label as a caption: on for recaps (it says which game), off for one game.
     var showsLabels: Bool
     /// The SnagPlay mark (decision 0037), as the setting says.
@@ -177,6 +198,9 @@ final class ReelSession: Identifiable {
     @ObservationIgnored private let sharer: FileSharing
     @ObservationIgnored private let scan: Scan
     @ObservationIgnored private let rememberEndCard: ((EndCardChoice) -> Void)?
+    @ObservationIgnored private let rememberFormat: ((ReelFormat) -> Void)?
+    @ObservationIgnored private let folder: ExportFolder
+    @ObservationIgnored private let freeSpace: (URL) -> Int64?
     @ObservationIgnored private var task: Task<Void, Never>?
 
     init(
@@ -187,8 +211,12 @@ final class ReelSession: Identifiable {
         endCardOptions: [EndCardOption] = [.none, .snagPlay],
         endCardChoice: EndCardChoice = .none,
         rememberEndCard: ((EndCardChoice) -> Void)? = nil,
+        format: ReelFormat = ReelSettings.defaultFormat,
+        rememberFormat: ((ReelFormat) -> Void)? = nil,
         photos: PhotoLibrarySaving = PhotoLibraryService(),
         sharer: FileSharing = SystemFileSharing(),
+        folder: ExportFolder = ExportFolder(),
+        freeSpace: @escaping (URL) -> Int64? = ExportFolder.availableCapacity(at:),
         scan: @escaping Scan = { try await MotionScanQueue.shared.scan($0, progress: $1) }
     ) {
         self.kind = kind
@@ -198,8 +226,12 @@ final class ReelSession: Identifiable {
         self.endCardOptions = endCardOptions
         self.endCardChoice = EndCardOption.resolve(endCardChoice, in: endCardOptions).choice
         self.rememberEndCard = rememberEndCard
+        self.format = format
+        self.rememberFormat = rememberFormat
         self.photos = photos
         self.sharer = sharer
+        self.folder = folder
+        self.freeSpace = freeSpace
         self.scan = scan
         showsLabels = kind == .recap
         title = Self.defaultTitle(kind: kind, items: items)
@@ -214,7 +246,9 @@ final class ReelSession: Identifiable {
             quality: LabelSettings.labelledQuality,
             endCardOptions: EndCardOption.all(organizers: Organizer.all(in: context)),
             endCardChoice: BrandingSettings.lastEndCard(),
-            rememberEndCard: { BrandingSettings.rememberEndCard($0) }
+            rememberEndCard: { BrandingSettings.rememberEndCard($0) },
+            format: ReelSettings.lastFormat(),
+            rememberFormat: { ReelSettings.rememberFormat($0) }
         )
     }
 
@@ -346,6 +380,36 @@ final class ReelSession: Identifiable {
 
     func save() { start(.photos) }
     func share() { start(.share) }
+    /// Mac: into the export folder (decision 0041).
+    func exportToFolder() {
+        folderStatus = folder.status()
+        guard case .ready = folderStatus else { return }
+        start(.folder)
+    }
+
+    /// The export folder, or why it must be picked first (Mac).
+    private(set) var folderStatus: ExportFolder.Status?
+
+    func refreshFolder() {
+        folderStatus = folder.status()
+    }
+
+    /// The folder picked in the folder picker.
+    func chooseFolder(_ url: URL) {
+        do {
+            try folder.choose(url)
+        } catch {
+            Self.log.error("Couldn't keep the export folder: \(error.localizedDescription, privacy: .public)")
+        }
+        folderStatus = folder.status()
+    }
+
+    /// The reel's file in the folder: in the game's subfolder for one game, at the top for a recap.
+    func folderPlacement(in root: URL) -> (folder: URL, name: String) {
+        let name = ExportFolder.reelName(title: showsTitle ? title : "", fallback: kind == .recap ? "Recap" : "Reel")
+        guard kind == .game, let first = items.first else { return (root, name) }
+        return (root.appending(path: ExportFolder.gameFolderName(title: first.gameTitle, date: first.gameDate), directoryHint: .isDirectory), name)
+    }
 
     /// Stops the scan or render; the partial file is removed and nothing is saved.
     func cancel() {
@@ -388,6 +452,23 @@ final class ReelSession: Identifiable {
             phase = .failed(ReelError.noClips.localizedDescription)
             return
         }
+        // The folder: there, and with room, before any scan or render.
+        var root: URL?
+        if destination == .folder {
+            guard case .ready(let url) = folder.status() else {
+                phase = .failed(FolderExportError.folderUnavailable.localizedDescription)
+                return
+            }
+            do {
+                try ExportFolder.withAccess(to: url) {
+                    try ExportFolder.checkSpace(needed: ExportFolder.estimatedSize(of: present.map(\.source)), in: url, freeSpace: freeSpace)
+                }
+            } catch {
+                phase = .failed(error.localizedDescription)
+                return
+            }
+            root = url
+        }
         let plan: ReelPlan
         do {
             plan = try await self.plan(for: present)
@@ -429,6 +510,20 @@ final class ReelSession: Identifiable {
             phase = .sharing
             await sharer.share(destinationURL)
             phase = .editing
+        case .folder:
+            phase = .saving
+            if let root {
+                let placement = folderPlacement(in: root)
+                do {
+                    let file = try ExportFolder.withAccess(to: root) {
+                        try ExportFolder.place(destinationURL, named: placement.name, in: placement.folder)
+                    }
+                    phase = .exported(file)
+                } catch {
+                    Self.log.error("Couldn't copy the reel to the export folder: \(error.localizedDescription, privacy: .public)")
+                    phase = .failed(error.localizedDescription)
+                }
+            }
         }
         StorageManager.removeExport(at: destinationURL)
     }
