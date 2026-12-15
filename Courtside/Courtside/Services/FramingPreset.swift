@@ -55,8 +55,13 @@ enum FramingPreset: String, CaseIterable, Identifiable {
 
     /// Where a new Vertical starts: Medium, or the closest wider preset when the clip can't zoom that far.
     static func starting(videoSize: CGSize) -> FramingPreset {
-        let medium = FramingPreset.medium.zoom(videoSize: videoSize)
-        return distinct(videoSize: videoSize).last { $0.zoom(videoSize: videoSize) <= medium + 0.005 } ?? .wide
+        closest(to: .medium, videoSize: videoSize)
+    }
+
+    /// `preset`, or the closest wider preset when the clip can't zoom that far.
+    static func closest(to preset: FramingPreset, videoSize: CGSize) -> FramingPreset {
+        let zoom = preset.zoom(videoSize: videoSize)
+        return distinct(videoSize: videoSize).last { $0.zoom(videoSize: videoSize) <= zoom + 0.005 } ?? .wide
     }
 
     /// The share of the video's width the frame keeps at `zoom` (1 = the whole width).

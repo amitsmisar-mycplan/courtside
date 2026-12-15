@@ -297,3 +297,21 @@ Built on `feature/mac-window`; the founder's Mac checklist is in device-acceptan
 - Files named "… - Vertical"; Both writes two per clip and checks space for both; cancel removes only this export's files.
 - The reel's auto-follow moved into `AutoFollowBatch`, shared by reels and folder exports; tests show reels and the
   phone's Vertical are unchanged. "Frame it…" (hand framing on the Mac) not built: the phone's editor can't be reused as is.
+
+**Mac step 5: Vertical on wide-court footage** ([0043](../decisions/0043-vertical-zoom-wide-court.md), spike
+[vertical-follow-wide-court](../spikes/vertical-follow-wide-court.md)), built on `fix/vertical-follow-wide-court`:
+- **Diagnosis.**
+  - The founder's Part 3 Vertical was one fixed Medium window: the clip's stored automatic track has one point,
+    because the motion center jumps too much for AutoAim to add a second.
+  - Near-camera movers do pull the center (H2), Medium leaves too little room (H1), and smoothing isn't the cause (H3).
+- **Evaluation.** 26 moments, 349 sampled seconds: 10 Huntington Beach moments plus 0033's 16 Northwood clips.
+  - Today's analyzer holds the play in 240 seconds at Medium and **311 at Wide**.
+  - A capped-mover analyzer (C) got 239 and 303 and failed the rule, so **the analyzer is unchanged** (no scan
+    version bump; phone and reels as before).
+- **Zoom choice.** The Mac folder export sheet has Wide / Medium / Tight under Format when a Vertical is made.
+  - Remembered, **Wide by default**, for every clip (stored aim points or following).
+  - A clip that can't zoom that far uses the closest wider zoom.
+- **Not built:**
+  - Wide for 9:16 reels (the same numbers apply);
+  - a stored per-clip zoom with "Frame it…" on the Mac;
+  - AutoAim changes for jumpy motion.

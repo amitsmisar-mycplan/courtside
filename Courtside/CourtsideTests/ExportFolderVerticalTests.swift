@@ -68,14 +68,15 @@ final class ExportFolderVerticalTests: XCTestCase {
     /// The action moving from the left third to the right third over two seconds.
     private nonisolated static let movingSamples = (0...8).map { MotionSample(time: Double($0) * 0.25, x: 0.2 + Double($0) * 0.075, y: 0.5) }
 
-    /// A session with a stand-in render that records each plan, a fixed clip size, and `scan`.
+    /// A session with a stand-in render that records each plan, a fixed clip size, and `scan`. At
+    /// Medium unless `zoom` says otherwise, as decision 0042's tests were written.
     private func session(
-        _ items: [FolderExportSession.Item], format: FolderExportFormat, size: CGSize = hd,
+        _ items: [FolderExportSession.Item], format: FolderExportFormat, size: CGSize = hd, zoom: FramingPreset = .medium,
         freeSpace: @escaping (URL) -> Int64? = { _ in .max },
         scan: @escaping AutoFollowBatch.Scan = { _, _ in XCTFail("No scan expected"); return [] },
         plans: Recorder
     ) throws -> FolderExportSession {
-        FolderExportSession(items: items, watermark: true, format: format, folder: try folder(), freeSpace: freeSpace,
+        FolderExportSession(items: items, watermark: true, format: format, zoom: zoom, folder: try folder(), freeSpace: freeSpace,
                             render: { plan, destination, progress in
                                 plans.plans.append(plan)
                                 try Data("rendered".utf8).write(to: destination)
@@ -312,6 +313,71 @@ final class ExportFolderVerticalTests: XCTestCase {
         let long = ExportFolder.fileName(String(repeating: "a", count: 120), format: .vertical)
         XCTAssertEqual(long.count, 120)
         XCTAssertTrue(long.hasSuffix(" - Vertical"))
+    }
+
+    // MARK: Zoom (decision 0043)
+
+    func testZoomStartsWideAndIsRemembered() throws {
+        XCTAssertEqual(FolderExportSettings.lastZoom(defaults: defaults), .wide, "Wide until another is picked")
+        let session = FolderExportSession(items: [], rememberZoom: { FolderExportSettings.rememberZoom($0, defaults: self.defaults) },
+                                          folder: ExportFolder(defaults: defaults))
+        XCTAssertEqual(session.zoom, .wide)
+        session.chooseZoom(.tight)
+        XCTAssertEqual(session.zoom, .tight)
+        XCTAssertEqual(FolderExportSettings.lastZoom(defaults: defaults), .tight)
+        let next = FolderExportSession(items: [], zoom: FolderExportSettings.lastZoom(defaults: defaults), folder: ExportFolder(defaults: defaults))
+        XCTAssertEqual(next.zoom, .tight, "The next export opens on the last choice")
+    }
+
+    func testTheZoomMattersOnlyWhenVerticalIsMade() {
+        let session = FolderExportSession(items: [], format: .original, folder: ExportFolder(defaults: defaults))
+        XCTAssertFalse(session.makesVertical)
+        session.chooseFormat(.both)
+        XCTAssertTrue(session.makesVertical)
+    }
+
+    func testTheChosenZoomReachesAStoredAimPlan() async throws {
+        let keys = [AimPath.Key(time: 0, center: CGPoint(x: 0.4, y: 0.5)), AimPath.Key(time: 0.8, center: CGPoint(x: 0.6, y: 0.5))]
+        for preset in FramingPreset.allCases {
+            let plans = Recorder()
+            let session = try session([item(try await makeClipFile(), aim: keys)], format: .vertical, zoom: preset, plans: plans)
+            session.start()
+            await session.finish()
+            let plan = try XCTUnwrap(plans.plans.first)
+            XCTAssertEqual(try XCTUnwrap(plan.verticalFraming?.zoom), preset.zoom(videoSize: Self.hd), accuracy: 0.0001, preset.title)
+            XCTAssertEqual(plan.aimPath?.keys, keys, "Stored points are kept at every zoom")
+        }
+    }
+
+    func testTheChosenZoomReachesAFollowingPlan() async throws {
+        let plans = Recorder()
+        let session = try session([item(try await makeClipFile())], format: .vertical, zoom: .wide,
+                                  scan: { _, _ in Self.movingSamples }, plans: plans)
+        session.start()
+        await session.finish()
+
+        let plan = try XCTUnwrap(plans.plans.first)
+        let zoom = FramingPreset.wide.zoom(videoSize: Self.hd)
+        XCTAssertEqual(try XCTUnwrap(plan.verticalFraming?.zoom), zoom, accuracy: 0.0001)
+        XCTAssertEqual(plan.aimPath, AimPath(keys: AutoAim.keys(from: Self.movingSamples, zoom: zoom, videoSize: Self.hd)),
+                       "The action is followed at the chosen zoom")
+        XCTAssertLessThan(zoom, FramingPreset.medium.zoom(videoSize: Self.hd), "Wide keeps more of the width than Medium")
+    }
+
+    /// A clip that can't zoom as far as the export's choice uses the closest wider zoom it allows.
+    func testAClipThatCantZoomThatFarUsesTheClosestWiderZoom() async throws {
+        let small = CGSize(width: 1280, height: 720)
+        XCTAssertFalse(FramingPreset.distinct(videoSize: small).contains(.tight), "720p can't zoom past Medium")
+        let closest = FramingPreset.closest(to: .tight, videoSize: small)
+        XCTAssertEqual(FramingPreset.closest(to: .wide, videoSize: small), .wide)
+
+        let plans = Recorder()
+        let session = try session([item(try await makeClipFile(), aim: [AimPath.Key(time: 0, center: CGPoint(x: 0.5, y: 0.5))])],
+                                  format: .vertical, size: small, zoom: .tight, plans: plans)
+        session.start()
+        await session.finish()
+        let plan = try XCTUnwrap(plans.plans.first)
+        XCTAssertEqual(try XCTUnwrap(plan.verticalFraming?.zoom), closest.zoom(videoSize: small), accuracy: 0.0001)
     }
 
     // MARK: The phone and reels are unchanged

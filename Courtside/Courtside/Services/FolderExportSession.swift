@@ -29,10 +29,22 @@ enum FolderExportFormat: String, CaseIterable, Identifiable {
     }
 }
 
-/// The folder export's remembered format (decision 0042): Original until another is picked.
+/// The folder export's remembered format (decision 0042): Original until another is picked; and its
+/// Vertical zoom (decision 0043): Wide until another is picked.
 enum FolderExportSettings {
     static let formatKey = "lastFolderExportFormat"
     static let defaultFormat: FolderExportFormat = .original
+    static let zoomKey = "lastFolderExportZoom"
+    /// Wide kept the play in frame in clearly more sampled frames than Medium (decision 0043).
+    static let defaultZoom: FramingPreset = .wide
+
+    static func lastZoom(defaults: UserDefaults = .standard) -> FramingPreset {
+        defaults.string(forKey: zoomKey).flatMap(FramingPreset.init(rawValue:)) ?? defaultZoom
+    }
+
+    static func rememberZoom(_ zoom: FramingPreset, defaults: UserDefaults = .standard) {
+        defaults.set(zoom.rawValue, forKey: zoomKey)
+    }
 
     static func lastFormat(defaults: UserDefaults = .standard) -> FolderExportFormat {
         defaults.string(forKey: formatKey).flatMap(FolderExportFormat.init(rawValue:)) ?? defaultFormat
@@ -47,8 +59,8 @@ enum FolderExportSettings {
 /// all of a game's, as Original, Vertical or both. Each goes through the phone's plan (the game label, the
 /// SnagPlay mark, the end card and Export quality, decisions 0021 and 0037) and `ClipExtractor`, one at a
 /// time, then is copied into a subfolder per game under a readable name. Vertical frames each landscape
-/// clip without asking: its stored aim points, or following the action as a 9:16 reel does
-/// (`AutoFollowBatch`). The temporary render is removed after the copy. Cancelled or failed, nothing this
+/// clip at the zoom picked for the export (Wide, Medium or Tight, decision 0043) without asking: its
+/// stored aim points, or following the action as a 9:16 reel does (`AutoFollowBatch`). The temporary render is removed after the copy. Cancelled or failed, nothing this
 /// export wrote is left in the folder. Views show its state.
 @MainActor @Observable
 final class FolderExportSession: Identifiable {
@@ -90,6 +102,9 @@ final class FolderExportSession: Identifiable {
     private(set) var folderStatus: ExportFolder.Status
     /// Original, Vertical or Both; remembered for next time.
     private(set) var format: FolderExportFormat
+    /// Vertical's zoom for every clip in the export; remembered for next time. A clip that can't zoom
+    /// that far uses the closest wider zoom.
+    private(set) var zoom: FramingPreset
     private(set) var phase: Phase = .ready
     /// Which file is being made, from 0 (with Both, each clip is two files).
     private(set) var current = 0
@@ -105,6 +120,7 @@ final class FolderExportSession: Identifiable {
     @ObservationIgnored private let render: Render
     @ObservationIgnored private let rememberEndCard: ((EndCardChoice) -> Void)?
     @ObservationIgnored private let rememberFormat: ((FolderExportFormat) -> Void)?
+    @ObservationIgnored private let rememberZoom: ((FramingPreset) -> Void)?
     @ObservationIgnored private let scan: AutoFollowBatch.Scan
     @ObservationIgnored private let displaySize: DisplaySize
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -118,6 +134,8 @@ final class FolderExportSession: Identifiable {
         rememberEndCard: ((EndCardChoice) -> Void)? = nil,
         format: FolderExportFormat = FolderExportSettings.defaultFormat,
         rememberFormat: ((FolderExportFormat) -> Void)? = nil,
+        zoom: FramingPreset = FolderExportSettings.defaultZoom,
+        rememberZoom: ((FramingPreset) -> Void)? = nil,
         folder: ExportFolder = ExportFolder(),
         freeSpace: @escaping (URL) -> Int64? = ExportFolder.availableCapacity(at:),
         render: @escaping Render = { try await ClipExtractor.exportForSharing($0, to: $1, progress: $2) },
@@ -132,6 +150,8 @@ final class FolderExportSession: Identifiable {
         self.rememberEndCard = rememberEndCard
         self.format = format
         self.rememberFormat = rememberFormat
+        self.zoom = zoom
+        self.rememberZoom = rememberZoom
         self.folder = folder
         self.freeSpace = freeSpace
         self.render = render
@@ -140,7 +160,7 @@ final class FolderExportSession: Identifiable {
         folderStatus = folder.status()
     }
 
-    /// With today's settings: the label, mark, Export quality, and the end card and format last picked.
+    /// With today's settings: the label, mark, Export quality, and the end card, format and zoom last picked.
     /// `source` is the file to export for a single clip showing its slow-mo version.
     convenience init(clips: [Clip], source: URL? = nil, context: ModelContext) {
         self.init(
@@ -150,7 +170,9 @@ final class FolderExportSession: Identifiable {
             endCardChoice: BrandingSettings.lastEndCard(),
             rememberEndCard: { BrandingSettings.rememberEndCard($0) },
             format: FolderExportSettings.lastFormat(),
-            rememberFormat: { FolderExportSettings.rememberFormat($0) }
+            rememberFormat: { FolderExportSettings.rememberFormat($0) },
+            zoom: FolderExportSettings.lastZoom(),
+            rememberZoom: { FolderExportSettings.rememberZoom($0) }
         )
     }
 
@@ -189,6 +211,15 @@ final class FolderExportSession: Identifiable {
         self.format = format
         rememberFormat?(format)
     }
+
+    func chooseZoom(_ zoom: FramingPreset) {
+        guard !isBusy, zoom != self.zoom else { return }
+        self.zoom = zoom
+        rememberZoom?(zoom)
+    }
+
+    /// Whether the export makes any Vertical file, so the zoom matters.
+    var makesVertical: Bool { format.formats.contains(.vertical) }
 
     /// How many files the export makes: one per clip, two each for Both.
     var fileCount: Int { items.count * format.formats.count }
@@ -307,8 +338,8 @@ final class FolderExportSession: Identifiable {
         }
     }
 
-    /// Each item's Vertical zoom and aim, in order; nil for a clip that is fitted (portrait). Stored
-    /// aim points are used as they are; the other landscape clips follow the action (decision 0033),
+    /// Each item's Vertical zoom (the export's, or the closest wider one the clip allows) and aim, in
+    /// order; nil for a clip that is fitted (portrait). Stored aim points are used as they are; the other landscape clips follow the action (decision 0033),
     /// scanned first when they have no saved scan, and centered when the scan fails.
     private func verticalFramings() async throws -> [Framed?] {
         var sizes: [CGSize?] = []
@@ -326,10 +357,10 @@ final class FolderExportSession: Identifiable {
         for (index, result) in zip(following, found) { samples[index] = result }
         return items.indices.map { index -> Framed? in
             guard let size = sizes[index] else { return nil }
-            if let keys = items[index].storedAim { return AutoFollowBatch.stored(keys, videoSize: size) }
+            if let keys = items[index].storedAim { return AutoFollowBatch.stored(keys, videoSize: size, preset: zoom) }
             let result = samples[index] ?? nil
             if result == nil { centered.append(items[index].filename) }
-            return AutoFollowBatch.following(result, videoSize: size)
+            return AutoFollowBatch.following(result, videoSize: size, preset: zoom)
         }
     }
 
