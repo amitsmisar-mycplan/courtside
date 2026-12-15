@@ -116,10 +116,8 @@ final class ClipExportSession: Identifiable {
         self.timeline = timeline
         self.saveAim = saveAim
         self.photos = photos
-        let stored = timeline.flatMap { timeline in
-            aimTrack?.points.map { AimPath.Key(time: timeline.fileTime($0.time), center: CGPoint(x: $0.x, y: $0.y ?? 0.5)) }
-        }
-        aimKeys = stored.flatMap { $0.isEmpty ? nil : $0 } ?? [AimPath.Key(time: 0, center: CGPoint(x: 0.5, y: 0.5))]
+        let stored = timeline.flatMap { aimTrack?.fileKeys(on: $0) }
+        aimKeys = stored ?? [AimPath.Key(time: 0, center: CGPoint(x: 0.5, y: 0.5))]
         aimOrigin = aimTrack?.origin ?? .manual
         // A stored centered aim is only kept when auto-follow was turned off for the clip.
         autoDeclined = aimTrack.map { $0.origin == .manual && $0.points.count == 1 } ?? false

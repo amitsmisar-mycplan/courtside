@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Mac: exporting clips into the export folder (decision 0041). Where they'll go and what they'll carry,
-/// then progress with Cancel, then a confirmation with Show in Finder.
+/// Mac: exporting clips into the export folder (decisions 0041 and 0042). Where they'll go, in which
+/// format and what they'll carry, then progress with Cancel, then a confirmation with Show in Finder.
 struct FolderExportSheet: View {
     let session: FolderExportSession
     @Environment(\.dismiss) private var dismiss
@@ -34,15 +34,28 @@ struct FolderExportSheet: View {
     private var count: Int { session.items.count }
     private var noun: String { count == 1 ? "1 Clip" : "\(count) Clips" }
     private var title: String { "Export \(noun)" }
+    private var files: Int { session.fileCount }
+    private var fileNoun: String { files == 1 ? "1 file" : "\(files) files" }
 
     @ViewBuilder
     private var content: some View {
         switch session.phase {
         case .ready:
             ready
+        case .findingAction(let clip, let total, let progress):
+            VStack(spacing: 12) {
+                Text(total == 1 ? "Finding the action…" : "Finding the action… clip \(clip) of \(total)")
+                    .font(.headline)
+                ProgressView(value: progress)
+                Text("Clips without aim points are scanned once, so Vertical can follow the play. The scan is kept for next time.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         case .exporting:
             VStack(spacing: 12) {
-                Text(count == 1 ? "Making the clip…" : "Making clip \(session.current + 1) of \(count)…")
+                Text(files == 1 ? "Making the \(fileKind(session.current)) file…" : "Making file \(session.current + 1) of \(files) (\(fileKind(session.current)))…")
                     .font(.headline)
                 ProgressView(value: session.progress)
                 Text("\(Int(session.progress * 100))%")
@@ -54,9 +67,15 @@ struct FolderExportSheet: View {
             }
         case .finished:
             VStack(spacing: 12) {
-                Label(count == 1 ? "Exported 1 clip" : "Exported \(count) clips", systemImage: "checkmark.circle.fill")
+                Label(files == 1 ? "Exported 1 file" : "Exported \(files) files", systemImage: "checkmark.circle.fill")
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(.green)
+                if !session.centered.isEmpty {
+                    Text(centeredNotice)
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let folder = session.revealFolder {
                     Text("In \(ExportFolder.displayPath(of: folder))")
                         .font(.subheadline)
@@ -83,6 +102,14 @@ struct FolderExportSheet: View {
     private var ready: some View {
         VStack(alignment: .leading, spacing: 16) {
             folderLine
+            LabeledContent("Format") {
+                Picker("Format", selection: Binding(get: { session.format }, set: { session.chooseFormat($0) })) {
+                    ForEach(FolderExportFormat.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
             if !session.endCardOptions.isEmpty {
                 LabeledContent("End card") {
                     Picker("End card", selection: Binding(get: { session.endCardChoice }, set: { session.chooseEndCard($0) })) {
@@ -131,10 +158,33 @@ struct FolderExportSheet: View {
 
     private var details: String {
         let adds = session.additions
-        let made = adds.isEmpty
-            ? "Each clip is copied as it is."
-            : "Each clip is made again with the \(ListFormatter.localizedString(byJoining: adds)), at your Export quality."
+        let with = adds.isEmpty ? "" : " with the \(ListFormatter.localizedString(byJoining: adds))"
+        let made: String
+        switch session.format {
+        case .original:
+            made = adds.isEmpty
+                ? "Makes \(fileNoun): each clip copied as it is."
+                : "Makes \(fileNoun): each clip made again\(with), at your Export quality."
+        case .vertical:
+            made = "Makes \(fileNoun), 9:16 (1080×1920)\(with). Each clip uses its aim points, or follows the play when it has none."
+        case .both:
+            made = "Makes \(fileNoun): an Original and a Vertical (9:16) of each clip\(with). Vertical uses each clip's aim points, or follows the play."
+        }
         return "\(made) Files go in a folder named for the game, and never replace a file already there."
+    }
+
+    /// "Original" or "Vertical", for the file being made.
+    private func fileKind(_ index: Int) -> String {
+        let formats = session.format.formats
+        return formats[index % formats.count].title
+    }
+
+    private var centeredNotice: String {
+        let names = session.centered
+        let list = names.count <= 3 ? ": " + ListFormatter.localizedString(byJoining: names) : ""
+        return names.count == 1
+            ? "Couldn't find the action in 1 clip, so its Vertical is centered\(list)."
+            : "Couldn't find the action in \(names.count) clips, so their Verticals are centered\(list)."
     }
 
     private func notice(_ title: String, detail: String, systemImage: String) -> some View {

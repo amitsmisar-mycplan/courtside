@@ -178,6 +178,15 @@ extension ExportFolder {
         return sanitize(parts.joined(separator: " - "), fallback: "Clip")
     }
 
+    /// A clip's file in `format`: Vertical copies end in " - Vertical" (decision 0042). The name is
+    /// shortened first, so the ending always fits.
+    static func fileName(_ name: String, format: ExportFormat) -> String {
+        guard format == .vertical else { return name }
+        let suffix = " - Vertical"
+        let base = String(name.prefix(120 - suffix.count)).trimmingCharacters(in: .whitespaces)
+        return sanitize(base + suffix, fallback: "Clip" + suffix)
+    }
+
     /// A reel's or recap's file: its title, else "Reel" or "Recap".
     static func reelName(title: String, fallback: String) -> String {
         sanitize(title, fallback: fallback)

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// Where the 9:16 window points at one moment of a clip, for Vertical exports (decision 0028).
@@ -60,6 +61,14 @@ struct AimTrack: Codable, Hashable, Sendable {
 
     func encoded() -> Data? {
         try? JSONEncoder().encode(self)
+    }
+
+    /// The points as aim keys on the exported file's timeline (the clip, or its slow-mo version);
+    /// nil when there are none. The phone's framing editor and the Mac's folder export both read
+    /// stored points this way (decision 0042).
+    func fileKeys(on timeline: AimTimeline) -> [AimPath.Key]? {
+        let keys = points.map { AimPath.Key(time: timeline.fileTime($0.time), center: CGPoint(x: $0.x, y: $0.y ?? 0.5)) }
+        return keys.isEmpty ? nil : keys
     }
 }
 

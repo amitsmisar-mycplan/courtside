@@ -272,6 +272,30 @@ Quit any running copy first, then Run from Xcode (My Mac). Use a game with a few
 - [ ] **Phone unchanged:** on the iPhone, a clip still has Save to Photos and Share, and a reel Save to Photos and Share.
       Make Reel opens on 16:9 there too (the one phone change)
 
+## Mac step 4: Vertical in folder exports ([decision 0042](../decisions/0042-mac-vertical-folder-export.md)) — on the founder's Mac
+Quit any running copy first, then Run from Xcode (My Mac). Use a game with a few landscape clips: at least one you aimed
+on the phone (Vertical with aim points or auto-follow) and one you never exported as Vertical.
+- [ ] **Format choice:** open a clip and click Export to Folder. The sheet shows Format: Original (16:9) / Vertical
+      (9:16) / Both, starting on Original. The text below says which format and how many files ("Makes 1 file, 9:16…")
+- [ ] **One clip as Vertical:** pick Vertical, Export. "Exported 1 file". In the game's folder: "… - Vertical.mov".
+      Play it in QuickTime: tall (1080×1920 in Window > Show Movie Inspector), the play in frame
+- [ ] **Remembered:** close the sheet and open Export on another clip: it opens on Vertical. Set it back as you like
+- [ ] **A game's clips as Both:** Export All… with Both: the text says "Makes N files: an Original and a Vertical of each
+      clip". Clips that were never scanned show "Finding the action… clip 1 of 3" first, then "Making file 2 of 6
+      (Vertical)…". Each clip gets "Name.mov" and "Name - Vertical.mov"
+- [ ] **No stored aim follows the play:** in the Vertical of a clip you never aimed, the frame moves with the action (it
+      isn't stuck in the middle). Export it again: no "Finding the action" this time (the scan was saved)
+- [ ] **Stored aim used:** a clip you aimed on the phone (points or auto-follow) comes out pointing where you aimed it
+- [ ] **Branding:** with the SnagPlay mark on, the game label on and an organizer end card picked, the Vertical shows the
+      label and the mark and ends on the organizer's card, as the phone's Vertical does
+- [ ] **Portrait and slow-mo:** a portrait clip's Vertical fills the frame like the phone's; a clip showing its slow-mo
+      version exports "… - Slow Mo - Vertical.mov", in slow motion
+- [ ] **Files and names, no overwrite:** export the same clip as Vertical again: "… - Vertical 2.mov" appears; the first
+      is untouched
+- [ ] **Cancel:** start a Both export of several clips and Cancel during a Vertical: the files from this export are gone,
+      and anything that was already in the folder stays
+- [ ] **Phone unchanged:** on the iPhone, Save to Photos > Vertical still opens the framing editor and saves as before
+
 ## Background clip-making ([decision 0017](../decisions/0017-background-clip-resume.md))
 - [ ] Import a long game (10+ min), tap 8+ marks, Done → "Making clip 1 of 8"
 - [ ] After the first clip, switch to another app for 1 minute (use it; don't just lock the phone)
