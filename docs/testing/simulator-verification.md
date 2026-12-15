@@ -791,3 +791,29 @@ folder, added to each Simulator's Photos and imported through Add Game → Impor
   "Mac step 4" checklist in device-acceptance.md.
 - **Founder's Mac library:** all 10 game videos had the same names, sizes and times before and after the Mac run.
   ~/Movies/SnagPlay is still empty. The tests' settings files were removed from the container.
+
+## Mac step 5: Vertical zoom on wide-court footage — 2026-12-15, "Courtside Tests" (iPhone 17 Pro, iOS 27) and this Mac (Xcode 27, Apple M5)
+- **Full suite, both destinations, clean builds, zero warnings, each run on its own:**
+  - iOS: 428 tests (10 skipped), 0 failures. xcodebuild then hung while collecting Simulator diagnostics and never
+    printed its final line; it was stopped after 10 minutes. The test log shows every suite passed and no crash.
+  - Mac Catalyst: 429 tests (10 skipped), 0 failures, on the second clean run. The first clean run had one failure,
+    the known `ClipResumeTests` timing flake: a `.partial.mov` was still there at the check, in code this change
+    doesn't touch.
+- **New in `ExportFolderVerticalTests` (5):**
+  - the zoom starts Wide and is remembered;
+  - the zoom matters only when a Vertical is made;
+  - the chosen zoom reaches a stored-aim plan at Wide, Medium and Tight, with the points kept;
+  - a following plan is made at Wide with AutoAim's keys at that zoom;
+  - a 720p clip asked for Tight uses the closest wider zoom.
+  - Step 4's tests pass unchanged, with the session helper now passing Medium explicitly. The phone's Vertical and the
+    9:16 reel checks pass unchanged.
+- **Evaluation:** the numbers are in decision 0043 and the spike. The harness ran on 'Courtside Tests' against
+  read-only scratch copies, and every copy, frame and output was deleted afterwards.
+- **Seen on the Mac** (my build, launched from the scratch build folder; the founder's own app wasn't running):
+  - File > Export Clips… on "vs Huntington Beach High" shows Zoom (Wide / Medium / Tight, Wide picked) under Format
+    when Format is Both;
+  - picking Original hides the Zoom row;
+  - Format was set back to Both, the founder's saved choice, the sheet was closed without exporting, and the build
+    was quit.
+- **Founder's Mac library:** all 10 game videos unchanged before and after; ~/Movies/SnagPlay still empty; the tests'
+  settings files and tmp/UnitTestLibrary removed from the container.
