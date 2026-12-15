@@ -110,6 +110,16 @@ struct FolderExportSheet: View {
                 .labelsHidden()
                 .fixedSize()
             }
+            if session.makesVertical {
+                LabeledContent("Zoom") {
+                    Picker("Zoom", selection: Binding(get: { session.zoom }, set: { session.chooseZoom($0) })) {
+                        ForEach(FramingPreset.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                }
+            }
             if !session.endCardOptions.isEmpty {
                 LabeledContent("End card") {
                     Picker("End card", selection: Binding(get: { session.endCardChoice }, set: { session.chooseEndCard($0) })) {

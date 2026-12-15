@@ -296,6 +296,17 @@ on the phone (Vertical with aim points or auto-follow) and one you never exporte
       and anything that was already in the folder stays
 - [ ] **Phone unchanged:** on the iPhone, Save to Photos > Vertical still opens the framing editor and saves as before
 
+## Mac step 5: Vertical zoom on wide-court footage ([decision 0043](../decisions/0043-vertical-zoom-wide-court.md)) — on the founder's Mac
+- [ ] **Zoom row:** open File > Export Clips… on "vs Huntington Beach High" with Format at Vertical or Both: a Zoom row
+      shows Wide / Medium / Tight with **Wide** picked; with Original the row is hidden
+- [ ] **Part 3 at Wide:** play the Part 3 clip (1:15–1:28) with Slow Mo showing, then export just that clip as
+      Vertical at Wide. Watch it beside the Original: the play stays in frame, notably 6–14 s, where Medium lost it
+- [ ] **Part 3 at Medium:** export it again at Medium (it lands as "… - Vertical 2"); compare. Note whether at 9–13 s
+      the play is right or left of the window (decision 0043 says the evaluation marks put the play to the right)
+- [ ] **Remembered:** close the sheet and open it again: the zoom you picked last is still picked
+- [ ] **A fast break:** export one fast-break clip at Wide; note any second where the ball handler leaves the frame
+- [ ] **Reels unchanged:** a 9:16 reel still frames at Medium, as before
+
 ## Background clip-making ([decision 0017](../decisions/0017-background-clip-resume.md))
 - [ ] Import a long game (10+ min), tap 8+ marks, Done → "Making clip 1 of 8"
 - [ ] After the first clip, switch to another app for 1 minute (use it; don't just lock the phone)
