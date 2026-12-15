@@ -68,16 +68,6 @@ enum MotionAnalyzer {
     /// overlay or a sign (a running game clock), not play.
     static let persistentShare = 0.6
 
-    /// What the analysis weighs (decision 0043's evaluation compares these); `.standard` is what scans use.
-    struct Options: Sendable {
-        var clusterShare = MotionAnalyzer.clusterShare
-        /// When set, each separate mover (a connected patch of moving pixels) weighs at most this
-        /// share of the counted area, so one big mover near the camera can't outweigh a group of
-        /// small players farther away. Nil: every moving pixel weighs the same.
-        var moverCap: Double?
-        static let standard = Options()
-    }
-
     // MARK: Pure analysis
 
     /// Samples pooled on each side when looking for the densest motion: about 1.25 s in all, so a
@@ -86,16 +76,14 @@ enum MotionAnalyzer {
 
     /// One sample per frame after the first: where the motion between it and the frame before is,
     /// pooled with the frames around it.
-    static func samples(frames: [(time: Double, frame: LumaFrame)], options: Options = .standard) -> [MotionSample] {
+    static func samples(frames: [(time: Double, frame: LumaFrame)]) -> [MotionSample] {
         guard frames.count >= 2 else { return [] }
         let width = frames[0].frame.width, height = frames[0].frame.height
         let maps = (1..<frames.count).map { changes(from: frames[$0 - 1].frame, to: frames[$0].frame) }
         let ignored = persistentSpots(in: maps, width: width, height: height)
         // Each frame's motion across the width, as shares of its own total, so a frame where much
         // moved doesn't outweigh its neighbors; nil when it had nothing reliable.
-        let profiles = maps.map {
-            columnProfile(of: $0, width: width, height: height, ignoring: ignored, moverCap: options.moverCap)
-        }
+        let profiles = maps.map { columnProfile(of: $0, width: width, height: height, ignoring: ignored) }
         return maps.indices.map { index in
             var pooled = Array(repeating: 0.0, count: width)
             var count = 0
@@ -105,7 +93,7 @@ enum MotionAnalyzer {
                 count += 1
             }
             let time = frames[index + 1].time
-            guard profiles[index] != nil || count >= 2, count > 0, let stretch = densestStretch(pooled, share: options.clusterShare) else {
+            guard profiles[index] != nil || count >= 2, count > 0, let stretch = densestStretch(pooled) else {
                 return MotionSample(time: time, x: nil, y: nil)
             }
             let x = centroid(pooled, in: stretch) / Double(width)
@@ -224,8 +212,7 @@ enum MotionAnalyzer {
 
     /// Moving pixels per column as shares of the frame's total; nil when too few moved (nothing to
     /// follow) or too many (the camera moved more than lining up the frames could undo).
-    static func columnProfile(of map: [Bool], width: Int, height: Int, ignoring ignored: Set<Int>,
-                              moverCap: Double? = nil) -> [Double]? {
+    static func columnProfile(of map: [Bool], width: Int, height: Int, ignoring ignored: Set<Int>) -> [Double]? {
         let area = countedArea(width: width, height: height)
         let counted = area.columns.count * area.rows.count
         guard counted > 0 else { return nil }
@@ -242,53 +229,13 @@ enum MotionAnalyzer {
         }
         let share = Double(moving) / Double(counted)
         guard share >= minimumMovingShare, share <= shakeShare else { return nil }
-        if let moverCap {
-            columns = cappedColumns(of: map, width: width, height: height, ignoring: ignored,
-                                    cap: max(1, moverCap * Double(counted)))
-        }
-        let total = columns.reduce(0, +)
-        guard total > 0 else { return nil }
-        return columns.map { $0 / total }
-    }
-
-    /// Moving pixels per column with each separate mover (8-connected) weighing at most `cap` pixels.
-    static func cappedColumns(of map: [Bool], width: Int, height: Int, ignoring ignored: Set<Int>,
-                              cap: Double) -> [Double] {
-        let area = countedArea(width: width, height: height)
-        var columns = Array(repeating: 0.0, count: width)
-        var seen = Array(repeating: false, count: map.count)
-        var stack: [Int] = [], patch: [Int] = []
-        for y in area.rows {
-            for x in area.columns {
-                let start = y * width + x
-                guard map[start], !seen[start], !ignored.contains(start) else { continue }
-                seen[start] = true
-                stack = [start]
-                patch.removeAll(keepingCapacity: true)
-                while let i = stack.popLast() {
-                    patch.append(i)
-                    let px = i % width, py = i / width
-                    for ny in (py - 1)...(py + 1) where area.rows.contains(ny) {
-                        for nx in (px - 1)...(px + 1) where area.columns.contains(nx) {
-                            let n = ny * width + nx
-                            if map[n], !seen[n], !ignored.contains(n) {
-                                seen[n] = true
-                                stack.append(n)
-                            }
-                        }
-                    }
-                }
-                let weight = min(1, cap / Double(patch.count))
-                for i in patch { columns[i % width] += weight }
-            }
-        }
-        return columns
+        return columns.map { $0 / Double(moving) }
     }
 
     /// The columns of the `clusterShare`-wide stretch holding the most motion; nil without any.
-    static func densestStretch(_ columns: [Double], share: Double = clusterShare) -> Range<Int>? {
+    static func densestStretch(_ columns: [Double]) -> Range<Int>? {
         let width = columns.count
-        let span = max(1, Int((Double(width) * share).rounded()))
+        let span = max(1, Int((Double(width) * clusterShare).rounded()))
         var best = 0.0, bestStart = 0, running = 0.0
         for x in 0..<width {
             running += columns[x]
@@ -335,11 +282,6 @@ enum MotionAnalyzer {
     /// Reads `url` once, keeping about `samplesPerSecond` frames as small grayscale copies, and
     /// returns where the motion is in each. Stops with `CancellationError` when its task is cancelled.
     static func scan(url: URL, progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws -> [MotionSample] {
-        samples(frames: try await frames(url: url, progress: progress))
-    }
-
-    /// The small grayscale copies a scan works from, about `samplesPerSecond` a second.
-    static func frames(url: URL, progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws -> [(time: Double, frame: LumaFrame)] {
         let asset = AVURLAsset(url: url)
         guard let track = try await asset.loadTracks(withMediaType: .video).first else { throw ScanError.noVideo }
         let (natural, transform) = try await track.load(.naturalSize, .preferredTransform)
@@ -379,7 +321,7 @@ enum MotionAnalyzer {
         }
         if reader.status == .failed { throw reader.error ?? ScanError.noVideo }
         try Task.checkCancellation()
-        return frames
+        return samples(frames: frames)
     }
 
     /// Picks, for each cell of the grayscale copy, four luma pixels of the decoded frame, with the
