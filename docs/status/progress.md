@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-15_
 
 | Step | What | Status |
 |---|---|---|
@@ -279,7 +279,21 @@ possible (no Screen Recording permission); the founder's Mac checklist is in dev
 - Mac window: the game's header no longer slides under the title bar, Edit moved into it, and the Moments panel is a
   readable card.
 - The iPhone's Save to Photos and Share are unchanged.
-- Not built: batch export of a whole tournament, an export history, Vertical in folder exports, marks transfer,
-  remembering the window size.
+- Not built: batch export of a whole tournament, an export history, Vertical in folder exports (now step 4), marks
+  transfer, remembering the window size.
 
 Built on `feature/mac-window`; the founder's Mac checklist is in device-acceptance.md ("The Mac window, step 2").
+
+**Mac step 4: Vertical (9:16) in folder exports** ([0042](../decisions/0042-mac-vertical-folder-export.md)), built on
+`feature/mac-vertical-export`:
+- The folder export sheet offers Original (16:9), Vertical (9:16) or Both, remembered (Original by default), for one
+  clip, the selected clips and a game's clips.
+- Vertical frames each clip without asking:
+  - stored aim points, at Medium;
+  - otherwise it follows the action from the saved scan, or scans first ("Finding the action… clip 3 of 8"), and
+    centers the clip if the scan fails, saying so;
+  - portrait clips are fitted; slow-mo is used when showing.
+  - Label, mark, end card and Export quality as on the phone; 1080×1920.
+- Files named "… - Vertical"; Both writes two per clip and checks space for both; cancel removes only this export's files.
+- The reel's auto-follow moved into `AutoFollowBatch`, shared by reels and folder exports; tests show reels and the
+  phone's Vertical are unchanged. "Frame it…" (hand framing on the Mac) not built: the phone's editor can't be reused as is.

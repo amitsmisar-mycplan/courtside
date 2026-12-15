@@ -160,7 +160,7 @@ final class ReelSession: Identifiable {
     /// A recap's opening title when its games don't share a tournament.
     static let recapTitle = "Highlights"
 
-    typealias Scan = @Sendable (URL, @escaping @Sendable (Double) -> Void) async throws -> [MotionSample]
+    typealias Scan = AutoFollowBatch.Scan
 
     private static let log = Logger(subsystem: "Courtside", category: "Reel")
 
@@ -555,47 +555,19 @@ final class ReelSession: Identifiable {
     }
 
     private func frame(_ segments: inout [ReelSegment], items present: [ReelItem]) async throws {
-        var landscape: [(index: Int, size: CGSize, samples: [MotionSample]?)] = []
+        var landscape: [(index: Int, size: CGSize)] = []
         for (index, item) in present.enumerated() {
             guard let size = try? await SlowMoComposer.displaySize(of: item.source), VerticalFraming.applies(to: size) else { continue }
-            landscape.append((index, size, StorageManager.loadMotionScan(forClipID: item.clipID, source: item.source)))
+            landscape.append((index, size))
         }
-        let count = landscape.filter { $0.samples == nil }.count
-        var scanned = 0
-        for (index, size, saved) in landscape {
-            try Task.checkCancellation()
-            let item = present[index]
-            var samples = saved
-            if samples == nil {
-                scanned += 1
-                let number = scanned
-                phase = .findingAction(clip: number, count: count, progress: 0)
-                let report: @Sendable (Double) -> Void = { [weak self] value in
-                    Task { @MainActor in
-                        if case .findingAction(number, count, _)? = self?.phase { self?.phase = .findingAction(clip: number, count: count, progress: value) }
-                    }
-                }
-                do {
-                    let found = try await scan(item.source, report)
-                    StorageManager.saveMotionScan(found, forClipID: item.clipID, source: item.source)
-                    samples = found
-                } catch {
-                    try Task.checkCancellation()
-                    Self.log.error("Auto-follow scan failed for a reel clip: \(error.localizedDescription, privacy: .public)")
-                }
-            }
-            let zoom = FramingPreset.medium.zoom(videoSize: size)
-            var framing = VerticalFraming(zoom: zoom).clamped(videoSize: size)
-            if let samples {
-                let path = AimPath(keys: AutoAim.keys(from: samples, zoom: zoom, videoSize: size))
-                if path.isStatic {
-                    if let center = path.keys.first?.center { framing = VerticalFraming(zoom: zoom, center: center).clamped(videoSize: size) }
-                } else {
-                    segments[index].aimPath = path
-                }
-            }
-            segments[index].framing = framing
+        let clips = landscape.map { AutoFollowBatch.Clip(clipID: present[$0.index].clipID, source: present[$0.index].source) }
+        let found = try await AutoFollowBatch.samples(for: clips, scan: scan) { [weak self] clip, count, progress in
+            self?.phase = .findingAction(clip: clip, count: count, progress: progress)
         }
-        try Task.checkCancellation()
+        for (clip, samples) in zip(landscape, found) {
+            let framed = AutoFollowBatch.following(samples, videoSize: clip.size)
+            segments[clip.index].framing = framed.framing
+            segments[clip.index].aimPath = framed.aim
+        }
     }
 }

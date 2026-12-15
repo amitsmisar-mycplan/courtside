@@ -87,6 +87,8 @@ of landscape court footage; for organizers 16:9 is the right start.
 - **Revealing the files in Finder via an AppKit plug-in bundle:** a second bundle and target for one button; not built.
 
 ## Known limits
-- Folder exports of clips use Original framing. Vertical with zoom and aim is still on the phone's Save to Photos only.
+- ~~Folder exports of clips use Original framing. Vertical with zoom and aim is still on the phone's Save to Photos only.~~
+  Lifted by [0042](0042-mac-vertical-folder-export.md): folder exports offer Original, Vertical or Both, with Vertical
+  framed from stored aim points or auto-follow.
 - The free-space figure is an estimate; a full drive during the copy fails cleanly and removes what was copied in.
 - Show in Finder opens the folder rather than selecting the files.
