@@ -754,3 +754,40 @@ folder, added to each Simulator's Photos and imported through Add Game → Impor
     and the reel screen. These are on the "Mac step 3" checklist.
 - **Founder's Mac library:** all 10 game videos had the same names, sizes and times after every run. The tests' own
   settings files were removed from the container, and no export folder or reel format was saved in the app's settings.
+
+## Mac step 4: Vertical in folder exports — 2026-12-15, "Courtside Tests" (iPhone 17 Pro, iOS 27) and this Mac (Xcode 27, Apple M5)
+- **Full suite, both destinations, clean builds, zero warnings:**
+  - iOS: 423 tests (10 skipped), run on its own;
+  - Mac Catalyst: 424 tests (10 skipped), run on its own.
+  - The new `VerticalFolderTimingTests` is skipped unless asked for.
+- **New: `ExportFolderVerticalTests` (13).** Each uses a temporary folder and settings of its own, never ~/Movies or the
+  real library. They cover:
+  - the format starts on Original and is remembered;
+  - a Vertical file (a real render) lands as "… - Vertical.mov" at 1080×1920, and its tmp/Exports file is removed;
+  - Both writes two files, and its space check counts both: it refuses where Original fits;
+  - a stored aim is used at Medium, and the plan carries those points; stored points are read onto the file's timeline;
+  - a clip without aim follows the action, says "Finding the action" (clip 1 of 1) and saves its scan, which is used
+    next time without a new scan;
+  - a failed scan centers that clip and reports it; a portrait clip is fitted;
+  - Cancel during a Vertical removes the Original already copied in; Cancel during the scan makes nothing;
+  - the cache key separates Original and Vertical, and a cached Original is never used for a Vertical;
+  - long names keep " - Vertical";
+  - the phone's Vertical plan for a clip with stored points equals the plan built by the old code, and the Mac makes the
+    same plan;
+  - a 9:16 reel's framing equals the old code's.
+  - The existing reel, auto-follow and phone export tests also pass unchanged.
+- **4K timing** (`VerticalFolderTimingTests`, `TEST_RUNNER_COURTSIDE_VERTICAL_TIMING=1`, Mac, Export quality Full,
+  mark on):
+  - Setup: three synthetic 13 s 3840×2160 30 fps HEVC clips (a banded court with one bright block crossing it), exported
+    as Vertical.
+  - First export: 14.8 s in all, of which the three motion scans took about 9.9 s and the renders 1.7 s, 1.6 s and 1.6 s.
+  - Again, with the scans saved: 5.0 s, renders only.
+  - Every file was 1080×1920.
+  - Synthetic frames encode faster than real court footage, so expect the renders to take longer on real 4K clips; the
+    scan time is closer to real.
+  - The founder's real Mac clips are 1080p, so no real 4K clip was timed.
+- **Not seen on screen:** the founder's Mac app was running (his own build), so it wasn't quit to look at the new sheet.
+  The Format picker, the "Finding the action…" progress, the file-count text and the centered notice are on the
+  "Mac step 4" checklist in device-acceptance.md.
+- **Founder's Mac library:** all 10 game videos had the same names, sizes and times before and after the Mac run.
+  ~/Movies/SnagPlay is still empty. The tests' settings files were removed from the container.
