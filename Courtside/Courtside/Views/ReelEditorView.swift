@@ -57,6 +57,7 @@ struct ReelEditorView: View {
     let close: () -> Void
 
     @State private var importingMusic = false
+    @State private var choosingFolder = false
 
     var body: some View {
         content
@@ -75,6 +76,13 @@ struct ReelEditorView: View {
             .fileImporter(isPresented: $importingMusic, allowedContentTypes: [.audio]) { result in
                 if case .success(let url) = result { session.importMusic(from: url) }
             }
+            .background {
+                // Its own view: one file picker per view, and the music picker is above.
+                Color.clear.exportFolderPicker(isPresented: $choosingFolder) { session.chooseFolder($0) }
+            }
+            .onAppear {
+                if Platform.exportsToFolder { session.refreshFolder() }
+            }
     }
 
     private var noun: String { session.kind == .recap ? "recap" : "reel" }
@@ -90,7 +98,7 @@ struct ReelEditorView: View {
             progressView(title: "Making \(session.format == .tall ? "vertical " : "")\(noun)…", value: session.progress,
                          startedAt: session.renderStartedAt)
         case .saving:
-            ProgressView("Saving to Photos…").frame(maxHeight: .infinity)
+            ProgressView(Platform.exportsToFolder ? "Copying to the export folder…" : "Saving to Photos…").frame(maxHeight: .infinity)
         case .sharing:
             ProgressView("Sharing…").frame(maxHeight: .infinity)
         case .saved:
@@ -101,6 +109,19 @@ struct ReelEditorView: View {
                     Text("Your \(noun) is in your camera roll, ready to post.")
                 } actions: {
                     Button("Done", action: close).buttonStyle(.borderedProminent)
+                    Button("Back to \(noun.capitalized)") { session.dismissResult() }
+                }
+            }
+        case .exported(let file):
+            result {
+                ContentUnavailableView {
+                    Label("Exported to Folder", systemImage: "checkmark.circle.fill")
+                } description: {
+                    Text("Your \(noun) is in \(ExportFolder.displayPath(of: file.deletingLastPathComponent())) as \"\(file.lastPathComponent)\".")
+                } actions: {
+                    Button("Show in Finder", systemImage: "folder") { ExportFolder.open(file.deletingLastPathComponent()) }
+                        .buttonStyle(.borderedProminent)
+                    Button("Done", action: close)
                     Button("Back to \(noun.capitalized)") { session.dismissResult() }
                 }
             }
@@ -229,7 +250,54 @@ struct ReelEditorView: View {
         }
     }
 
+    @ViewBuilder
     private var exportButtons: some View {
+        if Platform.exportsToFolder {
+            folderButtons
+        } else {
+            phoneButtons
+        }
+    }
+
+    /// Mac: the export folder and Export to Folder (decision 0041).
+    private var folderButtons: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            switch session.folderStatus {
+            case .ready(let url)?:
+                HStack {
+                    Label(ExportFolder.displayPath(of: url), systemImage: "folder")
+                        .font(.subheadline)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer()
+                    Button("Change…") { choosingFolder = true }
+                        .font(.subheadline)
+                }
+                Button { session.exportToFolder() } label: {
+                    Label("Export to Folder", systemImage: "folder.badge.plus").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(!session.canExport)
+            case .needsChoice(let problem)?:
+                Text(ExportFolderCopy.prompt(for: problem))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { choosingFolder = true } label: {
+                    Label("Choose Export Folder…", systemImage: "folder").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+            case nil:
+                EmptyView()
+            }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    private var phoneButtons: some View {
         ViewThatFits(in: .horizontal) {
             // Side by side only while both titles fit on one line; stacked, they may wrap.
             HStack(spacing: 12) { saveButton(lines: 1); shareButton(lines: 1).fixedSize() }

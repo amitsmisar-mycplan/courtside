@@ -45,7 +45,9 @@ manual-testing device: don't build to it, install on it, or run tests on it. 'Co
 - iOS 17 minimum, Swift 5 language mode, SwiftUI + SwiftData, iPhone app plus a founder-only Mac Catalyst build
   (decision 0040), **no third-party dependencies**. The iPad device family is enabled only for Catalyst; no iPad
   layouts, testing or release. Mac differences go through `Platform` (`App/Platform.swift`), never scattered checks.
-- **Never store absolute file URLs.** Models store relative filenames; `StorageManager` is the only thing that builds URLs.
+- **Never store absolute file URLs,** except the Mac export folder, kept as a security-scoped bookmark in settings, never
+  in a model (decision 0041). Models store relative filenames; `StorageManager` is the only thing that builds URLs for the
+  app's own files, and `ExportFolder` the only other thing that touches a URL, the export folder's.
 - **Ownership:** `ClipExtractor` is the only thing that runs an export; `CaptureSessionController` (step 6) the only thing that touches `AVCaptureSession`.
   Views render state and send intents — no AVFoundation logic, no file system, no queries beyond `@Query`
   (player wrappers live in `Playback/`, see decision 0003).

@@ -45,6 +45,8 @@ private struct MacWindowContent: View {
                 .navigationSplitViewColumnWidth(min: 240, ideal: 290, max: 380)
         } detail: {
             detail
+                // Its own view: one file picker per view, and the video picker is on the window.
+                .exportFolderPicker(isPresented: $workspace.choosingExportFolder) { workspace.chooseExportFolder($0) }
         }
         .focusedSceneValue(\.macWorkspace, workspace)
         .focusedSceneValue(\.macMenuState, menuState)
@@ -65,6 +67,9 @@ private struct MacWindowContent: View {
         }
         .sheet(isPresented: $showSettings) {
             SettingsView()
+        }
+        .sheet(item: $workspace.folderExport) { session in
+            FolderExportSheet(session: session)
         }
         .confirmationDialog(
             "Delete this game?",
@@ -105,6 +110,7 @@ private struct MacWindowContent: View {
             canUndoMark: session?.canUndoMark ?? false,
             canFindMoments: session?.canFindMoments ?? false,
             canMakeReel: !(session?.game.clips.isEmpty ?? true),
+            canExportClips: !(session?.game.clips.isEmpty ?? true) && workspace.folderExport == nil,
             canShowReviewed: (moments?.reviewedCount ?? 0) > 0,
             showsReviewed: moments?.showsReviewed ?? false,
             isEditingText: textEditing.isEditing

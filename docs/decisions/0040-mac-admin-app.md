@@ -2,8 +2,8 @@
 
 **Status:** Accepted · 2026-12-09 (founder's "Mac step 1, Mac Catalyst foundation" brief). Feasibility and options are
 in the [spike](../spikes/mac-app.md). Changes the spec's "iPhone only" and CLAUDE.md's iPad non-goal. Step 1 (the
-foundation) is merged; see "Step 1 as built". Step 2 (the Mac window) is built on `feature/mac-window`; see "Step 2 as
-built".
+foundation) and step 2 (the Mac window) are merged; see "Step 1 as built" and "Step 2 as built". Step 3 (export to a
+folder, 16:9 reels, window polish) is built on `feature/mac-export`; see [0041](0041-mac-export-folder.md).
 
 ## Why
 Running the iPhone app on the Mac ("My Mac (Designed for iPhone)") is unusable: a fixed phone-sized window, and our own
@@ -25,7 +25,7 @@ for the founder only.
 - **Never distributed.** The Mac build runs from Xcode on the founder's Mac. As built it signs to run locally (ad hoc),
   so it needs no Apple account at all.
 
-## CLAUDE.md wording (applied in step 1, except the export-folder bookmark, which waits for the export step)
+## CLAUDE.md wording (applied in step 1; the export-folder bookmark exception in step 3, decision 0041)
 - Hard rules: "iOS 17 minimum, Swift 5 language mode, SwiftUI + SwiftData, iPhone app plus a founder-only Mac Catalyst
   build (decision 0040), no third-party dependencies. The iPad device family is enabled only for Catalyst; no iPad
   layouts, testing or release."
@@ -107,7 +107,8 @@ for the founder only.
   doesn't ask for the opponent after each import; Edit on the game page sets it.
 - **Menus** (Mac only): File: Import Game… (⌘I), New Recap. Edit: Undo Mark (⌘Z; while typing it's Undo Typing). Game:
   Find Moments, Make Reel. View: Show Reviewed. Each is disabled when it doesn't apply. New Window and the Format menu
-  are removed (one window; ⌘I is Import, not Italic). No Export item yet (step 3).
+  are removed (one window; ⌘I is Import, not Italic). No Export item yet; step 3 adds File > Export Clips… and
+  Choose Export Folder… ([0041](0041-mac-export-folder.md)).
 - **Shortcuts:** Space, M, ←/→ 5 s, ⇧←/→ 1 s, A and D for the selected moment, on the buttons that do the same
   (`App/MacShortcuts.swift`). While a text field or text view is being edited (`TextEditingMonitor`, from UIKit's
   begin and end editing notifications) they're turned off, so typing never marks or seeks.

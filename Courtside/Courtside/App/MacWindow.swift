@@ -18,6 +18,9 @@ enum MacWindow {
         #if targetEnvironment(macCatalyst)
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
             scene.sizeRestrictions?.minimumSize = minimumSize
+            // The window's own title ("Games") was drawn faintly over the game beside the sidebar;
+            // each column already shows its own title (decision 0041).
+            scene.titlebar?.titleVisibility = .hidden
             guard sized.insert(scene.session.persistentIdentifier).inserted else { continue }
             // Never larger than 90% of the screen, so it fits a small MacBook.
             let screen = scene.screen.bounds.size

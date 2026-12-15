@@ -13,6 +13,8 @@ struct ClipPlayerView: View {
     @State private var showTrim = false
     @State private var exportSession: ClipExportSession?
     @State private var shareSession: ClipShareSession?
+    /// Mac: Export to Folder in place of Save to Photos and Share (decision 0041).
+    @State private var folderSession: FolderExportSession?
     @State private var addingPlayer = false
     /// Just saved a slow-mo version: say where it went (shown over the video, so the layout stays put).
     @State private var slowMoJustSaved = false
@@ -66,6 +68,9 @@ struct ClipPlayerView: View {
         .sheet(item: $shareSession, onDismiss: { looper.load(currentURL) }) { session in
             ShareProgressSheet(session: session)
         }
+        .sheet(item: $folderSession) { session in
+            FolderExportSheet(session: session)
+        }
         .addPlayerAlert(isPresented: $addingPlayer) { name, number in
             if let player = Player.add(name: name, number: number, in: modelContext) {
                 Player.tag([clip], with: player, in: modelContext)
@@ -75,9 +80,7 @@ struct ClipPlayerView: View {
             SlowMoSheet(clip: clip, modelContext: modelContext) {
                 version = .slowMo
                 withAnimation { slowMoJustSaved = true }
-                AccessibilityNotification.Announcement(
-                    "Slow mo saved with this clip. Tap Save to Photos to add it to your camera roll."
-                ).post()
+                AccessibilityNotification.Announcement(slowMoSavedText).post()
             }
         }
         .sheet(isPresented: $showTrim, onDismiss: {
@@ -197,7 +200,7 @@ struct ClipPlayerView: View {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.green)
                 .accessibilityHidden(true)
-            Text("Slow mo saved with this clip. Tap Save to Photos to add it to your camera roll.")
+            Text(slowMoSavedText)
                 .font(.subheadline)
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
@@ -212,6 +215,12 @@ struct ClipPlayerView: View {
             try? await Task.sleep(for: .seconds(8))
             withAnimation { slowMoJustSaved = false }
         }
+    }
+
+    private var slowMoSavedText: String {
+        Platform.exportsToFolder
+            ? "Slow mo saved with this clip. Click Export to Folder to make a file of it."
+            : "Slow mo saved with this clip. Tap Save to Photos to add it to your camera roll."
     }
 
     private var detailsText: some View {
@@ -258,25 +267,43 @@ struct ClipPlayerView: View {
         .buttonStyle(.bordered)
     }
 
+    /// Save to Photos, or on the Mac Export to Folder.
     private var saveButton: some View {
         Button {
             looper.pause()
-            exportSession = ClipExportSession(clip: clip, source: currentURL, context: modelContext)
+            if Platform.exportsToFolder {
+                folderSession = FolderExportSession(clips: [clip], source: currentURL, context: modelContext)
+            } else {
+                exportSession = ClipExportSession(clip: clip, source: currentURL, context: modelContext)
+            }
         } label: {
-            Label(version == .slowMo ? "Save Slow Mo to Photos" : "Save to Photos", systemImage: "square.and.arrow.down")
+            Label(saveTitle, systemImage: Platform.exportsToFolder ? "folder.badge.plus" : "square.and.arrow.down")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .layoutPriority(1)
     }
 
-    private func shareButton(compact: Bool) -> some View {
-        Button {
-            share()
-        } label: {
-            ActionLabel(title: "Share", systemImage: "square.and.arrow.up", compact: compact)
+    private var saveTitle: String {
+        switch (Platform.exportsToFolder, version == .slowMo) {
+        case (true, true): "Export Slow Mo to Folder"
+        case (true, false): "Export to Folder"
+        case (false, true): "Save Slow Mo to Photos"
+        case (false, false): "Save to Photos"
         }
-        .buttonStyle(.bordered)
+    }
+
+    /// The share sheet; the Mac exports to its folder instead, so it has no Share.
+    @ViewBuilder
+    private func shareButton(compact: Bool) -> some View {
+        if !Platform.exportsToFolder {
+            Button {
+                share()
+            } label: {
+                ActionLabel(title: "Share", systemImage: "square.and.arrow.up", compact: compact)
+            }
+            .buttonStyle(.bordered)
+        }
     }
 
     private func deleteButton(compact: Bool) -> some View {

@@ -19,6 +19,10 @@ final class MacWorkspace {
     var makingRecap = false
     var makingReel = false
     private(set) var freeBytes: Int64 = 0
+    /// Clips being exported to the export folder (decision 0041).
+    var folderExport: FolderExportSession?
+    /// File > Choose Export Folder…
+    var choosingExportFolder = false
 
     @ObservationIgnored private let context: ModelContext
 
@@ -62,6 +66,24 @@ final class MacWorkspace {
         refreshFreeSpace()
     }
 
+    // MARK: Export to Folder (decision 0041)
+
+    /// File > Export Clips…: the selected game's picked clips, or all of them.
+    func exportClips() {
+        guard let session = gameSession else { return }
+        exportClips(session.clipsToExport)
+    }
+
+    func exportClips(_ clips: [Clip]) {
+        guard !clips.isEmpty, folderExport == nil else { return }
+        gameSession?.pause()
+        folderExport = FolderExportSession(clips: clips, context: context)
+    }
+
+    func chooseExportFolder(_ url: URL) {
+        try? ExportFolder().choose(url)
+    }
+
     func refreshFreeSpace() {
         freeBytes = StorageManager.availableCapacity()
     }
@@ -86,6 +108,7 @@ struct MacMenuState: Equatable {
     var canUndoMark = false
     var canFindMoments = false
     var canMakeReel = false
+    var canExportClips = false
     var canShowReviewed = false
     var showsReviewed = false
     var isEditingText = false
@@ -117,6 +140,13 @@ struct MacCommands: Commands {
                 .disabled(workspace == nil)
             Button("New Recap") { workspace?.makingRecap = true }
                 .disabled(!state.libraryHasClips)
+        }
+        CommandGroup(after: .newItem) {
+            Divider()
+            Button("Export Clips…") { workspace?.exportClips() }
+                .disabled(!state.canExportClips)
+            Button("Choose Export Folder…") { workspace?.choosingExportFolder = true }
+                .disabled(workspace == nil)
         }
         // Command-I is Import, not Italic; nothing here formats text.
         CommandGroup(replacing: .textFormatting) {}

@@ -266,4 +266,20 @@ possible (no Screen Recording permission); the founder's Mac checklist is in dev
 - Not built: one timeline across all parts, export to a folder (step 3), marks transfer, remembering the window size,
   keeping the Mac awake.
 
+**Mac step 3: export to a folder, wide recaps, window polish** ([0041](../decisions/0041-mac-export-folder.md)), built on
+`feature/mac-export`:
+- On the Mac, Export to Folder replaces Save to Photos and Share: one clip, the selected clips, a game's clips (File >
+  Export Clips…), a reel and a recap. Same label, SnagPlay mark, end card and Export quality as the phone, through
+  `ClipExtractor`, one at a time, with progress, Cancel and a free-space check.
+- The folder is picked once (starts in ~/Movies/SnagPlay; Settings or File > Choose Export Folder… to change it), kept
+  as a security-scoped bookmark. A moved or missing folder asks again.
+- Files go in a subfolder per game with readable names, never replace a file, and a cancelled or failed export leaves
+  nothing behind. Show in Finder opens the folder.
+- Reels and recaps open on 16:9 and remember the last format (phone and Mac).
+- Mac window: the game's header no longer slides under the title bar, Edit moved into it, and the Moments panel is a
+  readable card.
+- The iPhone's Save to Photos and Share are unchanged.
+- Not built: batch export of a whole tournament, an export history, Vertical in folder exports, marks transfer,
+  remembering the window size.
+
 Built on `feature/mac-window`; the founder's Mac checklist is in device-acceptance.md ("The Mac window, step 2").
