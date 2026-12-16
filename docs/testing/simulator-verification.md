@@ -817,3 +817,29 @@ folder, added to each Simulator's Photos and imported through Add Game → Impor
     was quit.
 - **Founder's Mac library:** all 10 game videos unchanged before and after; ~/Movies/SnagPlay still empty; the tests'
   settings files and tmp/UnitTestLibrary removed from the container.
+
+## Mac Slow Mo window — 2026-12-16, "Courtside Tests" (iPhone 17 Pro, iOS 27) and this Mac (Xcode 27, Apple M5)
+- **Full suite, both destinations, clean builds, zero warnings, each run on its own:** iOS 432 tests (10 skipped),
+  Mac Catalyst 433 tests (10 skipped), 0 failures.
+- **New: `SlowMoLayoutTests` (4):**
+  - the phone sizes the sheet itself;
+  - the Mac opens at 780 × 900 in a big window;
+  - the Mac sheet never outgrows a short or narrow window;
+  - the poster cap is 420 on the Mac and 340 on the phone, and a 16:9 poster reaches 420 at the Mac width.
+- **Measured in the running Mac app** (my build; the founder's app was quit first), on a 13 s Northwood clip in a
+  1361 × 874 pt window:
+  - The old size cut off the summary line and hid Preview, Save and the footnote.
+  - At 640 × 760 the footnote was still below the fold; at 640 × 820 everything showed, but a 16:9 poster only
+    reached 342 pt.
+  - At 780 × 900 the poster is 747 × 420, and everything down to the footnote shows with about 30 pt to spare. A
+    background scroll didn't move it.
+- **Short window:**
+  - With the window at about 1000 × 600, a fixed minimum made the sheet taller than the window (Cancel and Save cut
+    off), so the minimum is now held 80 pt inside the window.
+  - Re-checked: the sheet stays inside the window.
+  - Scrolling inside it couldn't be tested from the background; it's on the founder's checklist.
+- **No portrait clip** in the Mac library (79 clips at 1920×1080, one at 1024×576), so none was opened. At 780 wide
+  a landscape poster already reaches the 420 cap, so a portrait poster is no taller.
+- **Other sheets from the clip screen, at their Mac size, not changed:** Trim fits with no scrolling but is cramped;
+  Export to Folder fits with room. Tag player is a menu, which couldn't be opened from the background.
+- **Founder's Mac library:** the 30 game videos unchanged; the tests' settings files and tmp/UnitTestLibrary removed.

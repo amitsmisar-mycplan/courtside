@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 | Step | What | Status |
 |---|---|---|
@@ -315,3 +315,13 @@ Built on `feature/mac-window`; the founder's Mac checklist is in device-acceptan
   - Wide for 9:16 reels (the same numbers apply);
   - a stored per-clip zoom with "Frame it…" on the Mac;
   - AutoAim changes for jumpy motion.
+
+**Mac fix: the Slow Mo window shows everything** (built on `fix/mac-slowmo-window`):
+- On the Mac the Slow Mo sheet opens at least 780 × 900 pt, measured in the running app, so the poster, Speed, Slow
+  part, the summary line, Preview, Save Slow Mo and the footnote show with no scrolling.
+- Its poster cap goes from 340 to 420 pt (`SlowMoLayout`), and 780 pt is the width at which a 16:9 poster reaches that
+  cap, so a portrait clip's poster is no taller.
+- The minimum never exceeds the window (80 pt kept free); in a short window the sheet is shorter and the editor
+  scrolls.
+- The iPhone sheet is unchanged.
+- Other Mac sheets from the clip screen were checked, not changed: Trim fits but is cramped; Export to Folder fits.

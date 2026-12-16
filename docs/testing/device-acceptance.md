@@ -307,6 +307,14 @@ on the phone (Vertical with aim points or auto-follow) and one you never exporte
 - [ ] **A fast break:** export one fast-break clip at Wide; note any second where the ball handler leaves the frame
 - [ ] **Reels unchanged:** a 9:16 reel still frames at Medium, as before
 
+## Mac Slow Mo window — on the founder's Mac
+- [ ] **Slow Mo window shows everything with no scrolling:** open a clip, tap Slow Mo. The poster, Speed, Slow part, the
+      "Slow part: … Final video: …" line, Preview, Save Slow Mo and the "Saved with this clip…" note all show, and
+      nothing scrolls
+- [ ] **Short window:** make the main window much shorter (about 600 pt), open Slow Mo again. The sheet stays inside
+      the window, and scrolling inside it reaches Save Slow Mo
+- [ ] **iPhone unchanged:** on the phone the Slow Mo sheet looks exactly as before
+
 ## Background clip-making ([decision 0017](../decisions/0017-background-clip-resume.md))
 - [ ] Import a long game (10+ min), tap 8+ marks, Done → "Making clip 1 of 8"
 - [ ] After the first clip, switch to another app for 1 minute (use it; don't just lock the phone)

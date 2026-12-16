@@ -1,6 +1,36 @@
 import SwiftData
 import SwiftUI
 
+/// The Slow Mo sheet's size by platform. The phone keeps its sheet as it was. The Mac's form sheet is
+/// too small for the editor, so it opens big enough to show everything without scrolling, wide enough
+/// that a landscape poster gets the Mac's larger cap. The size is a minimum, so more text still fits,
+/// and it never exceeds the window: in a short window the sheet is shorter and the editor scrolls.
+enum SlowMoLayout {
+    /// The tallest the poster gets, so a portrait clip can't push the controls away.
+    static var posterMaxHeight: CGFloat { Platform.isMac ? 420 : 340 }
+    /// Measured in the Mac app: a 16:9 poster at the 420 cap with the padding around it, then Speed,
+    /// Slow part, the summary, Preview and Save and the footnote, with a little room for longer text.
+    static let macPreferredSize = CGSize(width: 780, height: 900)
+    /// Room kept free around the sheet inside the window (its title bar and margins).
+    static let windowMargin: CGFloat = 80
+
+    /// The sheet's smallest size on the Mac, held inside a window of `available` size (zero when
+    /// unknown); nil on the phone, which sizes the sheet itself.
+    static func minimumSheetSize(fitting available: CGSize, isMac: Bool = Platform.isMac) -> CGSize? {
+        guard isMac else { return nil }
+        guard available.width > 0, available.height > 0 else { return macPreferredSize }
+        return CGSize(width: max(0, min(macPreferredSize.width, available.width - windowMargin)),
+                      height: max(0, min(macPreferredSize.height, available.height - windowMargin)))
+    }
+
+    /// The size of the window the app is showing in, in the app's points; zero when there isn't one.
+    @MainActor static var windowSize: CGSize {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        return scene?.coordinateSpace.bounds.size ?? .zero
+    }
+}
+
 struct SlowMoSheet: View {
     let clip: Clip
     let modelContext: ModelContext
@@ -10,6 +40,8 @@ struct SlowMoSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var session: SlowMoSession?
     @State private var showPreview = false
+    /// Worked out once when the sheet opens: the window can't be resized while the sheet is up.
+    @State private var minimumSize = SlowMoLayout.minimumSheetSize(fitting: SlowMoLayout.windowSize)
 
     var body: some View {
         NavigationStack {
@@ -32,6 +64,7 @@ struct SlowMoSheet: View {
                 }
             }
         }
+        .frame(minWidth: minimumSize?.width, minHeight: minimumSize?.height)
         .interactiveDismissDisabled(session?.isRendering == true)
         .task {
             if session == nil { session = SlowMoSession(clip: clip) }
@@ -219,7 +252,7 @@ private struct SlowMoEditor: View {
             .aspectRatio(session.aspectRatio ?? 16 / 9, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             // Portrait clips would push the controls off screen at full width.
-            .frame(maxWidth: .infinity, maxHeight: 340)
+            .frame(maxWidth: .infinity, maxHeight: SlowMoLayout.posterMaxHeight)
         }
         .buttonStyle(.plain)
         .disabled(session.isRendering || session.availableSpeeds.isEmpty)
