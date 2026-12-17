@@ -84,6 +84,27 @@ For authorized implementation:
   when shipping is authorized. Implementation goes through a pull request;
   merging requires the founder's approval. Report any shipping blocker.
 
+## Approved Codex development and simulator workflow
+
+Follow [the simulator workflow](docs/testing/codex-simulator-workflow.md) for
+implementation tasks: inspect repository state and architecture; implement the
+approved change on a dedicated branch; build for the designated iOS Simulator;
+run relevant automated tests and the applicable full-suite checks; launch the
+app and inspect the changed flow; then present the results for founder review.
+Use XcodeBuildMCP for simulator screenshots, UI inspection and interaction when
+available. Its setup and verification limits are recorded in the linked guide.
+
+Founder visual review is a separate acceptance step. Make the simulator build
+available for that review, and report agent-operated UI checks separately from
+founder review, manual Mac checks and physical-phone checks. Never infer manual
+acceptance from automated tests or screenshots.
+
+Do not commit, push, merge or create a pull request until the founder has
+reviewed the proposed changes and test results and authorized that action.
+Preparing changes or running verification does not authorize shipping. These
+approval requirements qualify any shipping defaults elsewhere in this repo.
+The documentation-only verification exception below still applies.
+
 ## Verification and reporting
 
 For implementation, follow CLAUDE.md's applicable clean-build, full-suite

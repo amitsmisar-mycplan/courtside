@@ -347,3 +347,24 @@ iOS run and Mac run exited successfully. Details and remaining UI/device checks 
 Physical recording and interactive UI checks remain pending; the computer-control tool could not access Simulator
 and a later attempt stalled. No manual Mac or physical-phone verification is claimed.
 [Effects evaluation](../investigations/highlight-effects-feasibility.md) is documentation only; no effects were built.
+
+
+**Codex simulator workflow and XcodeBuildMCP setup — 2026-12-17:** Added the
+approved implementation/build/test/agent UI inspection/founder review/approval
+sequence to AGENTS.md and [the workflow guide](../testing/codex-simulator-workflow.md).
+Configured local Codex with XcodeBuildMCP 2.7.0, simulator/UI tools, telemetry
+disabled and server-specific timeouts. Direct MCP verification passed for tool
+discovery, simulator enumeration, explicit session defaults, existing-app launch,
+log creation, UI snapshots, screenshots, opening Simulator, and Settings tap
+navigation returning to Games. The guide records warnings and two corrected
+navigation-check failures. Desktop chat MCP reload remains pending.
+Documentation-only validation: no app builds or test suites run (0 passed,
+0 failed, 0 skipped); no founder manual, Mac acceptance or phone check claimed.
+The founder accepted the current score/deletion checkout as the baseline.
+Created codex/simulator-workflow-setup at eb58338 without changing existing
+application/signing files; prior progress and simulator evidence preserved.
+At completion of the setup checks, nothing was staged, committed, pushed, merged or submitted as a PR.
+The founder subsequently authorized committing this documentation, pushing the current branch, and opening
+a draft PR alongside score/deletion commit `cbd2780`. Manual feature acceptance and previously reported
+warnings remain pending; this authorization does not approve a merge. Documentation text, local links and
+diff whitespace were validated; no application code changed and no application tests were rerun.
