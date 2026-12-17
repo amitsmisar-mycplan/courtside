@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-17_
 
 | Step | What | Status |
 |---|---|---|
@@ -330,3 +330,20 @@ Built on `feature/mac-window`; the founder's Mac checklist is in device-acceptan
 `AGENTS.md` and corrected stale recording status in README.md and CLAUDE.md.
 Validation was documentation-only; no application tests, manual Mac acceptance
 checks or phone checks were performed.
+
+
+**Game results and individual source deletion — 2026-12-17** ([0044](../decisions/0044-game-results-and-part-deletion.md)).
+Implemented on `codex/game-scores-part-footage`; founder authorized a local commit on the current
+`codex/simulator-workflow-setup` branch after reviewing the reported results and remaining checks: W/L/T in shared game rows,
+Save/Skip final score on recording Done (including completion after Make Clips), and explicit per-part video deletion
+on iPhone/Mac preserving marks, clips and Keep settings. No schema or signing-file changes.
+Verification (clean builds, 2026-12-17): iOS full suite 431 passed / 0 failed / 10 skipped; final iOS
+regression group 10 passed / 0 failed / 0 skipped; Mac Catalyst full suite 433 passed / 0 failed / 10 skipped.
+The final regression group covers the scan guard added after the full iOS build. Mac's full run includes that guard.
+Each completed build reported two App Intents metadata warnings; the full iOS run also reported eight runtime
+priority-inversion warnings. The full iOS runner hung after all tests completed and was stopped; the final focused
+iOS run and Mac run exited successfully. Details and remaining UI/device checks are in
+[verification](../testing/simulator-verification.md#game-results-and-part-source-deletion--2026-12-17).
+Physical recording and interactive UI checks remain pending; the computer-control tool could not access Simulator
+and a later attempt stalled. No manual Mac or physical-phone verification is claimed.
+[Effects evaluation](../investigations/highlight-effects-feasibility.md) is documentation only; no effects were built.

@@ -44,7 +44,7 @@ struct GameDetailView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
             }
-            if game.hasSeveralParts {
+            if !game.parts.isEmpty {
                 parts
             }
             clips
@@ -316,15 +316,21 @@ struct GameDetailView: View {
     private var parts: some View {
         Section {
             ForEach(game.orderedParts) { part in
-                Button {
-                    markingPart = part
-                } label: {
-                    PartRow(part: part)
+                VStack(alignment: .leading, spacing: 8) {
+                    Button {
+                        markingPart = part
+                    } label: {
+                        PartRow(part: part)
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(!part.isVideoAvailable)
+                    if part.isVideoAvailable {
+                        DeletePartVideoButton(part: part)
+                    }
                 }
-                .disabled(!part.isVideoAvailable)
             }
         } header: {
-            Text("\(game.parts.count) Parts")
+            Text(game.parts.count == 1 ? "1 Part" : "\(game.parts.count) Parts")
         } footer: {
             Text("Tap a part to watch it and mark plays.")
         }

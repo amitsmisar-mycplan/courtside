@@ -71,7 +71,7 @@ struct MacGameDetailView: View {
                             .frame(width: 300)
                     }
                 }
-                if game.hasSeveralParts {
+                if !game.parts.isEmpty {
                     parts
                 }
                 clips
@@ -135,30 +135,36 @@ struct MacGameDetailView: View {
     /// One chip per video; the one playing is highlighted.
     private var parts: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(game.parts.count) Parts")
+            Text(game.parts.count == 1 ? "1 Part" : "\(game.parts.count) Parts")
                 .font(.headline)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(game.orderedParts) { part in
                         let isCurrent = part === session.part
-                        Button {
-                            session.select(part)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("\(part.title) · \(Format.duration(part.durationSeconds))")
-                                    .font(.subheadline.weight(.semibold).monospacedDigit())
-                                Text(part.isVideoAvailable
-                                     ? "\(part.marks.count) marks · \(Format.bytes(part.videoFileSize))"
-                                     : "Video deleted")
-                                    .font(.caption)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Button {
+                                session.select(part)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(part.title) · \(Format.duration(part.durationSeconds))")
+                                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                                    Text(part.isVideoAvailable
+                                         ? "\(part.marks.count) marks · \(Format.bytes(part.videoFileSize))"
+                                         : "Video deleted")
+                                        .font(.caption)
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(isCurrent ? Color.accentColor.opacity(0.18) : Color(.secondarySystemFill),
+                                            in: RoundedRectangle(cornerRadius: 8))
                             }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(isCurrent ? Color.accentColor.opacity(0.18) : Color(.secondarySystemFill),
-                                        in: RoundedRectangle(cornerRadius: 8))
+                            .buttonStyle(.plain)
+                            .disabled(!part.isVideoAvailable)
+                            if part.isVideoAvailable {
+                                DeletePartVideoButton(part: part) { try session.deleteVideo(of: part) }
+                                    .disabled(session.moments?.finder.phase == .running)
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .disabled(!part.isVideoAvailable)
                     }
                 }
             }
