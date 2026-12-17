@@ -69,8 +69,9 @@ is specific to this Mac; locate npx before using the command on another machine.
 
 After configuration, restart the MCP connection in the desktop app's MCP server
 settings and check `/mcp` in a local Codex session. A saved config entry is not
-proof that an already-running chat has reloaded its tools. This setup verified
-the server directly over MCP; desktop chat tool refresh is a separate check.
+proof that an already-running chat has reloaded its tools. In this setup, both
+the direct MCP connection and availability in the desktop chat were verified;
+see the setup verification below.
 
 ## Session setup and safe use
 
@@ -126,6 +127,7 @@ and tooling task. These checks do not verify the pending score/deletion feature.
 | Codex registration | Enabled stdio server, version pinned to 2.7.0; timeouts and environment read back successfully |
 | Actual MCP initialization/tool discovery | Server reported xcodebuildmcp 2.7.0 and advertised 36 tools |
 | Simulator connectivity | MCP enumerated 13 available simulators; selected Courtside Tests was booted |
+| In-chat MCP availability — 2026-12-17 | The desktop chat successfully called XcodeBuildMCP `list_sims`, returning 13 available simulators, including booted Courtside Tests |
 | Session defaults | Explicit test simulator, project, scheme and bundle ID accepted without persistence |
 | App launch | Existing com.awave.courtside launched successfully through MCP |
 | Logs | Runtime and OSLog paths returned; both files existed and were nonempty |
@@ -138,8 +140,10 @@ Application test counts for this task: **0 passed, 0 failed, 0 skipped (not run)
 Build/test tools and text-entry tools were advertised but not exercised. No
 settings were edited; no game was imported or deleted by the setup checks.
 No founder visual review, manual Mac acceptance or physical-phone check was
-observed. Desktop chat reload of the newly configured MCP tools remains pending;
-the checks above used a direct MCP client with the configured launch command/env.
+observed. The initial setup checks used a direct MCP client with the configured
+launch command/env. A subsequent successful `list_sims` call through this desktop
+chat confirmed that XcodeBuildMCP was loaded and connected here; the chat-level
+connection check is complete. This does not establish manual feature acceptance.
 
 Warnings and resolved check issues:
 - npm emitted one deprecation/security notice for transitive dependency
