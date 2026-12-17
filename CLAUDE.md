@@ -2,7 +2,7 @@
 
 ## What this is
 
-Native iOS app for a parent whose kid plays basketball. A game video goes in (imported now, recorded live later).
+Native iOS app for a parent whose kid plays basketball. A game video goes in through import or live recording; recording is built and unit-tested, with device verification pending.
 The parent taps when something good happens. Individual clips come out. Everything on-device: no AI, backend,
 accounts, or upload in Phase 1.
 
@@ -39,7 +39,7 @@ manual-testing device: don't build to it, install on it, or run tests on it. 'Co
 
 ## Hard rules
 
-- **Build order.** Steps 1–5 are done. A device is confirmed (2026-10-07, founder's son's iPhone), so step 6 (recording) is unblocked — first install and verify steps 1–5 on the device, then build step 6.
+- **Build status.** Steps 1–5 are done. Step 6 (recording) and step 7's footage-safety work are built and unit-tested; device verification remains pending. Follow `docs/status/progress.md` for current status and `docs/testing/device-acceptance.md` for the outstanding device checks.
 - The app is named **SnagPlay** (decision 0036, provisional); the code and project name is still Courtside. User-visible text uses `AppInfo.name`, never a literal.
 - Bundle ID is `com.awave.courtside` (decision 0010); the Mac build is `maccatalyst.com.awave.courtside` (0040). The Simulator app ID changed with it, so the old `com.example.courtside` Simulator data is a separate app.
 - iOS 17 minimum, Swift 5 language mode, SwiftUI + SwiftData, iPhone app plus a founder-only Mac Catalyst build

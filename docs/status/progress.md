@@ -325,3 +325,8 @@ Built on `feature/mac-window`; the founder's Mac checklist is in device-acceptan
   scrolls.
 - The iPhone sheet is unchanged.
 - Other Mac sheets from the clip screen were checked, not changed: Trim fits but is cramped; Export to Folder fits.
+
+**Codex handoff setup — 2026-12-16:** Added repository-level Codex instructions in
+`AGENTS.md` and corrected stale recording status in README.md and CLAUDE.md.
+Validation was documentation-only; no application tests, manual Mac acceptance
+checks or phone checks were performed.
