@@ -357,7 +357,10 @@ disabled and server-specific timeouts. Direct MCP verification passed for tool
 discovery, simulator enumeration, explicit session defaults, existing-app launch,
 log creation, UI snapshots, screenshots, opening Simulator, and Settings tap
 navigation returning to Games. The guide records warnings and two corrected
-navigation-check failures. Desktop chat MCP reload remains pending.
+navigation-check failures. In-chat MCP availability was subsequently confirmed
+on 2026-12-17: this desktop chat successfully called XcodeBuildMCP `list_sims`,
+which returned 13 available simulators, including booted Courtside Tests. The
+chat-level connection check is complete; manual feature acceptance remains separate.
 Documentation-only validation: no app builds or test suites run (0 passed,
 0 failed, 0 skipped); no founder manual, Mac acceptance or phone check claimed.
 The founder accepted the current score/deletion checkout as the baseline.
