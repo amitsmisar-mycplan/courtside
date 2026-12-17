@@ -110,7 +110,8 @@ extension ExportPlan {
     /// moves (one point) becomes `framing`'s center, so it exports exactly as a single aim did.
     init(
         source: URL, format: ExportFormat, label: LabelStep.LabelText?, quality: LabelledExportQuality = .full,
-        framing: VerticalFraming? = nil, aim: AimPath? = nil, watermark: Bool = false, endCard: EndCard? = nil
+        framing: VerticalFraming? = nil, aim: AimPath? = nil, watermark: Bool = false, endCard: EndCard? = nil,
+        playerLowerThird: PlayerLowerThird? = nil
     ) {
         var framing = format == .vertical ? framing : nil
         var path = framing == nil ? nil : aim
@@ -119,6 +120,7 @@ extension ExportPlan {
             path = nil
         }
         let steps: [ExportFrameStep] = (label.map { [LabelStep(label: $0)] } ?? []) + (watermark ? [WatermarkStep()] : [])
+            + (playerLowerThird.map { [PlayerLowerThirdStep(player: $0)] } ?? [])
         self.init(
             source: source,
             format: format,

@@ -23,6 +23,7 @@ struct ReelItem: Identifiable, Hashable, Sendable {
     let slowMoDuration: Double?
     /// The game's label parts (decision 0019), or nil when the game has none.
     let label: LabelStep.LabelText?
+    let playerLowerThird: PlayerLowerThird?
     /// The slow-mo version instead of the clip.
     var usesSlowMo = false
 
@@ -39,7 +40,7 @@ struct ReelItem: Identifiable, Hashable, Sendable {
     init(
         clipID: UUID, gameID: UUID, gameTitle: String, gameDate: Date, tournament: String? = nil, partIndex: Int = 0, partTitle: String? = nil,
         startSeconds: Double, clipFilename: String, duration: Double, slowMoFilename: String? = nil,
-        slowMoDuration: Double? = nil, label: LabelStep.LabelText? = nil
+        slowMoDuration: Double? = nil, label: LabelStep.LabelText? = nil, playerLowerThird: PlayerLowerThird? = nil
     ) {
         self.clipID = clipID
         self.gameID = gameID
@@ -54,6 +55,7 @@ struct ReelItem: Identifiable, Hashable, Sendable {
         self.slowMoFilename = slowMoFilename
         self.slowMoDuration = slowMoDuration
         self.label = label
+        self.playerLowerThird = playerLowerThird
     }
 
     @MainActor init(clip: Clip) {
@@ -76,7 +78,8 @@ struct ReelItem: Identifiable, Hashable, Sendable {
             },
             // The label's own content rule (decision 0019), whatever the export-label setting: the
             // reel has its own switch.
-            label: .forExport(game: game, mode: .openAndClose)
+            label: .forExport(game: game, mode: .openAndClose),
+            playerLowerThird: .forExport(player: clip.player)
         )
     }
 
@@ -539,7 +542,7 @@ final class ReelSession: Identifiable {
             }
             music = StorageManager.reelMusicURL(filename: musicFilename)
         }
-        var segments = present.map { ReelSegment(source: $0.source, label: showsLabels ? $0.label : nil) }
+        var segments = present.map { ReelSegment(source: $0.source, label: showsLabels ? $0.label : nil, playerLowerThird: $0.playerLowerThird) }
         if format == .tall {
             try await frame(&segments, items: present)
         }

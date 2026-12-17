@@ -140,7 +140,7 @@ Device: founder's son's iPhone (confirmed 2026-10-07).
 - [ ] Settings → a player → Delete Player: their clips stay (untagged), nothing else changes
 - [ ] Largest text size: the Clip screen's tag moves under the time; rows show the tag (or "#7", or the dot); chips
       scroll sideways
-- [ ] Save or share a tagged clip: the video has no player name on it
+- [ ] With Player banner on exports off (default), save or share a tagged clip: the video has no player name on it
 
 ## Organizer branding ([decision 0037](../decisions/0037-organizer-branding.md))
 - [ ] **Organizer:** Settings → Exports → Organizers → Add Organizer. Name, tagline and website, a card color, and a real
@@ -335,3 +335,18 @@ on the phone (Vertical with aim points or auto-follow) and one you never exporte
 - [ ] 6. Phone call mid-recording → graceful stop and save
 
 Also measure: clip export time per clip on this device ([open question 2](../status/open-questions.md)).
+
+
+## Player lower-thirds ([0045](../decisions/0045-player-lower-thirds.md))
+
+- [ ] Enable Settings → Exports → Player banner on exports. Export a tagged clip: name/jersey/color
+      appear briefly at the start, fade out, and do not reappear at the close. Untagged clips show none.
+- [ ] Review Original and Vertical, long names, no jersey number, short clips and slow-mo on real footage.
+      Text stays readable and clear of game labels, watermark and platform captions/buttons.
+- [ ] Save/Share on iPhone and Original/Vertical/Both folder exports on Mac agree.
+- [ ] Export a reel with tagged and untagged clips: banners restart for each tagged segment only,
+      never over title/end cards. Check the sound and slow-motion timing remain correct.
+- [ ] Rename/recolor/retag a player, reopen export and repeat: the new banner replaces the cached one.
+      Disable the setting or untag: the next export has no player banner.
+- [ ] Review the setting on a small screen, with large text and VoiceOver; review the exported result
+      on a physical iPhone and Mac. Existing source footage and clips remain unchanged.

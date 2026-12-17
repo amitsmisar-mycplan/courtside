@@ -28,11 +28,12 @@ final class LabelledExportCache {
         let watermark: Bool
         /// The card as drawn, organizer details and logo file included: editing the organizer makes a new copy.
         let endCard: EndCard?
+        let playerLowerThird: PlayerLowerThird?
 
         init(
             clipID: UUID, source: SourceStamp, format: ExportFormat, label: LabelStep.LabelText?,
             quality: LabelledExportQuality, framing: VerticalFraming? = nil, aim: AimPath? = nil,
-            watermark: Bool = false, endCard: EndCard? = nil
+            watermark: Bool = false, endCard: EndCard? = nil, playerLowerThird: PlayerLowerThird? = nil
         ) {
             self.clipID = clipID
             self.source = source
@@ -43,6 +44,7 @@ final class LabelledExportCache {
             self.aim = aim?.rounded
             self.watermark = watermark
             self.endCard = endCard
+            self.playerLowerThird = playerLowerThird
         }
 
         /// One copy per clip, source file and format; a new key for the same slot replaces it.

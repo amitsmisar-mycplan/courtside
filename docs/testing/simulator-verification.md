@@ -896,3 +896,76 @@ Pending acceptance:
 - [ ] Delete first, middle and last available sources from a disposable multipart test game; numbering remains stable.
 - [ ] On Mac, deleting the selected source switches to available footage or No video; running scans block deletion.
 - [ ] Check small iPhone landscape score-entry layout, keyboard, large text and VoiceOver labels.
+
+
+## Player lower-thirds — 2026-12-17
+
+Implemented on `codex/player-lower-thirds` from merged main `244e3e0`, per
+[0045](../decisions/0045-player-lower-thirds.md). No commit or push authorized.
+Separate scratch DerivedData directories and command-line signing overrides preserved the local
+project signing additions. Mac app confirmed closed before the Mac suite; generated media and
+in-memory model/test-library isolation used. No founder videos were deleted or altered.
+
+| Automated run | Passed | Failed | Skipped | Command result |
+|---|---:|---:|---:|---|
+| Initial iOS focused, Courtside Tests | 10 | 1 | 0 | Tests finished; runner stalled afterward and was terminated |
+| Second iOS focused, Courtside Tests | 11 | 1 | 0 | Exit 65 |
+| Clean full iOS suite, Courtside Tests | 444 | 0 | 10 | TEST SUCCEEDED, exit 0 |
+| Clean full Mac Catalyst suite | 444 | 1 | 10 | TEST FAILED, exit 65 |
+| Mac regression: ClipResumeTests + PlayerLowerThirdTests | 20 | 0 | 0 | TEST SUCCEEDED, exit 0 |
+
+Counts are per-run and overlap; do not add them together. The first two focused failures exposed
+fractional canvas-position rounding in the long-name image bounds. Final banner geometry rounds
+both origin and dimensions to whole pixels. All 12 lower-third tests passed in both full suites
+and in the final Mac regression. iOS full-suite code precedes only test-image attachments and a
+comment clarification; the application behavior is identical to the final Mac build.
+
+The Mac full-suite failure was
+`ClipResumeTests.testBackgroundExpiryStopsCleanlyThenResumeMakesOnlyMissingClips`, line 114:
+a generated `.partial.mov` was still present when the interruption assertion ran. This test and
+its ClipExtractor cleanup implementation were not changed. The subsequent run of all eight
+ClipResumeTests and all 12 lower-third tests passed. This is a non-reproduced full-suite failure,
+not a claim that its cause has been fixed; the full Mac suite remains recorded as failed.
+
+New checks cover default-off settings, omitted/blank tags, immutable tag snapshots, leading-zero
+jersey numbers, Unicode/long names, safe-area/label/watermark clearance, short-clip fades,
+render/quality selection, cache keys after edits/removal, Save/Share/folder plan integration,
+actual Original and Vertical files, sound/duration preservation, slow-mo output-time timing,
+and repeated/untagged reel segments with opening/end cards.
+
+Warnings and diagnostics:
+- Initial focused and clean full builds: two App Intents metadata warnings per build. No Swift
+  compiler warnings. The final incremental Mac regression emitted no warning lines.
+- Full iOS run: eight existing Thread Performance Checker priority-inversion warnings in
+  AutoFollowTests, BrandingExportTests, ClipExportSessionTests, ClipResumeTests,
+  ClipShareSessionTests, MultiPartGameTests, ReelTests and VerticalExportTests.
+- Mac system service/accessibility diagnostics (autoShortcut and ScreenTimeUI) occurred.
+  Media encoder diagnostics also appear in the existing export/cancellation coverage.
+- The zero-warning criterion is not met. No clean-full-Mac success is claimed.
+
+Agent visual/tool verification:
+- Installed the tested build on Courtside Tests, launched it and captured the Games screen via
+  XcodeBuildMCP 2.7.0. No library records or settings were changed by these UI checks.
+- Two reported-success Settings taps left the Games screen unchanged; an explicit wait timed out.
+  The computer-control fallback returned Invalid app for Simulator. The new toggle has therefore
+  **not** been interactively verified; small-screen, large-text and VoiceOver checks remain pending.
+- Inspected retained real-export frames for Original and Vertical: readable white player text,
+  colored accent, no overlap with game label or watermark. Inspected a long Unicode-name rendering:
+  jersey number retained, name ellipsized within the banner. Fixtures use gray video, not real plays.
+- No founder visual acceptance, manual Mac feature acceptance or physical-phone check is claimed.
+  Use the [device checklist](device-acceptance.md#player-lower-thirds-0045) for pending review.
+
+Local evidence (not committed): `/tmp/snagplay-lower-thirds-*.log`, matching `.xcresult` bundles,
+`/tmp/snagplay-lower-third-review/` image attachments, and `/tmp/lower-third-ui-*.log`.
+
+
+### Founder follow-up export check — 2026-12-17
+
+Founder enabled the setting and exported a Mac clip. Read-only inspection confirmed that the
+first export's source clip was untagged, explaining the absent banner. After the founder tagged
+and re-exported it, the new file visibly contained the correct player name/jersey at 0.5 and 1.5
+seconds, above the game label. The founder confirmed seeing the banner and approved a local
+commit. No library data was changed by the agent. This is evidence for one real Mac export,
+not completion of the full manual checklist or any iPhone acceptance. Existing warnings and the
+non-reproduced Mac full-suite failure remain recorded above. No application tests were rerun for
+this documentation update and commit preparation.

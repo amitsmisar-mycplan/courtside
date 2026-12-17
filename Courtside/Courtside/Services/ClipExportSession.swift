@@ -32,6 +32,7 @@ final class ClipExportSession: Identifiable {
     private(set) var sourceSize: CGSize?
     /// The game label to burn in, or nil when the setting is Off or the game has no label text.
     let label: LabelStep.LabelText?
+    let playerLowerThird: PlayerLowerThird?
     /// Resolution of exports that draw something (decisions 0021 and 0037); no effect on plain ones.
     let quality: LabelledExportQuality
     /// The SnagPlay mark in the corner (decision 0037).
@@ -95,6 +96,7 @@ final class ClipExportSession: Identifiable {
         source: URL,
         label: LabelStep.LabelText? = nil,
         quality: LabelledExportQuality = LabelSettings.labelledQuality,
+        playerLowerThird: PlayerLowerThird? = nil,
         aimTrack: AimTrack? = nil,
         timeline: AimTimeline? = nil,
         saveAim: (@MainActor (AimTrack?) -> Void)? = nil,
@@ -108,6 +110,7 @@ final class ClipExportSession: Identifiable {
         self.clipID = clipID
         self.source = source
         self.label = label
+        self.playerLowerThird = playerLowerThird
         self.quality = quality
         self.watermark = watermark
         self.endCardOptions = endCardOptions
@@ -133,6 +136,7 @@ final class ClipExportSession: Identifiable {
             clipID: clip.id,
             source: source,
             label: .forExport(game: clip.game),
+            playerLowerThird: .forExport(player: clip.player),
             aimTrack: clip.aimTrack,
             timeline: AimTimeline(clipStart: clip.startSeconds, slowMo: isSlowMo ? clip.slowMo : nil),
             saveAim: { track in
@@ -150,14 +154,14 @@ final class ClipExportSession: Identifiable {
     func plan(for format: ExportFormat) -> ExportPlan {
         ExportPlan(source: source, format: format, label: label, quality: quality,
                    framing: framing(for: format), aim: format == .vertical && canFrame ? AimPath(keys: aimKeys) : nil,
-                   watermark: watermark, endCard: endCard)
+                   watermark: watermark, endCard: endCard, playerLowerThird: playerLowerThird)
     }
 
     /// The cached-copy key for `plan`, or nil when nothing is drawn (nothing is cached then).
     private func cacheKey(for plan: ExportPlan) -> LabelledExportCache.Key? {
-        guard label != nil || watermark || endCard != nil else { return nil }
+        guard playerLowerThird != nil || label != nil || watermark || endCard != nil else { return nil }
         return LabelledExportCache.Key(clipID: clipID, source: .init(source), format: plan.format, label: label, quality: quality,
-                                       framing: plan.verticalFraming, aim: plan.aimPath, watermark: watermark, endCard: endCard)
+                                       framing: plan.verticalFraming, aim: plan.aimPath, watermark: watermark, endCard: endCard, playerLowerThird: playerLowerThird)
     }
 
     // MARK: End card (decision 0037)
@@ -174,7 +178,7 @@ final class ClipExportSession: Identifiable {
 
     /// What a render adds, for the sheet's wording: "label", "mark", "end card".
     var additions: [String] {
-        (label != nil ? ["label"] : []) + (watermark ? ["mark"] : []) + (endCard != nil ? ["end card"] : [])
+        (label != nil ? ["label"] : []) + (playerLowerThird != nil ? ["player banner"] : []) + (watermark ? ["mark"] : []) + (endCard != nil ? ["end card"] : [])
     }
 
     /// The framing a Vertical export of this clip uses; nil for Original and portrait clips.

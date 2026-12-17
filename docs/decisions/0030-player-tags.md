@@ -59,3 +59,8 @@ screen's video box is **563 pt** on the 17 Pro and **431 pt** on the SE in both 
 - A player's color is chosen from 8; with more than 8 players colors repeat.
 - At the largest text sizes a long filter chip runs past the edge (the chips scroll sideways), and a row's tag can
   narrow to the color dot.
+
+## Amendment — 2026-12-17
+
+[0045](0045-player-lower-thirds.md) adds opt-in player banners on exported video. The setting defaults
+to off; names and numbers are included in exported copies only when enabled. Tags and models are unchanged.

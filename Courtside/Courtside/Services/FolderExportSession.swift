@@ -75,6 +75,7 @@ final class FolderExportSession: Identifiable {
         let filename: String
         /// The clip's stored aim points on `source`'s timeline (decision 0028), or nil for none.
         var storedAim: [AimPath.Key]? = nil
+        var playerLowerThird: PlayerLowerThird? = nil
     }
 
     enum Phase: Equatable {
@@ -192,7 +193,8 @@ final class FolderExportSession: Identifiable {
                 start: clip.startSeconds, end: clip.endSeconds,
                 slowMo: isSlowMo
             ),
-            storedAim: clip.aimTrack?.fileKeys(on: AimTimeline(clipStart: clip.startSeconds, slowMo: isSlowMo ? clip.slowMo : nil))
+            storedAim: clip.aimTrack?.fileKeys(on: AimTimeline(clipStart: clip.startSeconds, slowMo: isSlowMo ? clip.slowMo : nil)),
+            playerLowerThird: .forExport(player: clip.player)
         )
     }
 
@@ -226,7 +228,8 @@ final class FolderExportSession: Identifiable {
 
     /// What every file adds, for the sheet's wording: "label", "mark", "end card".
     var additions: [String] {
-        (items.contains { $0.label != nil } ? ["label"] : []) + (watermark ? ["mark"] : []) + (endCard != nil ? ["end card"] : [])
+        (items.contains { $0.label != nil } ? ["label"] : [])
+            + (items.contains { $0.playerLowerThird != nil } ? ["player banner"] : []) + (watermark ? ["mark"] : []) + (endCard != nil ? ["end card"] : [])
     }
 
     /// The folder picked in the folder picker.
@@ -263,7 +266,7 @@ final class FolderExportSession: Identifiable {
     /// nil fits the clip (a portrait clip, as on the phone).
     func plan(for item: Item, format: ExportFormat = .original, framed: Framed? = nil) -> ExportPlan {
         ExportPlan(source: item.source, format: format, label: item.label, quality: quality,
-                   framing: framed?.framing, aim: framed?.aim, watermark: watermark, endCard: endCard)
+                   framing: framed?.framing, aim: framed?.aim, watermark: watermark, endCard: endCard, playerLowerThird: item.playerLowerThird)
     }
 
     typealias Framed = (framing: VerticalFraming, aim: AimPath?)
@@ -273,7 +276,7 @@ final class FolderExportSession: Identifiable {
     func cacheKey(for item: Item, plan: ExportPlan) -> LabelledExportCache.Key {
         LabelledExportCache.Key(clipID: item.clipID, source: .init(item.source), format: plan.format, label: item.label,
                                 quality: quality, framing: plan.verticalFraming, aim: plan.aimPath,
-                                watermark: watermark, endCard: endCard)
+                                watermark: watermark, endCard: endCard, playerLowerThird: item.playerLowerThird)
     }
 
     func start() {

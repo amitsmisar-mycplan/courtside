@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 
 /// Someone a clip can be tagged with (decision 0030): a name, an optional jersey number and a
-/// color. Players are global, not per game, and stay on this phone: nothing about them is uploaded
-/// or added to exported video. Not a roster: no team, season or stats.
+/// color. Players are global, not per game, and records stay on this device. Opt-in player banners
+/// include the tag in exported copies (decision 0045). Not a roster: no team, season or stats.
 @Model final class Player {
     var id: UUID
     var name: String

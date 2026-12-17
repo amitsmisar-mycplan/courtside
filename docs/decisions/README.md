@@ -49,3 +49,4 @@ One file per decision that deviates from or extends the spec. Add new ones with 
 | [0043](0043-vertical-zoom-wide-court.md) | Vertical on wide-court footage: diagnosis and evaluation (26 moments, 349 s: Medium 240, Wide 311 in frame); the analyzer is unchanged (a capped-mover variant failed the rule); the Mac folder export gets a Zoom choice (Wide / Medium / Tight, remembered, Wide default) for every clip, closest wider zoom when a clip can't go that far; reels and the phone unchanged | Accepted |
 
 | [0044](0044-game-results-and-part-deletion.md) | W/L/T game rows, optional final score on recording Done, and confirmed per-part source deletion preserving marks/clips and retention | Accepted |
+| [0045](0045-player-lower-thirds.md) | Opt-in player banners on exported clips and reel segments | Local commit approved; remaining acceptance pending |
