@@ -368,3 +368,32 @@ The founder subsequently authorized committing this documentation, pushing the c
 a draft PR alongside score/deletion commit `cbd2780`. Manual feature acceptance and previously reported
 warnings remain pending; this authorization does not approve a merge. Documentation text, local links and
 diff whitespace were validated; no application code changed and no application tests were rerun.
+
+
+**Player lower-thirds — 2026-12-17, local commit approved**
+([0045](../decisions/0045-player-lower-thirds.md)): built on `codex/player-lower-thirds` from
+merged main `244e3e0`. Settings → Exports → Player banner on exports (default Off) adds the existing
+player's name/jersey/color for up to three output seconds at each tagged clip's opening, including
+Save/Share, Mac folder exports and reels. Untagged clips omit it; existing labels/branding retain
+their positions. No tracking, schema change, stored-media rewrite or score/deletion modification.
+
+Clean iOS full suite: 444 passed / 0 failed / 10 skipped, exit 0. Clean Mac full suite: 444 passed /
+1 failed / 10 skipped, exit 65 (unchanged background-expiry partial-file assertion). Focused Mac
+rerun: all eight ClipResumeTests and 12 PlayerLowerThirdTests passed (20 / 0 / 0), exit 0; the earlier
+failure was not reproduced, and is not erased by the retry. Both full suites passed all 12 new tests.
+Two App Intents warnings per clean build, eight iOS priority-inversion warnings; no Swift compiler
+warnings. [Evidence and limitations](../testing/simulator-verification.md#player-lower-thirds--2026-12-17).
+
+Agent inspected real-export fixture frames and the installed simulator Games screen. Settings taps
+failed to navigate through the UI tooling, so interactive toggle, small-screen, VoiceOver, founder
+visual review, manual Mac and phone acceptance remain pending. Nothing staged, committed, pushed,
+merged or submitted as a PR. Protected signing additions and `spike/tap-to-follow` preserved.
+
+
+**Founder export review — 2026-12-17:** The founder enabled player banners on Mac and exported
+an existing clip. The first copy had no banner because the clip was untagged. After tagging and
+re-exporting, inspection of the new file confirmed the player name/jersey banner at 0.5 and 1.5
+seconds above the game label, and the founder confirmed seeing it. This verifies that Mac export
+case only; full manual Mac acceptance, iPhone, small-screen and VoiceOver checks remain pending.
+The founder authorized a local commit after the reported test results and warnings. No push,
+PR or merge is authorized. Signing additions remain local and excluded.

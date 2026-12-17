@@ -28,6 +28,7 @@ final class ClipShareSession: Identifiable {
     let source: URL
     /// The game label to burn in, or nil when the setting is Off or the game has no label text.
     let label: LabelStep.LabelText?
+    let playerLowerThird: PlayerLowerThird?
     /// Resolution of the rendered copy (decisions 0021 and 0037); no effect when nothing is drawn.
     let quality: LabelledExportQuality
     /// The SnagPlay mark in the corner (decision 0037).
@@ -47,6 +48,7 @@ final class ClipShareSession: Identifiable {
         source: URL,
         label: LabelStep.LabelText?,
         quality: LabelledExportQuality = LabelSettings.labelledQuality,
+        playerLowerThird: PlayerLowerThird? = nil,
         watermark: Bool = false,
         endCard: EndCard? = nil,
         sharer: FileSharing = SystemFileSharing()
@@ -54,6 +56,7 @@ final class ClipShareSession: Identifiable {
         self.clipID = clipID
         self.source = source
         self.label = label
+        self.playerLowerThird = playerLowerThird
         self.quality = quality
         self.watermark = watermark
         self.endCard = endCard
@@ -68,6 +71,7 @@ final class ClipShareSession: Identifiable {
             clipID: clip.id,
             source: source,
             label: .forExport(game: clip.game),
+            playerLowerThird: .forExport(player: clip.player),
             watermark: BrandingSettings.showsWatermark(),
             endCard: EndCardOption.resolve(BrandingSettings.lastEndCard(), in: options).card
         )
@@ -78,7 +82,7 @@ final class ClipShareSession: Identifiable {
 
     /// What the copy adds, for the sheet's wording: "label", "mark", "end card".
     var additions: [String] {
-        (label != nil ? ["label"] : []) + (watermark ? ["mark"] : []) + (endCard != nil ? ["end card"] : [])
+        (label != nil ? ["label"] : []) + (playerLowerThird != nil ? ["player banner"] : []) + (watermark ? ["mark"] : []) + (endCard != nil ? ["end card"] : [])
     }
 
     /// True when the labelled copy still has to be made: the progress sheet is shown only then.
@@ -86,13 +90,13 @@ final class ClipShareSession: Identifiable {
 
     /// Original format only: Share has no format choice.
     var plan: ExportPlan {
-        ExportPlan(source: source, format: .original, label: label, quality: quality, watermark: watermark, endCard: endCard)
+        ExportPlan(source: source, format: .original, label: label, quality: quality, watermark: watermark, endCard: endCard, playerLowerThird: playerLowerThird)
     }
 
     private var cacheKey: LabelledExportCache.Key? {
         guard !plan.isUnchangedSource else { return nil }
         return LabelledExportCache.Key(clipID: clipID, source: .init(source), format: .original, label: label, quality: quality,
-                                       watermark: watermark, endCard: endCard)
+                                       watermark: watermark, endCard: endCard, playerLowerThird: playerLowerThird)
     }
 
     var isBusy: Bool { phase == .preparing || phase == .sharing }

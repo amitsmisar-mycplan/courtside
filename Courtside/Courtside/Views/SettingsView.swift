@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(PlayerSettings.myPlayerKey) private var myPlayerRaw = ""
     @AppStorage(RecordingSettings.dimWhileRecordingKey) private var dimWhileRecording = true
     @AppStorage(BrandingSettings.watermarkKey) private var showsWatermark = true
+    @AppStorage(PlayerLowerThirdSettings.key) private var showsPlayerLowerThird = false
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Player.name) private var players: [Player]
     @State private var addingPlayer = false
@@ -58,6 +59,7 @@ struct SettingsView: View {
                 }
                 Section {
                     Toggle("\(AppInfo.name) mark on exports", isOn: $showsWatermark)
+                    Toggle("Player banner on exports", isOn: $showsPlayerLowerThird)
                     Picker("Export quality", selection: $labelledQuality) {
                         ForEach(LabelledExportQuality.allCases) { quality in
                             Text(quality.title).tag(quality)
@@ -67,7 +69,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Exports")
                 } footer: {
-                    Text("The mark is a small \"\(BrandingCopy.watermark)\" in a lower corner of saved and shared clips. Organizers are for the end card you can add when saving. Adding a label, the mark or an end card re-makes the video: 1080p is several times faster than full quality for 4K clips.")
+                    Text("Player banners show the tagged player’s name and jersey number for up to three seconds at the start of each exported clip, including reels. Untagged clips have no banner. The mark is a small \"\(BrandingCopy.watermark)\" in a lower corner of saved and shared clips. Organizers are for the end card you can add when saving. Adding a label, the mark or an end card re-makes the video: 1080p is several times faster than full quality for 4K clips.")
                 }
                 if Platform.exportsToFolder {
                     exportFolderSection

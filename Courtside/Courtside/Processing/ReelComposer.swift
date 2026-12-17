@@ -29,6 +29,7 @@ struct ReelSegment: Sendable {
     /// 9:16, landscape clips only: the aim over the clip's own seconds, from auto-follow (decision
     /// 0033). Nil holds `framing`'s aim.
     var aimPath: AimPath?
+    var playerLowerThird: PlayerLowerThird? = nil
 }
 
 /// Everything a reel export does (decision 0038), in the order `ReelComposer` lays it out: an
@@ -239,6 +240,7 @@ enum ReelComposer {
         let duration = clip.range.duration.seconds
         let steps: [ExportFrameStep] = (clip.segment.label.map { [LabelStep(label: $0)] } ?? [])
             + (plan.watermark ? [WatermarkStep()] : [])
+            + (clip.segment.playerLowerThird.map { [PlayerLowerThirdStep(player: $0)] } ?? [])
         return Piece(
             start: start, orientation: clip.orientation, videoSize: clip.videoSize, foreground: foreground,
             background: covers ? nil : VerticalLayout.background(videoSize: clip.videoSize, canvas: canvas),
