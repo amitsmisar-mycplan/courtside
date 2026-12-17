@@ -110,6 +110,13 @@ extension Game {
         return "\(side(ourScore))–\(side(theirScore))"
     }
 
+    /// A result needs both scores; a partially entered score is not a loss or a tie.
+    var result: GameResult? {
+        guard let ourScore, let theirScore, ourScore >= 0, theirScore >= 0 else { return nil }
+        if ourScore == theirScore { return .tie }
+        return ourScore > theirScore ? .win : .loss
+    }
+
     // MARK: Parts
 
     /// In the order they were added.

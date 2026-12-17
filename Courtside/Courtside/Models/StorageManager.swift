@@ -256,6 +256,22 @@ enum StorageManager {
         deleteVideos(of: game.parts, in: context)
     }
 
+    /// Explicit single-part deletion preserves its identity, marks, clips and retention settings.
+    /// Unlike automatic cleanup, report a failed removal instead of claiming the video is gone.
+    @MainActor static func deletePartVideo(_ part: GamePart, in context: ModelContext,
+                                               remove: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) throws {
+        guard part.isVideoAvailable else { return }
+        let url = videoURL(for: part)
+        do {
+            try remove(url)
+        } catch let error as CocoaError where error.code == .fileNoSuchFile {
+            // A missing source is already unavailable; reconcile the stored state.
+        }
+        part.isVideoAvailable = false
+        removeMoments(of: part, in: context)
+        try context.save()
+    }
+
     /// The keep/delete prompt's "Delete": only the videos of parts whose clips are all made, so a
     /// part added but not yet marked is kept (decision 0022).
     @MainActor static func deleteProcessedVideos(of game: Game, in context: ModelContext) {

@@ -36,6 +36,25 @@ final class MacGameSession {
         if moments.hasResults { moments.appear() }
     }
 
+    /// Stop readers before deleting the selected source, then show another available part.
+    func deleteVideo(of part: GamePart) throws {
+        // A scan on a previously selected part can still be winding down after cancellation.
+        guard !MomentFinder.isBusy else { throw VideoDeletionError.scanInProgress }
+        let wasSelected = part === self.part
+        if wasSelected { tearDown() }
+        defer {
+            if wasSelected, let next = game.orderedParts.first(where: \.isVideoAvailable) {
+                select(next)
+            }
+        }
+        try StorageManager.deletePartVideo(part, in: context)
+    }
+
+    private enum VideoDeletionError: LocalizedError {
+        case scanInProgress
+        var errorDescription: String? { "Stop Find Moments and wait for it to finish before deleting a video." }
+    }
+
     // MARK: Clips (decision 0041)
 
     /// Clips picked in the clips area for Export Selected; empty exports all of them.

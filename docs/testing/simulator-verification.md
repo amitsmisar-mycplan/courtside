@@ -843,3 +843,56 @@ folder, added to each Simulator's Photos and imported through Add Game → Impor
 - **Other sheets from the clip screen, at their Mac size, not changed:** Trim fits with no scrolling but is cramped;
   Export to Folder fits with room. Tag player is a menu, which couldn't be opened from the background.
 - **Founder's Mac library:** the 30 game videos unchanged; the tests' settings files and tmp/UnitTestLibrary removed.
+
+
+## Game results and part source deletion — 2026-12-17
+
+Implemented on `codex/game-scores-part-footage`, based on `eb58338`. Founder subsequently authorized
+a local commit on the current `codex/simulator-workflow-setup` branch with the following limitations retained.
+Decision [0044](../decisions/0044-game-results-and-part-deletion.md). All builds used separate derived-data
+folders and an empty command-line development-team override; the local project signing additions were not edited.
+Tests ran sequentially. The founder's Mac app was confirmed closed before Mac tests.
+
+| Automated run | Passed | Failed | Skipped | Result |
+|---|---:|---:|---:|---|
+| Full iOS suite, Courtside Tests | 431 | 0 | 10 | All 441 tests completed; Xcode hung collecting results afterward and was interrupted/terminated |
+| Final iOS GameScoreAndPartDeletionTests, Courtside Tests | 10 | 0 | 0 | TEST SUCCEEDED, exit 0 |
+| Full Mac Catalyst suite | 433 | 0 | 10 | All 443 tests completed; TEST SUCCEEDED, exit 0 |
+
+The final iOS regression run follows the addition of a guard against deletion while a scan on a previously
+selected Mac part winds down. The Mac full suite includes the final implementation. Earlier, the initial nine
+regressions passed; the tenth test's first build failed because it referred to a helper private to another file.
+That test-only reference was corrected before the successful final runs. Counts above are per-run, not additive.
+
+Warnings and diagnostics:
+- Two Xcode build-tool warnings per build: App Intents metadata extraction skipped because there is no
+  AppIntents.framework dependency. No Swift compiler warnings were emitted.
+- Full iOS run: eight runtime Thread Performance Checker priority-inversion warnings in AutoFollowTests,
+  BrandingExportTests, ClipExportSessionTests, ClipResumeTests, ClipShareSessionTests, MultiPartGameTests,
+  ReelTests and VerticalExportTests. The focused final iOS and full Mac runs had no such warning lines.
+- Mac emitted system service/accessibility diagnostics for autoShortcut and ScreenTimeUI, without test failures.
+- The repository's zero-warning shipping criterion is not met. The founder authorized a local commit
+  after these warnings and pending acceptance checks were reported. No push, release or PR is authorized.
+
+New tests cover complete/partial/zero scores, win/loss/tie, invalid score input, draft isolation for Skip,
+saving both scores, preservation of marks/clip files/slow-mo/thumbnails/other sources/Keep settings,
+first/last/missing/repeated source deletion, file-removal failure, scan-cache/suggestion removal, stable part
+numbering, and Mac player selection and scan-in-progress protection. Only generated fixture files are deleted.
+
+Evidence retained locally (temporary artifacts, not committed):
+- `/tmp/snagplay-ios.log` — completed full iOS test output and the post-test runner interruption.
+- `/tmp/snagplay-focused.log`, `/tmp/snagplay-focused-1797518674.xcresult` — final 10-test run.
+- `/tmp/snagplay-mac.log`, `/tmp/snagplay-mac-1797518704.xcresult` — final Mac full run.
+
+Manual verification: **not completed**. Simulator was unavailable through the computer-control app interface;
+a subsequent attempt through Finder stalled and failed. No manual Mac or physical-phone check is claimed.
+
+Pending acceptance:
+- [ ] On iPhone, stop and Record Part N without a score prompt; Done asks Save / Skip, including after Make Clips.
+- [ ] Confirm automatic interruption saves footage without automatically opening the score prompt.
+- [ ] Save scores, reopen the game, check W/L/T; Skip preserves earlier scores. Check zero, partial and invalid input.
+- [ ] On both platforms, Cancel part deletion leaves footage unchanged. Confirm deletion keeps marks/clips and
+      other parts; retained clips play/export, and source-dependent operations are unavailable.
+- [ ] Delete first, middle and last available sources from a disposable multipart test game; numbering remains stable.
+- [ ] On Mac, deleting the selected source switches to available footage or No video; running scans block deletion.
+- [ ] Check small iPhone landscape score-entry layout, keyboard, large text and VoiceOver labels.

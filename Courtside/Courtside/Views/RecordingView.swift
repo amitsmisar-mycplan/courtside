@@ -17,6 +17,7 @@ struct RecordingView: View {
     @State private var isTouching = false
     @State private var flashOpacity = 0.0
     @State private var showProcessing = false
+    @State private var showFinalScore = false
     @State private var savedBrightness: CGFloat?
     @State private var haptics = MarkHaptics()
 
@@ -59,9 +60,16 @@ struct RecordingView: View {
             updateScreenAwake()
             if phase == .finished { restoreBrightness() }
         }
-        .fullScreenCover(isPresented: $showProcessing, onDismiss: { dismiss() }) {
+        .fullScreenCover(isPresented: $showProcessing, onDismiss: { showFinalScore = true }) {
             if let game = session?.game {
                 ProcessingView(game: game, modelContext: modelContext)
+            }
+        }
+        .sheet(isPresented: $showFinalScore, onDismiss: { dismiss() }) {
+            if let game = session?.game {
+                FinalScoreView(game: game, modelContext: modelContext) {
+                    showFinalScore = false
+                }
             }
         }
     }
@@ -320,7 +328,7 @@ struct RecordingView: View {
                     .buttonStyle(.bordered)
                     .tint(.white)
                 }
-                Button("Done") { dismiss() }
+                Button("Done") { showFinalScore = true }
                     .buttonStyle(.bordered)
                     .tint(.white)
             }

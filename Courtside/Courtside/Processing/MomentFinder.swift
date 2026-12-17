@@ -25,7 +25,7 @@ final class MomentFinder {
     }
 
     nonisolated private static let log = Logger(subsystem: "Courtside", category: "Moments")
-    private static var isBusy = false
+    private(set) static var isBusy = false
 
     private(set) var phase: Phase = .idle
     /// Share of the video listened to, 0...1.

@@ -188,6 +188,14 @@ struct GameRow: View {
                     .font(.headline)
                     .lineLimit(1)
                 Spacer()
+                if let result = game.result {
+                    Text(result.rawValue)
+                        .font(.caption.bold())
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(.secondary.opacity(0.12), in: Capsule())
+                        .accessibilityLabel(result.title)
+                }
                 if let score = game.scoreText {
                     Text(score)
                         .font(.headline.monospacedDigit())
