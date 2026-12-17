@@ -2,7 +2,7 @@
 
 Import a game video, tap through it when something good happens, get clips. On-device only.
 
-**Status:** build steps 1–5 done; step 6 (recording) waiting on a device. See [docs/status/progress.md](docs/status/progress.md).
+**Status:** build steps 1–5 done; step 6 (recording) built and unit-tested, with device verification pending. Step 7's footage-safety work is built, with device verification pending; acceptance testing remains outstanding. See [docs/status/progress.md](docs/status/progress.md).
 
 ## Run
 
