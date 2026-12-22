@@ -3,10 +3,12 @@ import OSLog
 import SwiftData
 import UIKit
 
-/// Exporting one clip to the camera roll: Photos permission, the render through `ClipExtractor`,
-/// saving, and removing the temporary file. The sheet only shows `phase` and sends intents.
+/// One format/framing flow for Photos and sharing, using the same ClipExtractor pipeline.
+/// Sharing never asks for Photos access; its temporary vertical file lives until sharing closes.
 @MainActor @Observable
 final class ClipExportSession: Identifiable {
+    enum Destination { case photos, share }
+
     enum Phase: Equatable {
         case choosing
         /// Vertical picked for a landscape clip: zoom and aim points before saving.
@@ -14,6 +16,9 @@ final class ClipExportSession: Identifiable {
         case exporting
         case saving
         case saved(ExportFormat)
+        case sharing
+        /// The system share sheet closed, including dismissal without sending.
+        case shareClosed
         /// Photos access is off; only Settings can turn it back on.
         case denied
         case failed(String)
@@ -22,6 +27,7 @@ final class ClipExportSession: Identifiable {
     private static let log = Logger(subsystem: "Courtside", category: "Export")
 
     let id = UUID()
+    let destination: Destination
     let clipID: UUID
     /// The file being exported: the clip, or its slow-mo version when that's the one showing.
     let source: URL
@@ -30,6 +36,7 @@ final class ClipExportSession: Identifiable {
     private(set) var progress: Double = 0
     /// The source as shown (rotation applied); nil until loaded.
     private(set) var sourceSize: CGSize?
+    private(set) var isLoaded = false
     /// The game label to burn in, or nil when the setting is Off or the game has no label text.
     let label: LabelStep.LabelText?
     let playerLowerThird: PlayerLowerThird?
@@ -75,6 +82,7 @@ final class ClipExportSession: Identifiable {
     /// isn't tied to a stored clip (then points aren't saved).
     let timeline: AimTimeline?
 
+    @ObservationIgnored private let sharer: FileSharing
     @ObservationIgnored private let photos: PhotoLibrarySaving
     @ObservationIgnored private let rememberEndCard: ((EndCardChoice) -> Void)?
     @ObservationIgnored private let saveAim: (@MainActor (AimTrack?) -> Void)?
@@ -105,8 +113,12 @@ final class ClipExportSession: Identifiable {
         endCardOptions: [EndCardOption] = [],
         endCardChoice: EndCardChoice = .none,
         rememberEndCard: ((EndCardChoice) -> Void)? = nil,
-        photos: PhotoLibrarySaving = PhotoLibraryService()
+        photos: PhotoLibrarySaving = PhotoLibraryService(),
+        destination: Destination = .photos,
+        sharer: FileSharing = SystemFileSharing()
     ) {
+        self.destination = destination
+        self.sharer = sharer
         self.clipID = clipID
         self.source = source
         self.label = label
@@ -128,9 +140,9 @@ final class ClipExportSession: Identifiable {
         self.followsByDefault = followsByDefault
     }
 
-    /// The session for a stored clip: its aim points are loaded and saved back as they change.
+    /// Loads stored aim points; Photos persists edits, sharing keeps them session-local.
     /// `source` is the clip or its slow-mo version, whichever is showing.
-    convenience init(clip: Clip, source: URL, context: ModelContext) {
+    convenience init(clip: Clip, source: URL, context: ModelContext, destination: Destination = .photos) {
         let isSlowMo = clip.slowMoURL == source
         self.init(
             clipID: clip.id,
@@ -140,6 +152,7 @@ final class ClipExportSession: Identifiable {
             aimTrack: clip.aimTrack,
             timeline: AimTimeline(clipStart: clip.startSeconds, slowMo: isSlowMo ? clip.slowMo : nil),
             saveAim: { track in
+                guard destination == .photos else { return }
                 clip.aimTrack = track
                 try? context.save()
             },
@@ -147,7 +160,8 @@ final class ClipExportSession: Identifiable {
             watermark: BrandingSettings.showsWatermark(),
             endCardOptions: EndCardOption.all(organizers: Organizer.all(in: context)),
             endCardChoice: BrandingSettings.lastEndCard(),
-            rememberEndCard: { BrandingSettings.rememberEndCard($0) }
+            rememberEndCard: { BrandingSettings.rememberEndCard($0) },
+            destination: destination
         )
     }
 
@@ -459,9 +473,13 @@ final class ClipExportSession: Identifiable {
     /// True when Original has to be rendered at all (label, mark or end card).
     var rendersOriginal: Bool { !additions.isEmpty }
 
-    var isBusy: Bool { phase == .exporting || phase == .saving }
+    var isSharing: Bool { destination == .share }
+    var actionTitle: String { isSharing ? "Share" : "Save to Photos" }
+    var actionSymbol: String { isSharing ? "square.and.arrow.up" : "square.and.arrow.down" }
+    var isBusy: Bool { phase == .exporting || phase == .saving || phase == .sharing }
 
     func load() async {
+        defer { isLoaded = true }
         sourceSize = try? await SlowMoComposer.displaySize(of: source)
         guard canFrame, let sourceSize else { return }
         if !zoomSet {
@@ -494,11 +512,14 @@ final class ClipExportSession: Identifiable {
         }
         self.format = format
         progress = 0
+        // Reserve the operation synchronously so rapid taps cannot start two exports.
+        phase = .exporting
         task = Task { await run(format) }
     }
 
     /// Stops the render; the partial file is removed and nothing is saved.
     func cancel() {
+        guard phase != .sharing else { return }
         task?.cancel()
     }
 
@@ -516,9 +537,11 @@ final class ClipExportSession: Identifiable {
 
     private func run(_ format: ExportFormat) async {
         // Ask before rendering, so a refusal doesn't cost the parent a wait.
-        guard await photos.requestAddAccess() == .granted else {
-            phase = .denied
-            return
+        if !isSharing {
+            guard await photos.requestAddAccess() == .granted else {
+                phase = .denied
+                return
+            }
         }
         guard !Task.isCancelled else {
             phase = returnPhase(for: format)
@@ -556,7 +579,16 @@ final class ClipExportSession: Identifiable {
             phase = .failed(error.localizedDescription)
             return
         }
-        if let key {
+        guard !Task.isCancelled else {
+            StorageManager.removeExport(at: destination)
+            phase = returnPhase(for: format)
+            return
+        }
+        if isSharing && format == .vertical {
+            // Own only this new export. Existing cached copies belong to their cache.
+            await save(destination, format: format)
+            StorageManager.removeExport(at: destination)
+        } else if let key {
             // Kept for the next save or share of this clip; launch cleanup removes it otherwise.
             LabelledExportCache.shared.store(destination, for: key)
             await save(destination, format: format)
@@ -572,6 +604,16 @@ final class ClipExportSession: Identifiable {
     }
 
     private func save(_ url: URL, format: ExportFormat) async {
+        guard !Task.isCancelled else {
+            phase = returnPhase(for: format)
+            return
+        }
+        if isSharing {
+            phase = .sharing
+            await sharer.share(url)
+            phase = .shareClosed
+            return
+        }
         phase = .saving
         do {
             try await photos.saveVideo(at: url)

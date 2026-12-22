@@ -350,3 +350,23 @@ Also measure: clip export time per clip on this device ([open question 2](../sta
       Disable the setting or untag: the next export has no player banner.
 - [ ] Review the setting on a small screen, with large text and VoiceOver; review the exported result
       on a physical iPhone and Mac. Existing source footage and clips remain unchanged.
+
+## Direct vertical sharing — physical iPhone review pending (2026-12-21)
+
+Use the reviewed `codex/iphone-vertical-sharing` build. These boxes are deliberately
+unchecked; simulator and automated results do not establish phone acceptance.
+
+- [ ] Open an existing landscape clip → Share → Vertical. Check the preview,
+      Wide / Medium / Tight, aim controls and Share Vertical on a small screen.
+- [ ] Share to an installed receiving app or AirDrop to your own Mac. Inspect the
+      received file: 9:16 framing, complete duration, audible sound and correct
+      orientation. Confirm actual receipt separately from closing the share sheet.
+- [ ] With player banners enabled, verify the player name/number, label and mark
+      remain readable; repeat with an end card.
+- [ ] Show an existing slow-motion version and share Vertical; verify its slow
+      segment is retained once. Repeat with a portrait clip and Original.
+- [ ] Cancel during rendering and dismiss the system share sheet without sending;
+      retry. Check that the clip, source, saved framing and game counts remain.
+- [ ] Deny Photos access in iOS Settings: direct sharing still works. Separately
+      check that Save to Photos retains its permission guidance.
+- [ ] Increase text size and verify all primary actions remain reachable.

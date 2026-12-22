@@ -1,6 +1,31 @@
 # Progress
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-21_
+
+**Direct vertical sharing on iPhone — branch push approved:** Share now offers
+Original / Vertical and reuses the existing crop/aim editor before the system
+share sheet. No Photos permission is needed for sharing; saved clips and aim
+metadata are preserved. New transient vertical files live until sharing closes.
+See [decision 0047](../decisions/0047-iphone-vertical-sharing.md).
+
+Implemented on `codex/iphone-vertical-sharing` from main `161211e`, in an isolated
+worktree so the original Antigravity/research checkout and local signing changes
+remain untouched. Founder authorized committing and pushing the reviewed feature
+on 2026-12-21 after the test and warning report. Merge and physical-phone
+acceptance remain pending.
+
+Verification: focused run **19 passed / 0 failed / 0 skipped**; final clean iOS
+suite **456 passed / 0 failed / 10 skipped**; Mac Catalyst suite **457 passed /
+0 failed / 10 skipped**. All 12 new sharing tests pass. The 10 skips per full run
+are opt-in real-footage/timing checks. Two AppIntents build warnings per platform;
+iOS/Mac result bundles contain 8/2 runtime QoS warnings respectively, with further
+system diagnostics in raw logs. The zero-warning shipping gate is not met.
+
+Agent-operated UI: SE rendered a synthetic clip into the actual share sheet,
+dismissed it and reopened Share; regular test iPhone framing/back navigation
+was also inspected. Physical-phone receipt, large-text checks, founder visual
+review and manual Mac acceptance remain pending. Detailed evidence and tooling
+limits are in [simulator verification](../testing/simulator-verification.md#direct-vertical-sharing-on-iphone--2026-12-21).
 
 | Step | What | Status |
 |---|---|---|
