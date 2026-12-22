@@ -405,6 +405,9 @@ private struct MacMomentsPanel: View {
                 Spacer()
                 if moments.canScanAgain || moments.reviewedCount > 0 {
                     Menu {
+                        Picker("Review order", selection: $moments.order) {
+                            ForEach(MomentReviewSession.Order.allCases) { Text($0.rawValue).tag($0) }
+                        }
                         if moments.reviewedCount > 0 {
                             Toggle("Show Reviewed", isOn: $moments.showsReviewed.animation())
                         }
@@ -461,10 +464,10 @@ private struct MacMomentsPanel: View {
         switch moments.finder.phase {
         case .running, .interrupted:
             VStack(alignment: .leading, spacing: 8) {
-                Text("Listening for the crowd")
+                Text(moments.finder.activityTitle)
                     .font(.subheadline.weight(.semibold))
                 ProgressView(value: moments.finder.progress)
-                Text("\(Format.duration(moments.finder.progress * moments.part.durationSeconds)) of \(Format.duration(moments.part.durationSeconds))")
+                Text(moments.finder.checkingVideo ? moments.finder.activityDetail : "\(Format.duration(moments.finder.progress * moments.part.durationSeconds)) of \(Format.duration(moments.part.durationSeconds))")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Button("Stop", role: .cancel) { moments.stop() }

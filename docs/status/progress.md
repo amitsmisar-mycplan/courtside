@@ -2,6 +2,51 @@
 
 _Last updated: 2026-12-22_
 
+
+**Audio-first Find Moments + video-assisted ranking — branch push approved:**
+Implemented on `codex/video-assisted-moments` from merged `ff0c3cb` in the isolated
+video-assisted-moments worktree. Frozen S3D + retained D-FINE models run through
+native Core ML; automatic rim anchoring and Vision tracking prepare the crops.
+Audio suggestions save first, and optional video only boosts review order. Errors,
+uncertain crops, missing models, cancellation and resource limits preserve audio results.
+No automatic marks/clips, training, uploads or paid API calls.
+
+Founder direction: Gemini owns all further basket/basketball-action model refinement.
+SnagPlay integration remains here; runtime detection stays on-device without server round trips.
+A reviewed-data, versioned-model improvement cycle is recommended; automatic self-learning
+is not implemented or newly authorized.
+
+**Hoop anchoring follow-up:** fixed multiscale views, elongated red/orange rim validation,
+two-frame confirmation, tight upper-rim tracking and mandatory detector renewal. Failed
+renewal clears a track; mixed-anchor sequences abstain. Both model packages and the
+0.7740465998649597 classifier threshold are unchanged. Version is `s3d-20261221-dfine2`.
+
+Same E01/E02/E03 training sequences: **15/16 localized frames each**. E01's make now scores
+**0.7831873298** and receives a narrow boost; the two misses score **0.0008679586** and
+**0.0006258269**, with no boost. All 48 filled crops were inspected on the actual hoops;
+the retained smoke script reproduced the scores exactly. This is a development regression,
+not new coverage/precision evidence. See [review evidence](../testing/video-ranking-review.md).
+
+Final clean Mac suite: **478 passed / 0 failed / 10 skipped**, exit 0. Final focused iOS:
+**16 passed / 0 failed / 0 skipped**, successful runner. Full clean iOS SE test-case log:
+**477 passed / 0 failed / 10 skipped**, including the previously intermittent background-expiry
+export test. However, Xcode stalled collecting simulator diagnostics after tests completed;
+a graceful interrupt did not release it, and it was terminated (exit 143). Its result bundle
+remains incomplete. Do not describe that command as a clean full-suite success. The focused
+rerun used `-collect-test-diagnostics never` and finished normally. No unrelated app fix made.
+
+Warnings: two AppIntents metadata warnings per clean platform build; iOS logged nine QoS
+warnings and three long-background-task advisories, Mac zero of either. Export tests also
+logged AVFoundation/codec diagnostics. The zero-warning shipping gate is not met. All 36
+protected original research/signing files and all 13 frozen model/input files match hashes.
+Founder authorized committing and pushing this reviewed prototype after the results above were
+reported. A draft PR will retain the warnings and runner limitation; merge is not authorized.
+The designated simulator launch/menu/empty-result flow
+was rechecked; positive-row visual review,
+physical-iPhone latency/heat/battery, manual Mac and founder acceptance remain pending.
+See [0049](../decisions/0049-audio-first-video-ranking.md),
+[model evidence](../models/README.md), and [review walkthrough](../testing/video-ranking-review.md).
+
 **Direct vertical sharing on iPhone — branch push approved:** Share now offers
 Original / Vertical and reuses the existing crop/aim editor before the system
 share sheet. No Photos permission is needed for sharing; saved clips and aim

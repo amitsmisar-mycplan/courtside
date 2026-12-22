@@ -1,0 +1,26 @@
+{
+  "backbone_sha256": "d76dad2f4b2a6701ad7f64e85b294b2d1989f1ea0d3f8b240446ed2152850bbb",
+  "head_sha256": "a60c8c98a0b2876dbcb383e42d702bdeea9378ab0481197a0bbbb8a87b0fe7c4",
+  "threshold": 0.7740465998649597,
+  "parity": [
+    {
+      "input": "zero",
+      "torch": 0.018882399424910545,
+      "coreml": 0.018882323056459427,
+      "error": 7.636845111846924e-08
+    },
+    {
+      "input": "seed49",
+      "torch": 8.075797813944519e-05,
+      "coreml": 8.075827645370737e-05,
+      "error": 2.9831426218152046e-10
+    },
+    {
+      "input": "constant",
+      "torch": 0.06964996457099915,
+      "coreml": 0.06964990496635437,
+      "error": 5.960464477539063e-08
+    }
+  ],
+  "scope": "Synthetic conversion parity only; not detection accuracy or device performance."
+}

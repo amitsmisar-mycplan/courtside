@@ -1111,3 +1111,121 @@ limitation above. Application code and tests are unchanged since those runs;
 only approval/status documentation was updated. No tests were rerun for this
 commit. This approval does not establish zero warnings or manual acceptance,
 and does not authorize a push, PR or merge.
+
+
+## Audio-first video ranking — 2026-12-22
+
+Uncommitted `codex/video-assisted-moments`, baseline `ff0c3cb`. Frozen S3D verifier,
+retained D-FINE rim detector, automatic crop/track preparation, native Core ML runtime,
+and positive-only review-order hints. See [0049](../decisions/0049-audio-first-video-ranking.md).
+All app changes are in the isolated worktree; 36 protected original research/signing files
+remain byte-for-byte unchanged. No founder-library or original-video mutations.
+
+### Automated verification
+
+| Run | Passed | Failed | Skipped | Result |
+|---|---:|---:|---:|---|
+| Focused iOS, Courtside Tests | 44 | 0 | 0 | Passed; final tracker lifecycle adjustment subsequently covered by full runs/native smoke |
+| Final clean full iOS, Courtside Tests SE | 472 | 1 | 10 | Exit 65 |
+| Isolated iOS SE retry of failed cleanup test | 1 | 0 | 0 | Exit 0; does not erase full-suite failure |
+| Final clean full Mac Catalyst | 474 | 0 | 10 | Exit 0 |
+
+All 12 new video-ranking tests pass in the final full suites: geometry/scale/portrait bounds,
+visibility gates, invalid evidence, ambiguous tracks, blank-frame rejection, RGB layout/orientation,
+packaged S3D parity, missing inputs/model, cancellation, old-suggestion migration and review order.
+The existing audio/review tests remain covered. The 10 full-suite skips are opt-in footage/timing
+checks, not unreported failures. Mac tests ran with the founder app closed, in the established
+isolated test library/in-memory model setup.
+
+The iOS full-suite failure was
+`ClipResumeTests.testBackgroundExpiryStopsCleanlyThenResumeMakesOnlyMissingClips`, line 114:
+a partial export still existed when phase became interrupted. This test and its export code were
+not changed. It passed in the isolated retry and final full Mac run. Its intermittent failure
+still needs investigation before claiming a clean full iOS suite; no baseline cause is asserted.
+
+Local evidence bundles: `/tmp/snagplay-video-ranking-ios-focused-final.xcresult`,
+`/tmp/snagplay-video-ranking-ios-se-final.xcresult`,
+`/tmp/snagplay-video-ranking-ios-resume-retry.xcresult`, and
+`/tmp/snagplay-video-ranking-mac-final3.xcresult`.
+
+Earlier attempts: the initial focused run was 41/1/0 and exposed a vertical pixel flip, fixed
+and covered by the orientation test. A later Mac focused run was 51/1/0 and exposed a false rim
+on a uniform frame, fixed with the blank-frame gate. An earlier full Mac run was 473/1/10 with
+the same cleanup failure; later full Mac runs passed. The original regular-iPhone full run hit
+the MCP tool's 600-second timeout and was stopped after source changes: its bundle records
+321 passed, 1 cancelled-as-failed, 8 skipped; it was incomplete, not a clean full run.
+A `clean` argument on the tool's prepared-test workflow was rejected before tests (0/0/0);
+final clean runs instead used fresh DerivedData directories.
+
+### Warnings and observed UI
+
+Two AppIntents metadata-extraction warnings occur per clean platform build (app and test target).
+Final iOS/Mac result bundles record 8/1 runtime QoS warnings respectively, in existing export/
+cancellation tests. Raw logs also contain AVFoundation, audio and accessibility diagnostics.
+No zero-warning claim: that shipping gate remains unmet. Conversion tools additionally warn
+about the torch version and integer-width conversion; numerical model parity was checked,
+not treated as a substitute for runtime/device evaluation.
+
+Agent-operated Courtside Tests UI: opened the existing MCP Disposable QA fixture, selected its
+available second part's Find Moments, observed the empty result, opened More, and selected
+Time order. Both choices and the selected checkmark were visually inspected. No positive-video
+row, scan-stage cancellation, founder Mac acceptance or physical-phone acceptance was observed.
+The current simulator build is available in `/tmp/snagplay-video-ranking-ios-final`.
+
+Three training-sequence native smoke checks used retained manifest timestamps: two produced
+16/16 crops and S3D scores below threshold; one produced 11/16 and fell back to audio. **None
+produced a ranking boost.** This establishes execution/fallback only, not active-hoop accuracy,
+audio-relative timing quality, improved ranking, 50% coverage or 80% precision.
+See [model evidence](../models/README.md) and [the founder review guide](video-ranking-review.md).
+Physical-phone performance, heat, battery, memory, positive-row visual review, manual Mac and
+founder approval are pending. No commit, push, merge or PR.
+
+
+## Hoop anchoring / mandatory renewal — 2026-12-22 follow-up
+
+Final source remains uncommitted on `codex/video-assisted-moments` at `ff0c3cb`. Both model
+packages and the classifier threshold are unchanged. Four additional tests cover anchor
+confirmation/reset, view coverage/tracking geometry, deadline enforcement, rim appearance and
+mixed-anchor rejection. Existing migration, cancellation, audio/order and model-parity tests
+remain in the 16-test ranking suite.
+
+| Check | Passed | Failed | Skipped | Runner result |
+| --- | ---: | ---: | ---: | --- |
+| Full iOS SE, fresh DerivedData | 477 | 0 | 10 | Test-case log completed; post-test diagnostic collection stalled; terminated, exit 143 |
+| Final focused iOS ranking suite | 16 | 0 | 0 | Succeeded with verbose diagnostic collection disabled |
+| Full Mac Catalyst, fresh DerivedData | 478 | 0 | 10 | Exit 0; finalized result bundle |
+
+An earlier intermediate focused run passed 15/0/0 before the fourth regression test was added;
+it is superseded by the final focused and full-suite test-case evidence above. Counts are
+per run and must not be summed as unique tests. The existing background-expiry export test
+passed in this full iOS run; no changes to its implementation or tests were made.
+
+The iOS full-suite log completed all 487 cases in 728.813 seconds. Xcode then waited more than
+five minutes in `XCTHRunDestinationAllocator.collectSimulatorDiagnostics`, observed through
+a one-second process sample. SIGINT did not complete finalization; SIGTERM stopped that
+specific Xcode process. The partial `.xcresult` has no finalized Info.plist, so iOS full counts
+come from its XCTest log, not a readable result bundle. This is an outstanding runner/finalization
+limit; the whole command is not claimed green. The focused rerun with
+`-collect-test-diagnostics never` completed 16/0/0 normally. No cause beyond the observed wait
+is established, and no system configuration was changed.
+
+Warnings: **2 AppIntents metadata build warnings per clean platform**. iOS logged **9 QoS
+warnings** and **3 long-background-task advisories**; Mac logged **0 QoS / 0 background-task
+advisories**. Export tests also emit AVFoundation/codec diagnostics. No zero-warning claim.
+The focused tool reported no warnings. No unrelated warning cleanup was attempted.
+
+Evidence: `/tmp/snagplay-anchor-v2-ios.log`, partial `/tmp/snagplay-anchor-v2-ios.xcresult`,
+`/tmp/snagplay-anchor-v2-ios-runner-sample.txt`, `/tmp/snagplay-anchor-v2-mac.log` and
+`/tmp/snagplay-anchor-v2-mac.xcresult`. Final focused bundle:
+`~/Library/Developer/XcodeBuildMCP/workspaces/g-p-6b233f335a348191bed23d725aaff9a7-cbf8d3a7dd1d/result-bundles/test_sim_2026-12-22T18-45-06-636Z_pid17704_d0faeb7e.xcresult`.
+
+Agent-operated UI: rebuilt/launched Courtside Tests, opened the existing MCP Disposable QA
+fixture's Part 2 Find Moments, observed “Nothing stood out,” opened More and selected Time
+order, then closed the sheet. Both order choices were present. No scan, mark/clip creation or
+source-media mutation was performed. This is a menu/empty-state check, not verification of
+a positive row, manual Mac acceptance or physical-iPhone performance.
+
+Separate same-sequence native regression: E01/E02/E03 each 15/16 localized frames, scores
+0.7831873298 / 0.0008679586 / 0.0006258269, one narrow positive and two negatives. All final
+crops visually retain the actual hoop. Previously exposed training clips only; see
+[the review evidence](video-ranking-review.md#hoop-anchoring-regression--2026-12-22).

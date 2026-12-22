@@ -1,0 +1,25 @@
+{
+  "source_sha256": "9a2492ee2019a0a7c1bbb1bf6f42d02e6ee7a5ebd38c41a6a9c941465b1f0b7b",
+  "source": {
+    "repo": "subi2288/basketball-dfine-s-640-onnx",
+    "revision": "39c20641c07abe53f483e4bc57858e95198f2c08"
+  },
+  "parity": [
+    {
+      "input": 1,
+      "logits_max_error": 0.0001621246337890625,
+      "boxes_max_error": 9.298324584960938e-06
+    },
+    {
+      "input": 2,
+      "logits_max_error": 0.00024437904357910156,
+      "boxes_max_error": 0.00012731552124023438
+    },
+    {
+      "input": 3,
+      "logits_max_error": 0.00023865699768066406,
+      "boxes_max_error": 1.6808509826660156e-05
+    }
+  ],
+  "scope": "Three training frames, conversion parity only; not localization accuracy."
+}

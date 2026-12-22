@@ -384,3 +384,16 @@ unchecked; simulator and automated results do not establish phone acceptance.
 - [ ] On a small screen and at larger text sizes, Zoom and export actions remain accessible.
 
 No checkbox is completed by automated tests alone.
+
+
+## Audio-first video ranking (0049) — pending, 2026-12-22
+
+Follow [the review walkthrough](video-ranking-review.md). No checks below are complete.
+
+- [ ] Existing games/suggestions survive installation and optional-field migration.
+- [ ] Audio-only suggestions remain after video cancellation, background expiry or missing hoop.
+- [ ] Positive video support changes review order only; no marks/clips are made automatically.
+- [ ] Review order, selected preview, Accept/Dismiss/Undo and multipart timestamps agree.
+- [ ] Upright/rotated footage, responsiveness, memory, heat and battery are acceptable on iPhone.
+- [ ] Real-footage ranking is useful compared with audio-only results; no research precision
+      figure is treated as end-to-end product accuracy.
