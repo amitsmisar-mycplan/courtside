@@ -1055,3 +1055,59 @@ this branch commit/push with the reported warnings retained; it does not establi
 zero warnings, physical-phone acceptance or authorization to merge. Application
 code is unchanged since the recorded full-suite runs; only comments/status
 documentation were updated. No application tests were rerun for the push.
+
+
+## Vertical reel framing — 2026-12-21
+
+Branch `codex/vertical-reel-framing`, based on merged main `252c5f9`.
+Decision [0048](../decisions/0048-vertical-reel-framing.md). Local commit authorized on 2026-12-22.
+
+Focused iOS run: **39 passed / 0 failed / 0 skipped**, exit 0. All five new
+ReelTests passed, including decoded frames from Wide/Medium/Tight exports,
+720p slow-motion fallback with audio and overlay metadata, portrait/16:9 bypass,
+persistence with isolated settings, and scan reuse for reels and recaps.
+Two AppIntents metadata build warnings and one runtime QoS warning were reported.
+Evidence: `/tmp/snagplay-reel-framing-focused.xcresult` and matching `.log`.
+
+Agent UI checks on Courtside Tests SE used an existing synthetic clip. Make Recap
+opened the editor; 9:16 showed Zoom = Wide, 16:9 hid it, returning to 9:16 restored
+it. Screenshots confirmed the control and export actions are accessible after
+scrolling. Chose Medium in Recap, closed it, then opened Make Reel: Medium was
+remembered. Selected Tight, then Wide, and verified the visible value and updated
+help text. Left the small-screen editor at Wide for founder review.
+
+The automation's center taps initially missed the menu's value; targeting the
+visible value with a long press opened it and all three selections worked. One
+post-action snapshot timed out; a fresh snapshot recovered. Native Simulator
+fallback was unavailable through computer control. No real library data was edited.
+
+Clean full iOS run completed all cases: **461 passed / 0 failed / 10 skipped**.
+The skips are opt-in corpus/timing checks. The runner then remained idle for about
+five minutes without finalizing the result bundle. SIGINT encountered an Xcode
+shutdown assertion; SIGTERM ended the task-owned process with exit **143**. This
+is an interrupted command, not a successful full-run exit. The raw log retains
+all test totals; the unfinished xcresult cannot be read as a complete result.
+Two AppIntents metadata build warnings and eight runtime QoS warnings were
+reported, plus media/system diagnostics. Evidence:
+`/tmp/snagplay-reel-framing-ios-full.log` and unfinished
+`/tmp/snagplay-reel-framing-ios-full.xcresult`.
+
+Clean Mac build-for-testing succeeded with exit 0 and two AppIntents warnings.
+Full Mac Catalyst suite: **462 passed / 0 failed / 10 skipped**, exit **0**.
+All five new ReelTests passed. The completed xcresult reports Passed. No runtime
+QoS warning lines were reported in the Mac test log; media/system diagnostics
+remain in the raw logs. This is not a zero-warning build claim. Evidence:
+`/tmp/snagplay-reel-framing-mac-full.xcresult`,
+`/tmp/snagplay-reel-framing-mac-full.log`, and
+`/tmp/snagplay-reel-framing-mac-build.log`.
+
+Founder visual review, physical-phone receipt, manual Mac checks and
+larger-text/VoiceOver remain pending. No commit, push or PR was made.
+
+
+**Local commit approval — 2026-12-22:** The founder authorized committing the
+reviewed reel-framing change after receiving the counts, warnings and iOS runner
+limitation above. Application code and tests are unchanged since those runs;
+only approval/status documentation was updated. No tests were rerun for this
+commit. This approval does not establish zero warnings or manual acceptance,
+and does not authorize a push, PR or merge.

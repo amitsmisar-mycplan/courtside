@@ -96,9 +96,19 @@ struct ReelItem: Identifiable, Hashable, Sendable {
 enum ReelSettings {
     static let formatKey = "lastReelFormat"
     static let defaultFormat: ReelFormat = .wide
+    static let zoomKey = "lastReelZoom"
+    static let defaultZoom: FramingPreset = .wide
 
     static func lastFormat(defaults: UserDefaults = .standard) -> ReelFormat {
         defaults.string(forKey: formatKey).flatMap(ReelFormat.init(rawValue:)) ?? defaultFormat
+    }
+
+    static func lastZoom(defaults: UserDefaults = .standard) -> FramingPreset {
+        defaults.string(forKey: zoomKey).flatMap(FramingPreset.init(rawValue:)) ?? defaultZoom
+    }
+
+    static func rememberZoom(_ zoom: FramingPreset, defaults: UserDefaults = .standard) {
+        defaults.set(zoom.rawValue, forKey: zoomKey)
     }
 
     static func rememberFormat(_ format: ReelFormat, defaults: UserDefaults = .standard) {
@@ -177,6 +187,10 @@ final class ReelSession: Identifiable {
     var format: ReelFormat {
         didSet { rememberFormat?(format) }
     }
+    /// One framing choice for every landscape clip in a vertical reel or recap (decision 0048).
+    var zoom: FramingPreset {
+        didSet { rememberZoom?(zoom) }
+    }
     /// Each clip's game label as a caption: on for recaps (it says which game), off for one game.
     var showsLabels: Bool
     /// The SnagPlay mark (decision 0037), as the setting says.
@@ -202,6 +216,7 @@ final class ReelSession: Identifiable {
     @ObservationIgnored private let scan: Scan
     @ObservationIgnored private let rememberEndCard: ((EndCardChoice) -> Void)?
     @ObservationIgnored private let rememberFormat: ((ReelFormat) -> Void)?
+    @ObservationIgnored private let rememberZoom: ((FramingPreset) -> Void)?
     @ObservationIgnored private let folder: ExportFolder
     @ObservationIgnored private let freeSpace: (URL) -> Int64?
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -216,6 +231,8 @@ final class ReelSession: Identifiable {
         rememberEndCard: ((EndCardChoice) -> Void)? = nil,
         format: ReelFormat = ReelSettings.defaultFormat,
         rememberFormat: ((ReelFormat) -> Void)? = nil,
+        zoom: FramingPreset = ReelSettings.defaultZoom,
+        rememberZoom: ((FramingPreset) -> Void)? = nil,
         photos: PhotoLibrarySaving = PhotoLibraryService(),
         sharer: FileSharing = SystemFileSharing(),
         folder: ExportFolder = ExportFolder(),
@@ -231,6 +248,8 @@ final class ReelSession: Identifiable {
         self.rememberEndCard = rememberEndCard
         self.format = format
         self.rememberFormat = rememberFormat
+        self.zoom = zoom
+        self.rememberZoom = rememberZoom
         self.photos = photos
         self.sharer = sharer
         self.folder = folder
@@ -251,7 +270,9 @@ final class ReelSession: Identifiable {
             endCardChoice: BrandingSettings.lastEndCard(),
             rememberEndCard: { BrandingSettings.rememberEndCard($0) },
             format: ReelSettings.lastFormat(),
-            rememberFormat: { ReelSettings.rememberFormat($0) }
+            rememberFormat: { ReelSettings.rememberFormat($0) },
+            zoom: ReelSettings.lastZoom(),
+            rememberZoom: { ReelSettings.rememberZoom($0) }
         )
     }
 
@@ -531,7 +552,7 @@ final class ReelSession: Identifiable {
         StorageManager.removeExport(at: destinationURL)
     }
 
-    /// The plan for the clips still on the phone. For 9:16, each landscape clip is framed at Medium
+    /// The plan for the clips still on the phone. For 9:16, each landscape clip uses the selected framing
     /// and follows the action from its saved motion scan (decision 0033); a clip without one is
     /// scanned first, and the scan is saved. A scan that fails leaves that clip centered.
     func plan(for present: [ReelItem]) async throws -> ReelPlan {
@@ -568,7 +589,7 @@ final class ReelSession: Identifiable {
             self?.phase = .findingAction(clip: clip, count: count, progress: progress)
         }
         for (clip, samples) in zip(landscape, found) {
-            let framed = AutoFollowBatch.following(samples, videoSize: clip.size)
+            let framed = AutoFollowBatch.following(samples, videoSize: clip.size, preset: zoom)
             segments[clip.index].framing = framed.framing
             segments[clip.index].aimPath = framed.aim
         }

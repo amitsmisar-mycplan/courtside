@@ -370,3 +370,17 @@ unchecked; simulator and automated results do not establish phone acceptance.
 - [ ] Deny Photos access in iOS Settings: direct sharing still works. Separately
       check that Save to Photos retains its permission guidance.
 - [ ] Increase text size and verify all primary actions remain reachable.
+
+
+## Vertical reel framing — founder review pending (2026-12-21)
+
+- [ ] On iPhone, Make Reel → choose clips → 9:16: Zoom starts Wide when no reel zoom has been saved.
+- [ ] Choose Medium, close, then Make Recap → 9:16: Medium is remembered. Repeat with Tight.
+- [ ] Switch 16:9: Zoom disappears and the whole clip is shown in the export. Return to 9:16: choice remains.
+- [ ] Export the same short landscape reel at Wide, Medium and Tight; compare the visible court and confirm audio.
+- [ ] Include portrait, lower-resolution and slow-motion clips; check orientation, safe zoom and timing.
+- [ ] With a tagged player, verify the banner, game labels, opening title and end card in the rendered reel.
+- [ ] Share on iPhone and save to Photos; inspect the received/saved video. Repeat via Mac Export to Folder.
+- [ ] On a small screen and at larger text sizes, Zoom and export actions remain accessible.
+
+No checkbox is completed by automated tests alone.

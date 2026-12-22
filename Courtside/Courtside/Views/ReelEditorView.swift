@@ -172,11 +172,17 @@ struct ReelEditorView: View {
                     ForEach(ReelFormat.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                if session.format == .tall {
+                    Picker("Zoom", selection: $session.zoom) {
+                        ForEach(FramingPreset.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                }
                 Toggle("Game label on each clip", isOn: $session.showsLabels)
                 endCardPicker
             } footer: {
                 Text(session.format == .tall
-                     ? "For Instagram and TikTok. Each clip follows the action at Medium framing."
+                     ? "For Instagram and TikTok. Landscape clips follow the action at \(session.zoom.title) framing. Lower-resolution clips may use a wider view."
                      : "For YouTube and websites. Each clip is shown whole.")
             }
             Section {

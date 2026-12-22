@@ -52,3 +52,4 @@ One file per decision that deviates from or extends the spec. Add new ones with 
 | [0045](0045-player-lower-thirds.md) | Opt-in player banners on exported clips and reel segments | Local commit approved; remaining acceptance pending |
 
 | [0047](0047-iphone-vertical-sharing.md) | Direct iPhone Original / Vertical sharing through the existing framing and export pipeline, with transient share files | Branch push approved; merge pending |
+| [0048](0048-vertical-reel-framing.md) | Vertical reels and recaps: remembered Wide / Medium / Tight zoom, Wide default, existing resolution fallback and export pipeline | Local commit approved; manual acceptance pending |

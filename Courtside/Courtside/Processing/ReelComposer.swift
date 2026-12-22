@@ -24,7 +24,7 @@ struct ReelSegment: Sendable {
     var source: URL
     /// The game label as a caption at the clip's open and close (decision 0019), or nil.
     var label: LabelStep.LabelText?
-    /// 9:16, landscape clips only: the zoom (Medium) and a fixed aim (decision 0032).
+    /// 9:16, landscape clips only: the selected zoom and a fixed aim (decisions 0032 and 0048).
     var framing: VerticalFraming?
     /// 9:16, landscape clips only: the aim over the clip's own seconds, from auto-follow (decision
     /// 0033). Nil holds `framing`'s aim.
