@@ -12,7 +12,6 @@ struct ClipPlayerView: View {
     @State private var showSlowMo = false
     @State private var showTrim = false
     @State private var exportSession: ClipExportSession?
-    @State private var shareSession: ClipShareSession?
     /// Mac: Export to Folder in place of Save to Photos and Share (decision 0041).
     @State private var folderSession: FolderExportSession?
     @State private var addingPlayer = false
@@ -64,9 +63,6 @@ struct ClipPlayerView: View {
         }
         .sheet(item: $exportSession, onDismiss: { looper.load(currentURL) }) { session in
             ExportSheet(session: session)
-        }
-        .sheet(item: $shareSession, onDismiss: { looper.load(currentURL) }) { session in
-            ShareProgressSheet(session: session)
         }
         .sheet(item: $folderSession) { session in
             FolderExportSheet(session: session)
@@ -315,16 +311,10 @@ struct ClipPlayerView: View {
         .buttonStyle(.bordered)
     }
 
-    /// With the game label, the SnagPlay mark or an end card, a copy is made first (progress sheet)
-    /// unless one is already cached; otherwise the clip itself goes straight to the share sheet, as before.
+    /// Reuse the existing format and framing editor, then hand the result to the share sheet.
     private func share() {
-        let session = ClipShareSession(clip: clip, source: currentURL, context: modelContext)
-        if session.needsRender {
-            looper.pause()
-            shareSession = session
-        } else {
-            session.start()
-        }
+        looper.pause()
+        exportSession = ClipExportSession(clip: clip, source: currentURL, context: modelContext, destination: .share)
     }
 
     private var details: String {

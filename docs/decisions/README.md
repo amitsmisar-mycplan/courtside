@@ -50,3 +50,5 @@ One file per decision that deviates from or extends the spec. Add new ones with 
 
 | [0044](0044-game-results-and-part-deletion.md) | W/L/T game rows, optional final score on recording Done, and confirmed per-part source deletion preserving marks/clips and retention | Accepted |
 | [0045](0045-player-lower-thirds.md) | Opt-in player banners on exported clips and reel segments | Local commit approved; remaining acceptance pending |
+
+| [0047](0047-iphone-vertical-sharing.md) | Direct iPhone Original / Vertical sharing through the existing framing and export pipeline, with transient share files | Branch push approved; merge pending |

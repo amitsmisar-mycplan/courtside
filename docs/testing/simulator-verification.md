@@ -969,3 +969,89 @@ commit. No library data was changed by the agent. This is evidence for one real 
 not completion of the full manual checklist or any iPhone acceptance. Existing warnings and the
 non-reproduced Mac full-suite failure remain recorded above. No application tests were rerun for
 this documentation update and commit preparation.
+
+## Direct vertical sharing on iPhone — 2026-12-21
+
+Local implementation on `codex/iphone-vertical-sharing`, based on `161211e`;
+not committed or shipped. Decision [0047](../decisions/0047-iphone-vertical-sharing.md).
+
+### Automated iOS evidence
+
+- Focused export/share run: **19 passed, 0 failed, 0 skipped**. This preceded
+  two additional regressions for saved-aim preservation and existing slow motion.
+- Final full suite from fresh DerivedData, Courtside Tests / iOS 27:
+  **456 passed, 0 failed, 10 skipped**, including all **12 VerticalShareTests**.
+  Xcode logged `TEST EXECUTE SUCCEEDED`; result bundle reports Passed.
+- Skips are opt-in timing/corpus/evaluation tests: aim timing, auto-follow
+  evaluation, clip timing, two corpus stress cases, Find Moments corpus/tail
+  diagnostics, labelled timing, vertical-folder timing and vertical-zoom timing.
+- A preliminary full-suite launch rejected the clean action before running any
+  tests (**0 passed, 0 failed, 0 skipped; command failed**). The replacement used
+  a fresh build directory. Its MCP wait timed out at 600 seconds; the same Xcode
+  process continued and completed successfully. It was not restarted or counted
+  as passing before the final result bundle was available.
+- Clean iOS build: **2 AppIntents metadata warnings** (app/test targets).
+  Final result bundle: **8 runtime QoS priority-inversion warnings**. Raw logs
+  additionally contain AVFoundation/codec diagnostics, long-background-task and
+  simulator audio-overload messages. This is not a zero-warning run.
+- Focused result: `/tmp/snagplay-vertical-share-focused.xcresult`.
+  Final iOS result: `/tmp/snagplay-vertical-share-clean-full.xcresult`.
+
+The new tests cover Original and Vertical, portrait bypass, stored aim points,
+session-local framing, existing slow-motion duration and audio, labels/banner/
+branding/end-card pipeline, denied Photos permission, duplicate taps, cancellation,
+failure, repeated sharing, cache ownership and temporary-file lifetime. Generated
+fixtures are used; source bytes and saved aim metadata are checked unchanged.
+
+### Agent-operated simulator UI evidence
+
+On Courtside Tests SE, a synthetic 13-second landscape clip opened Share →
+Original / Vertical → framing. Screenshot inspection confirmed crop preview,
+aim controls, Auto-follow, framing presets and the Share Vertical action fit the
+small screen. Share Vertical rendered and opened the real iOS share sheet with a
+video preview and file size, without a Photos prompt. Tapping outside dismissed
+the share sheet, showing “Share sheet closed”; Done returned to the clip. Share
+reopened normally. No video was sent to a recipient.
+
+On Courtside Tests, an existing synthetic saved clip whose part source was
+already deleted opened the format choice and framing editor; Back returned to
+the format choice. Primary controls were visually inspected. No part or clip
+was deleted during these checks.
+
+Tooling issues resolved during UI checks: the SE first needed booting before
+installation; its first automation attach timed out and retry succeeded. Some
+transitions needed a refreshed snapshot. The system share sheet was visually
+observable but its actions were not exposed in the runtime snapshot; tapping
+outside dismissed it. These are tooling observations, not failed unit tests.
+
+Founder visual acceptance, physical-phone receipt in a receiving app, larger-text
+acceptance and manual Mac acceptance remain pending. See the unchecked
+[device checklist](device-acceptance.md#direct-vertical-sharing--physical-iphone-review-pending-2026-12-21).
+
+### Mac Catalyst regression evidence
+
+Full suite using a fresh Mac test build: **457 passed, 0 failed, 10 skipped**,
+command exit **0**, result **Passed**. The founder closed the Mac app before the
+run; tests used the existing temporary-library/in-memory-database isolation.
+All 12 VerticalShareTests passed. This is automated regression evidence, not
+manual Mac acceptance.
+
+Build: **2 AppIntents metadata warnings**. Result bundle: **2 runtime QoS
+priority-inversion warnings**. Raw logs also contain system accessibility/audio
+and AVFoundation diagnostics. No zero-warning claim is made, and the repository's
+zero-warning shipping requirement remains unmet. No signing overrides were
+written into the project file.
+
+Evidence: `/tmp/snagplay-vertical-share-mac-full.xcresult`,
+`/tmp/snagplay-vertical-share-mac-build.log` and
+`/tmp/snagplay-vertical-share-mac-full.log`. Reading the completed result initially
+hit a restricted report-cache permission error; approved access read it successfully.
+
+### Branch push approval — 2026-12-21
+
+After receiving the implementation summary, test counts and warning disclosure,
+the founder authorized pushing this code change. That instruction authorizes
+this branch commit/push with the reported warnings retained; it does not establish
+zero warnings, physical-phone acceptance or authorization to merge. Application
+code is unchanged since the recorded full-suite runs; only comments/status
+documentation were updated. No application tests were rerun for the push.

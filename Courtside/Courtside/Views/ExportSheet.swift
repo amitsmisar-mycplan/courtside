@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pick a format, watch it render, done: the clip is in the camera roll.
+/// Shared format/framing UI; the session chooses Photos or the system share sheet.
 struct ExportSheet: View {
     let session: ClipExportSession
 
@@ -13,14 +13,14 @@ struct ExportSheet: View {
                 // The framing editor lays out its own margins (video first, decision 0025).
                 .padding(session.phase == .framing ? [] : .all)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                // Framing is its own step; the saving states keep "Save to Photos".
-                .navigationTitle(session.phase == .framing ? "Vertical Video" : "Save to Photos")
+                // Framing is its own step; other states name the selected destination.
+                .navigationTitle(session.phase == .framing ? "Vertical Video" : session.actionTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         if session.isBusy {
                             Button("Cancel") { session.cancel() }
-                                .disabled(session.phase == .saving)
+                                .disabled(session.phase == .saving || session.phase == .sharing)
                         } else if session.phase == .framing {
                             Button("Back") { session.cancelFraming() }
                         } else {
@@ -61,13 +61,14 @@ struct ExportSheet: View {
                                     }
                                 }
                                 Spacer()
-                                Image(systemName: "square.and.arrow.down")
+                                Image(systemName: session.actionSymbol)
                             }
                             .padding()
                             .frame(maxWidth: .infinity)
                             .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
                         }
                         .buttonStyle(.plain)
+                        .disabled(!session.isLoaded)
                     }
                 }
             }
@@ -78,6 +79,18 @@ struct ExportSheet: View {
             ViewThatFits(in: .vertical) {
                 exportProgress.frame(maxHeight: .infinity)
                 ScrollView { exportProgress }
+            }
+        case .sharing:
+            ProgressView("Sharing…")
+                .frame(maxHeight: .infinity)
+        case .shareClosed:
+            ContentUnavailableView {
+                Label("Share sheet closed", systemImage: "square.and.arrow.up")
+            } description: {
+                Text("Your clip is still in \(AppInfo.name).")
+            } actions: {
+                Button("Done") { dismiss() }
+                    .buttonStyle(.borderedProminent)
             }
         case .saving:
             ProgressView("Saving to Photos…")
@@ -104,7 +117,7 @@ struct ExportSheet: View {
             }
         case .failed(let message):
             ContentUnavailableView {
-                Label("Couldn't save the video", systemImage: "exclamationmark.triangle")
+                Label(session.isSharing ? "Couldn't prepare the video" : "Couldn't save the video", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
@@ -184,7 +197,7 @@ private struct VerticalFramingEditor: View {
                 Button {
                     session.export(.vertical)
                 } label: {
-                    Label("Save Vertical", systemImage: "square.and.arrow.down")
+                    Label(session.isSharing ? "Share Vertical" : "Save Vertical", systemImage: session.actionSymbol)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
