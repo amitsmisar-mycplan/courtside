@@ -13,6 +13,12 @@ final class MomentReviewSession {
     private(set) var selectedID: UUID?
     /// Decided moments leave the list; this brings them back, with Undo (decision 0031).
     var showsReviewed = false
+    enum Order: String, CaseIterable, Identifiable {
+        case suggested = "Suggested first"
+        case time = "Time order"
+        var id: String { rawValue }
+    }
+    var order: Order = .suggested
     /// The last Accept or Dismiss, offered for Undo until the next decision.
     private(set) var lastDecision: SuggestedMoment?
     /// Just decided: still listed, showing Added or Dismissed, until the screen fades them out.
@@ -33,7 +39,20 @@ final class MomentReviewSession {
     /// The scan has finished for this part at least once.
     var hasResults: Bool { part.momentsFoundAt != nil }
 
-    var moments: [SuggestedMoment] { part.orderedSuggestions }
+    var moments: [SuggestedMoment] {
+        let chronological = part.orderedSuggestions
+        guard order == .suggested, chronological.contains(where: { Self.hasVideoBoost($0) }) else { return chronological }
+        return chronological.sorted {
+            let left = Self.hasVideoBoost($0), right = Self.hasVideoBoost($1)
+            if left != right { return left }
+            // Preserve audio-only relative order. Video only moves supported moments forward.
+            return $0.seconds < $1.seconds
+        }
+    }
+
+    static func hasVideoBoost(_ moment: SuggestedMoment) -> Bool {
+        moment.videoEvidenceVersion == MomentVideoRanker.version && MomentVideoRanker.positive(moment.videoEvidence)
+    }
     var pendingCount: Int { part.pendingSuggestionCount }
     var acceptedCount: Int { part.suggestions.filter { $0.status == .accepted }.count }
     var reviewedCount: Int { moments.count - pendingCount }
@@ -89,7 +108,8 @@ final class MomentReviewSession {
     /// Listens to the part again (decision 0029, amended): from the beginning, unless an earlier
     /// scan again was stopped part way, which picks up where it stopped like a first scan. When it
     /// finishes, the suggestions still waiting are replaced; accepted and dismissed ones stay, and
-    /// nothing new is suggested near them or near a mark. Stopping it changes nothing.
+    /// nothing new is suggested near them or near a mark. Stopping audio changes nothing;
+    /// stopping the optional video stage keeps the completed audio results.
     func scanAgain() {
         guard canScanAgain else { return }
         selectedID = nil

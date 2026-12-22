@@ -32,6 +32,11 @@ final class MomentFinder {
     private(set) var progress: Double = 0
     /// New suggestions from the last finished scan.
     private(set) var found = 0
+    private(set) var checkingVideo = false
+    var activityTitle: String { checkingVideo ? "Checking video evidence" : "Listening for the crowd" }
+    var activityDetail: String {
+        checkingVideo ? "Audio moments are saved. Video may help order them; Stop keeps the audio results." : ""
+    }
 
     @ObservationIgnored private let backgroundTime: BackgroundTimeGranting
     @ObservationIgnored private let settings: MomentPicker.Settings
@@ -52,6 +57,7 @@ final class MomentFinder {
         Self.isBusy = true
         phase = .running
         found = 0
+        checkingVideo = false
         backgroundTimeExpired = false
         let resume = StorageManager.loadMomentScan(forPartID: part.id) ?? MomentSignal()
         progress = part.durationSeconds > 0 ? min(1, Double(resume.count) / part.durationSeconds) : 0
@@ -94,6 +100,7 @@ final class MomentFinder {
         defer {
             endBackgroundTime()
             Self.isBusy = false
+            checkingVideo = false
         }
         let partID = part.id
         let url = StorageManager.videoURL(for: part)
@@ -104,7 +111,7 @@ final class MomentFinder {
                 resuming: resume,
                 progress: { [weak self] value in
                     Task { @MainActor in
-                        guard let self, self.phase == .running else { return }
+                        guard let self, self.phase == .running, !self.checkingVideo else { return }
                         self.progress = value
                     }
                 },
@@ -131,6 +138,22 @@ final class MomentFinder {
             }.value
             found = Self.save(candidates, to: part, spacing: settings.spacing, context: context)
             StorageManager.removeMomentScan(forPartID: partID)
+            // Save audio first: optional video failure/cancellation must not lose suggestions.
+            checkingVideo = true
+            progress = 0
+            let pending = part.suggestions.filter { $0.status == .pending }.map {
+                MomentVideoRanker.Candidate(id: $0.id, seconds: $0.seconds, audioScore: $0.score)
+            }
+            let evidence = await MomentVideoRanker.rank(url: url, duration: part.durationSeconds,
+                candidates: pending, progress: { [weak self] value in
+                    Task { @MainActor in
+                        guard let self, self.phase == .running, self.checkingVideo else { return }
+                        self.progress = value
+                    }
+                })
+            if part.modelContext != nil, part.isVideoAvailable, !Task.isCancelled {
+                Self.apply(evidence, to: part, context: context)
+            }
             let seconds = Date().timeIntervalSince(started)
             Self.log.info("Find Moments: \(result.signal.count)s of audio in \(seconds, format: .fixed(precision: 1))s, \(self.found) suggestions")
             progress = 1
@@ -139,6 +162,16 @@ final class MomentFinder {
             Self.log.error("Find Moments failed: \(error.localizedDescription)")
             phase = .failed((error as? LocalizedError)?.errorDescription ?? "\(AppInfo.name) couldn't listen to this video.")
         }
+    }
+
+    /// Applies only valid positive evidence to still-pending, matching suggestions.
+    static func apply(_ evidence: [MomentVideoRanker.Evidence], to part: GamePart, context: ModelContext) {
+        for item in evidence where MomentVideoRanker.positive(item.score) {
+            guard let moment = part.suggestions.first(where: { $0.id == item.id && $0.status == .pending }) else { continue }
+            moment.videoEvidence = item.score
+            moment.videoEvidenceVersion = MomentVideoRanker.version
+        }
+        try? context.save()
     }
 
     /// Replaces the part's pending suggestions with `candidates`. Moments the parent already

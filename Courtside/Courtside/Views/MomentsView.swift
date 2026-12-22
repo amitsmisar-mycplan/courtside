@@ -29,6 +29,9 @@ struct MomentsView: View {
                     if session.canScanAgain {
                         ToolbarItem(placement: .topBarLeading) {
                             Menu {
+                                Picker("Review order", selection: $session.order) {
+                                    ForEach(MomentReviewSession.Order.allCases) { Text($0.rawValue).tag($0) }
+                                }
                                 Button("Scan Again", systemImage: "arrow.clockwise") { confirmingScanAgain = true }
                             } label: {
                                 Label("More", systemImage: "ellipsis.circle")
@@ -88,7 +91,7 @@ struct MomentsView: View {
                 .font(.system(size: 52))
                 .foregroundStyle(Color.accentColor)
                 .symbolEffect(.variableColor.iterative, isActive: session.finder.phase == .running)
-            Text(session.finder.phase == .interrupted ? "Paused" : "Listening for the crowd")
+            Text(session.finder.phase == .interrupted ? "Paused" : session.finder.activityTitle)
                 .font(.title2.weight(.semibold))
                 .multilineTextAlignment(.center)
             VStack(spacing: 8) {
@@ -99,7 +102,7 @@ struct MomentsView: View {
             }
             Text(session.finder.phase == .interrupted
                  ? "\(AppInfo.name) was in the background too long. It carries on when you come back."
-                 : "Cheering and applause usually follow a good play. This runs on your iPhone; the sound isn't kept or sent anywhere. Keep \(AppInfo.name) open until it finishes.")
+                 : session.finder.checkingVideo ? session.finder.activityDetail : "Cheering and applause usually follow a good play. This runs on your iPhone; the sound isn't kept or sent anywhere. Keep \(AppInfo.name) open until it finishes.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -116,6 +119,7 @@ struct MomentsView: View {
     }
 
     private var progressText: String {
+        if session.finder.checkingVideo { return "\(Int(session.finder.progress * 100))% · Audio moments saved" }
         let total = session.part.durationSeconds
         return "\(Format.duration(session.finder.progress * total)) of \(Format.duration(total))"
     }
@@ -473,7 +477,7 @@ struct MomentRow: View {
                 Text(Format.duration(moment.seconds))
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(moment.status == .dismissed ? .secondary : .primary)
-                Text(moment.sound.caption)
+                Text(MomentReviewSession.hasVideoBoost(moment) ? "\(moment.sound.caption) · Video supported" : moment.sound.caption)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

@@ -26,6 +26,9 @@ import SwiftData
     var seconds: Double
     /// How strongly it stood out from the rest of its video. Only compares suggestions in one part.
     var score: Double
+    /// Optional fields allow existing stores to migrate without changing audio evidence.
+    var videoEvidence: Double?
+    var videoEvidenceVersion: String?
     var status: Status
     var sound: Sound
     var createdAt: Date
