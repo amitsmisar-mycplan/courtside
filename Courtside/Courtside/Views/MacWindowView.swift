@@ -34,6 +34,7 @@ private struct MacWindowContent: View {
     @State private var search = ""
     @State private var gamePendingDelete: Game?
     @State private var showSettings = false
+    @State private var showingDrafts = false
     @State private var dropTargeted = false
     /// A game whose clip-making stopped part way, being finished now (decision 0017).
     @State private var finishingGame: Game?
@@ -65,6 +66,7 @@ private struct MacWindowContent: View {
         .fullScreenCover(item: $finishingGame, onDismiss: finishNextGame) { game in
             ProcessingView(game: game, modelContext: modelContext, resuming: true)
         }
+        .sheet(isPresented: $showingDrafts) { SavedReelsView() }
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
@@ -156,6 +158,7 @@ private struct MacWindowContent: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
+                Button("Saved Reels", systemImage: "film.stack") { showingDrafts = true }
                 if games.contains(where: { !$0.clips.isEmpty }) {
                     Button { workspace.makingRecap = true } label: {
                         Label("Make Recap", systemImage: "film.stack").frame(maxWidth: .infinity)

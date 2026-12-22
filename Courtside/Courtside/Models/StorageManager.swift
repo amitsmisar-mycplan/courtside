@@ -71,6 +71,11 @@ enum StorageManager {
         documentsDirectory.appending(path: "Organizers", directoryHint: .isDirectory)
     }
 
+    /// Saved reel instructions and their own music copies; never source videos.
+    static var reelDraftsDirectory: URL {
+        documentsDirectory.appending(path: "ReelDrafts", directoryHint: .isDirectory)
+    }
+
     /// Music picked for a reel (decision 0038): the app's own copy while the reel is being made,
     /// removed when the reel is finished or cancelled, and swept at launch.
     static var reelMusicDirectory: URL {

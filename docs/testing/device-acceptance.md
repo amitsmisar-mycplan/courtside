@@ -397,3 +397,17 @@ Follow [the review walkthrough](video-ranking-review.md). No checks below are co
 - [ ] Upright/rotated footage, responsiveness, memory, heat and battery are acceptable on iPhone.
 - [ ] Real-footage ranking is useful compared with audio-only results; no research precision
       figure is treated as end-to-end product accuracy.
+
+
+## Saved reel drafts — review pending (2026-12-22)
+
+- [ ] Make a reel, reorder clips, choose slow motion, title, 9:16 framing and an end card; Save Draft.
+- [ ] Close, quit/relaunch, open Saved Reels and confirm the arrangement/options remain.
+- [ ] Add music, save, close and reopen; export and listen for the selected music.
+- [ ] Change a saved draft, Close → Discard Changes; reopen the earlier saved version.
+- [ ] Close an unsaved reel → Cancel stays in the editor; Save Draft saves and closes.
+- [ ] Using disposable test clips only, remove a referenced clip through the app; reopen and inspect the missing-clip notice.
+- [ ] Delete a draft with confirmation; verify all clips and game videos remain.
+- [ ] Repeat on Mac; check the list with no games, small-screen layout and larger text.
+
+These checks remain separate from automated tests and agent-operated Simulator checks.

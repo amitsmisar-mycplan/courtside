@@ -15,6 +15,7 @@ struct GamesListView: View {
     @State private var showRecording = false
     /// "Make Recap" across games (decision 0038).
     @State private var makingRecap = false
+    @State private var showingDrafts = false
     @State private var pickerError: String?
     /// A game whose clip-making iOS cut off, being finished now (decision 0017).
     @State private var finishingGame: Game?
@@ -45,6 +46,9 @@ struct GamesListView: View {
             }
             .navigationTitle("Games")
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Saved Reels", systemImage: "film.stack") { showingDrafts = true }
+                }
                 if games.contains(where: { !$0.clips.isEmpty }) {
                     ToolbarItem(placement: .topBarLeading) {
                         // Text, not an icon: the toolbar would show a label as its icon alone.
@@ -90,6 +94,7 @@ struct GamesListView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
+        .sheet(isPresented: $showingDrafts) { SavedReelsView() }
         .fullScreenCover(isPresented: $makingRecap) {
             ReelFlowView(kind: .recap)
         }
