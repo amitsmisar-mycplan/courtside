@@ -6,8 +6,8 @@ import OSLog
 /// 9:16 reel's clips (0038) and the Mac's Vertical folder exports. One implementation for both, so a
 /// reel clip and a folder-exported clip with the same scan come out framed the same way.
 ///
-/// Each landscape clip is framed at Medium (decision 0032), or at the zoom a folder export picked
-/// (decision 0043; reels stay at Medium). A clip that follows the action uses its
+/// Each landscape clip uses the zoom picked for the reel (decision 0048) or folder export
+/// (decision 0043). A clip that follows the action uses its
 /// saved motion scan, or is scanned first (the scan is saved for next time); a scan that fails leaves
 /// that clip centered. A clip with stored aim points (phone or Mac, by hand or auto) uses them.
 @MainActor

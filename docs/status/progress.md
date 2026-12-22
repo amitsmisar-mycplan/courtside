@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-22_
 
 **Direct vertical sharing on iPhone — branch push approved:** Share now offers
 Original / Vertical and reuses the existing crop/aim editor before the system
@@ -26,6 +26,22 @@ dismissed it and reopened Share; regular test iPhone framing/back navigation
 was also inspected. Physical-phone receipt, large-text checks, founder visual
 review and manual Mac acceptance remain pending. Detailed evidence and tooling
 limits are in [simulator verification](../testing/simulator-verification.md#direct-vertical-sharing-on-iphone--2026-12-21).
+
+**Vertical reel framing — local commit approved, 2026-12-22:**
+`codex/vertical-reel-framing` starts from merged main `252c5f9` (PR #57, direct
+vertical sharing). Make Reel and Make Recap gain a remembered Wide / Medium / Tight
+choice for 9:16, defaulting to Wide. See [0048](../decisions/0048-vertical-reel-framing.md).
+Focused iOS: 39 passed / 0 failed / 0 skipped, exit 0. Clean full iOS completed
+461 passed / 0 failed / 10 skipped, but its runner stalled after all cases and
+was terminated (exit 143); no successful full-run exit is claimed. Clean Mac:
+462 passed / 0 failed / 10 skipped, exit 0. Two AppIntents warnings per clean
+platform build and eight iOS runtime QoS warnings; no Mac QoS warning lines.
+SE simulator UI verified Wide default, all three choices, 16:9 hiding, and Medium
+persisting from Recap into Make Reel. Physical-phone, manual Mac, larger-text and
+founder acceptance remain pending; see [verification](../testing/simulator-verification.md#vertical-reel-framing--2026-12-21).
+Founder authorized a local commit on 2026-12-22 after the test and warning report.
+Push and merge are not authorized; pending manual acceptance is unchanged.
+Antigravity's checkout and local signing settings remain untouched.
 
 | Step | What | Status |
 |---|---|---|

@@ -114,6 +114,125 @@ final class ReelTests: XCTestCase {
 
     // MARK: Plan and arrangement
 
+    func testZoomDefaultsWideAndIsRememberedAcrossReelsAndRecaps() throws {
+        let name = "reel-zoom-\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertEqual(ReelSettings.lastZoom(defaults: defaults), .wide)
+        let reel = ReelSession(kind: .game, items: [], rememberZoom: {
+            ReelSettings.rememberZoom($0, defaults: defaults)
+        })
+        XCTAssertEqual(reel.zoom, .wide)
+        for preset in FramingPreset.allCases {
+            reel.zoom = preset
+            let recap = ReelSession(kind: .recap, items: [], zoom: ReelSettings.lastZoom(defaults: defaults))
+            XCTAssertEqual(recap.zoom, preset)
+            XCTAssertEqual(recap.format, .wide, "Zoom does not change the aspect ratio")
+        }
+        defaults.set("unknown", forKey: ReelSettings.zoomKey)
+        XCTAssertEqual(ReelSettings.lastZoom(defaults: defaults), .wide)
+    }
+
+    func testSelectedZoomReframesCachedScansForBothReelKinds() async throws {
+        let size = CGSize(width: 1920, height: 1080)
+        let filename = try await makeClipFile(seconds: 1, gray: 120, size: size)
+        let clip = item(filename, seconds: 1)
+        let samples = stride(from: 0.0, through: 1.0, by: 0.25).map {
+            MotionSample(time: $0, x: 0.2 + 0.6 * $0, y: 0.5)
+        }
+        StorageManager.saveMotionScan(samples, forClipID: clip.clipID, source: clip.source)
+        for kind in [ReelSession.Kind.game, .recap] {
+            let reel = session([clip], kind: kind) { _, _ in
+                XCTFail("Changing zoom must reuse the existing scan")
+                return []
+            }
+            reel.format = .tall
+            var zooms: [Double] = []
+            for preset in FramingPreset.allCases {
+                reel.zoom = preset
+                let plan = try await reel.plan(for: reel.items)
+                let framing = try XCTUnwrap(plan.segments[0].framing)
+                zooms.append(framing.zoom)
+                XCTAssertEqual(framing.zoom, preset.zoom(videoSize: size), accuracy: 0.0001)
+            }
+            XCTAssertLessThan(zooms[0], zooms[1])
+            XCTAssertLessThan(zooms[1], zooms[2])
+        }
+        XCTAssertEqual(StorageManager.loadMotionScan(forClipID: clip.clipID, source: clip.source), samples)
+    }
+
+    func testZoomDoesNotCropLandscapeFormatOrPortraitSources() async throws {
+        let landscape = item(try await makeClipFile(seconds: 1, gray: 120), seconds: 1)
+        let portrait = item(try await makeClipFile(seconds: 1, gray: 180, size: CGSize(width: 180, height: 320)), seconds: 1)
+        let reel = session([landscape, portrait]) { _, _ in
+            XCTFail("No scan is needed for 16:9 or portrait sources")
+            return []
+        }
+        reel.zoom = .tight
+        let wide = try await reel.plan(for: reel.items)
+        XCTAssertTrue(wide.segments.allSatisfy { $0.framing == nil && $0.aimPath == nil })
+        reel.format = .tall
+        let tall = try await reel.plan(for: [portrait])
+        XCTAssertNil(tall.segments[0].framing)
+        XCTAssertNil(tall.segments[0].aimPath)
+        XCTAssertEqual(reel.zoom, .tight)
+    }
+
+    func testTightFallsBackFor720pSlowMoAndKeepsLabelsAndBanner() async throws {
+        let original = try await makeClipFile(seconds: 1, gray: 120, size: CGSize(width: 1920, height: 1080))
+        let small = CGSize(width: 1280, height: 720)
+        let slow = try await makeClipFile(seconds: 2, gray: 180, size: small, tone: true)
+        let tag = PlayerLowerThird(name: "Sam", number: "00", colorName: "blue")
+        let label = LabelStep.LabelText(team: "Eagles", opponent: "Lakers", tournament: nil)
+        let id = UUID()
+        clipIDs.append(id)
+        let clip = ReelItem(clipID: id, gameID: sameGame, gameTitle: "Eagles", gameDate: .now,
+                            startSeconds: 0, clipFilename: original, duration: 1,
+                            slowMoFilename: slow, slowMoDuration: 2, label: label, playerLowerThird: tag)
+        let reel = session([clip], kind: .recap) { _, _ in throw CocoaError(.fileReadUnknown) }
+        reel.format = .tall
+        reel.zoom = .tight
+        reel.setSlowMo(true, for: id)
+        let plan = try await reel.plan(for: reel.items)
+        let segment = try XCTUnwrap(plan.segments.first)
+        XCTAssertEqual(segment.source, StorageManager.clipURL(filename: slow))
+        XCTAssertEqual(segment.label, label)
+        XCTAssertEqual(segment.playerLowerThird, tag)
+        XCTAssertEqual(try XCTUnwrap(segment.framing).zoom, FramingPreset.medium.zoom(videoSize: small), accuracy: 0.0001)
+        XCTAssertNil(segment.aimPath, "A failed scan stays centered at the resolution-safe zoom")
+        let output = try await export(reel)
+        let length = try await duration(of: output)
+        XCTAssertEqual(length, 3.5, accuracy: 0.1, "Uses the slow file once, plus the opening card")
+        let audio = try await AVURLAsset(url: output).loadTracks(withMediaType: .audio)
+        XCTAssertFalse(audio.isEmpty)
+    }
+
+    func testAllPresetsReachRenderedVerticalReelFrames() async throws {
+        let size = CGSize(width: 1920, height: 1080)
+        let filename = "reeltest-\(UUID()).mov"
+        let source = StorageManager.clipURL(filename: filename)
+        files.append(source)
+        try await BandedVideo.make(at: source, size: size, seconds: 1)
+        let reel = session([item(filename, seconds: 1)])
+        reel.format = .tall
+        reel.showsTitle = false
+        for preset in FramingPreset.allCases {
+            reel.zoom = preset
+            let output = try await export(reel)
+            let frame = try await DecodedFrame(of: output, at: 0.5)
+            XCTAssertEqual(frame.width, 1080)
+            XCTAssertEqual(frame.height, 1920)
+            let share = FramingPreset.widthShare(zoom: preset.zoom(videoSize: size), videoSize: size)
+            for fraction in [0.09, 0.29, 0.71, 0.91] {
+                let sourceX = 0.5 + (fraction - 0.5) * share
+                let band = min(7, Int(sourceX * 8))
+                XCTAssertEqual(frame.gray(x: Int(fraction * 1080), y: 960), BandedVideo.level(band), accuracy: 12,
+                               "\(preset) must reach the actual exported crop")
+            }
+        }
+    }
+
+
     func testCanvasFollowsFormatAndExportQuality() {
         let uhd = CGSize(width: 3840, height: 2160), small = CGSize(width: 320, height: 180), portrait = CGSize(width: 1080, height: 1920)
         XCTAssertEqual(ReelPlan.canvas(format: .tall, sourceSizes: [uhd], maxLongSide: nil), CGSize(width: 1080, height: 1920))
@@ -445,8 +564,8 @@ final class ReelTests: XCTestCase {
         XCTAssertEqual(calls.urls, [fresh.source], "The saved scan is used; only the clip without one is scanned")
         XCTAssertEqual(calls.phases, [.findingAction(clip: 1, count: 1, progress: 0)])
         XCTAssertNotNil(StorageManager.loadMotionScan(forClipID: fresh.clipID, source: fresh.source), "The new scan is saved")
-        let medium = FramingPreset.medium.zoom(videoSize: landscape)
-        XCTAssertEqual(try XCTUnwrap(plan.segments[0].framing).zoom, medium, accuracy: 0.0001)
+        let wide = FramingPreset.wide.zoom(videoSize: landscape)
+        XCTAssertEqual(try XCTUnwrap(plan.segments[0].framing).zoom, wide, accuracy: 0.0001)
         XCTAssertNotNil(plan.segments[0].aimPath, "Follows the action from the saved scan")
         XCTAssertNotNil(plan.segments[1].aimPath)
         XCTAssertNil(plan.segments[2].framing, "Portrait clips are fitted, not framed")

@@ -414,7 +414,7 @@ final class ExportFolderVerticalTests: XCTestCase {
     }
 
     /// A 9:16 reel's clip framed by the shared helper as the reel's own code did before.
-    func testA9By16ReelIsUnchanged() async throws {
+    func testA9By16ReelAtMediumIsUnchanged() async throws {
         let filename = "foldervertical-\(UUID().uuidString).mov"
         let url = StorageManager.clipURL(filename: filename)
         files.append(url)
@@ -424,6 +424,7 @@ final class ExportFolderVerticalTests: XCTestCase {
         let item = ReelItem(clipID: id, gameID: UUID(), gameTitle: "G", gameDate: .now, startSeconds: 0, clipFilename: filename, duration: 2)
         let reel = ReelSession(kind: .game, items: [item], scan: { _, _ in Self.movingSamples })
         reel.format = .tall
+        reel.zoom = .medium
         let plan = try await reel.plan(for: [item])
         let segment = try XCTUnwrap(plan.segments.first)
 
