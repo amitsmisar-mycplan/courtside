@@ -3,6 +3,22 @@
 _Last updated: 2026-12-22_
 
 
+**Saved reel drafts — merge authorized, 2026-12-22:**
+`codex/saved-reel-drafts` starts from merged main `486690a` (PR #59).
+Save Draft, reopen from Saved Reels on iPhone/Mac, and confirmed draft deletion
+preserve clip references and persistent music without duplicating videos or
+changing the SwiftData schema. See [0050](../decisions/0050-saved-reel-drafts.md).
+Full iOS: **487/0/10**; separate full Mac: **488/0/10**; focused iOS: **31/0/0**
+(passed/failed/skipped). The earlier Mac run was **487/1/10**, hitting the previously
+documented background-export cleanup assertion; the separate rerun passed without
+changing that code. Final row styling was rebuilt on both platforms and checked on
+Courtside Tests SE. See [verification](../testing/simulator-verification.md#saved-reel-drafts--2026-12-22).
+Explicit saving only; no autosave/cloud sync. Manual Mac, physical-phone and founder
+acceptance remain pending. After reviewing the implementation and reported results,
+the founder authorized commit, push and PR merge, with the documented warnings and
+prior intermittent failure retained as known limits.
+Research, local signing settings and the main testing checkout remain untouched.
+
 **Audio-first Find Moments + video-assisted ranking — branch push approved:**
 Implemented on `codex/video-assisted-moments` from merged `ff0c3cb` in the isolated
 video-assisted-moments worktree. Frozen S3D + retained D-FINE models run through

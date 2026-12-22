@@ -8,16 +8,29 @@ struct ReelFlowView: View {
     let kind: ReelSession.Kind
     /// The game for a one-game reel.
     var game: Game?
+    var draft: ReelDraft?
+    @Query private var games: [Game]
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var session: ReelSession?
     @State private var repicking = false
+    @State private var confirmingClose = false
+    @State private var loadError: String?
 
     var body: some View {
         NavigationStack {
             if let session {
                 ReelEditorView(session: session, addClips: { repicking = true }, close: close)
+            } else if draft != nil {
+                if let loadError {
+                    ContentUnavailableView {
+                        Label("Couldn't open draft", systemImage: "exclamationmark.triangle")
+                    } description: { Text(loadError) } actions: {
+                        Button("Try Again") { loadDraft() }
+                        Button("Close") { dismiss() }
+                    }
+                } else { ProgressView("Opening draft…") }
             } else {
                 ReelPickerView(scope: scope, confirmTitle: "Next", onCancel: close) { clips in
                     session = ReelSession(kind: kind, clips: clips, context: modelContext)
@@ -37,14 +50,37 @@ struct ReelFlowView: View {
                 }
             }
         }
+        .task { if draft != nil && session == nil { loadDraft() } }
+        .confirmationDialog("Save this reel before closing?", isPresented: $confirmingClose, titleVisibility: .visible) {
+            Button("Save Draft") { if session?.saveDraft() == true { finishClosing() } }
+            Button("Discard Changes", role: .destructive) { finishClosing() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Save to continue later. Discard leaves any previously saved draft unchanged.")
+        }
         .onDisappear { session?.close() }
     }
 
     private var scope: ReelPickerView.Scope {
-        if kind == .game, let game { .game(game) } else { .allGames }
+        if kind == .game, let game = game ?? games.first(where: { $0.id == draft?.state.gameID }) {
+            .game(game)
+        } else { .allGames }
+    }
+
+    private func loadDraft() {
+        guard let draft else { return }
+        do {
+            session = try ReelSession.resume(draft: draft, context: modelContext)
+            loadError = nil
+        } catch { loadError = error.localizedDescription }
     }
 
     private func close() {
+        if session?.hasUnsavedDraftChanges == true { confirmingClose = true }
+        else { finishClosing() }
+    }
+
+    private func finishClosing() {
         session?.close()
         dismiss()
     }
@@ -64,6 +100,14 @@ struct ReelEditorView: View {
             .navigationTitle(noun.capitalized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    if !session.isBusy {
+                        Button(session.hasSavedDraft && !session.hasUnsavedDraftChanges ? "Saved" : "Save Draft") {
+                            session.saveDraft()
+                        }
+                        .disabled(!session.hasUnsavedDraftChanges)
+                    }
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     if session.isBusy {
                         Button("Cancel") { session.cancel() }
@@ -73,6 +117,10 @@ struct ReelEditorView: View {
                     }
                 }
             }
+            .alert("Couldn't save draft", isPresented: Binding(
+                get: { session.draftError != nil }, set: { if !$0 { session.draftError = nil } })
+            ) { Button("OK", role: .cancel) { session.draftError = nil } }
+              message: { Text(session.draftError ?? "") }
             .fileImporter(isPresented: $importingMusic, allowedContentTypes: [.audio]) { result in
                 if case .success(let url) = result { session.importMusic(from: url) }
             }
@@ -155,6 +203,9 @@ struct ReelEditorView: View {
 
     private var editor: some View {
         List {
+            if let notice = session.draftNotice {
+                Section { Label(notice, systemImage: "exclamationmark.triangle").font(.subheadline) }
+            }
             if !session.skipped.isEmpty {
                 Section { skippedNotice }
             }

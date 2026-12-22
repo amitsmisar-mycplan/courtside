@@ -1229,3 +1229,85 @@ Separate same-sequence native regression: E01/E02/E03 each 15/16 localized frame
 0.7831873298 / 0.0008679586 / 0.0006258269, one narrow positive and two negatives. All final
 crops visually retain the actual hoop. Previously exposed training clips only; see
 [the review evidence](video-ranking-review.md#hoop-anchoring-regression--2026-12-22).
+
+
+## Saved reel drafts — 2026-12-22
+
+Implemented on `codex/saved-reel-drafts` from merged main `486690a` (PR #59), in
+`~/.codex/worktrees/iphone-vertical-sharing/Courtside`. See
+[decision 0050](../decisions/0050-saved-reel-drafts.md). Verification preceded shipping;
+the founder subsequently authorized commit, push and merge after the results below
+were reported, including the known warnings and earlier intermittent failure.
+The separate merged-main checkout is clean and unchanged. All 36 protected original
+research/signing files match the retained SHA-256 snapshot; the project file and
+`spike/tap-to-follow` are untouched.
+
+### Automated verification
+
+| Check | Passed | Failed | Skipped | Runner |
+| --- | ---: | ---: | ---: | --- |
+| Full clean iOS, Courtside Tests | 487 | 0 | 10 | Exit 0; finalized bundle |
+| Final focused iOS, reel + draft tests | 31 | 0 | 0 | Exit 0; finalized bundle |
+| First full Mac Catalyst | 487 | 1 | 10 | Exit 65; finalized bundle |
+| Separate full clean Mac Catalyst rerun | 488 | 0 | 10 | Exit 0; finalized bundle |
+
+Counts are per run, not additive. Ten new draft tests cover ordered editing choices,
+updating/discarding, persistent music ownership, failed-save preservation, missing
+clips/slow motion/music/organizer, unknown versions, draft-only deletion and an actual
+export after resolving the saved draft against an in-memory database. The ten full-suite
+skips are existing opt-in footage/timing checks. Mac tests used the existing isolated
+unit-test library and in-memory model setup; the founder app was confirmed closed.
+
+The first Mac failure was the previously documented
+`ClipResumeTests.testBackgroundExpiryStopsCleanlyThenResumeMakesOnlyMissingClips`,
+line 114: a partial export file still existed at the interrupted phase. This test and
+its export implementation were not changed. It passed in full iOS and in the separate
+full Mac rerun. The first Mac run overlapped iOS; the rerun did not. This observation
+does not establish a cause or fix for the intermittent failure.
+
+An earlier focused run passed 30/0/0 before adding the database-to-export integration
+test. Its first full-build attempt then failed because that new test omitted a required
+`withTone` fixture argument (exit 65; 0 tests run). The argument was corrected before the
+reported full runs. No production fix resulted from that compilation error.
+
+The full iOS run preceded the singular “1 clip” label correction and comments; the final
+focused run includes those. The last UI-only row adjustments (plain styling for readable
+text and a full-width rectangular tap area) followed the suites. Final iOS and Mac builds
+include those adjustments; the final SE list and row-opening interaction were observed.
+The full suites were not repeated solely for those UI-only adjustments.
+
+### Warnings and evidence
+
+Each clean platform build emitted **2 AppIntents metadata warnings**. The full iOS
+bundle records **8 runtime QoS warnings**, plus **3 long-background-task advisories**
+in its raw log. Focused iOS records **1 runtime QoS warning**. First/full-rerun Mac
+bundles record **1/2 runtime QoS warnings**, with **0 long-background-task advisories**.
+Final UI-only incremental app builds each emit **1 AppIntents metadata warning**.
+AVFoundation/codec, audio and accessibility diagnostics also remain in raw logs.
+No zero-warning claim; the repository's zero-warning gate remains unmet.
+
+Retained local bundles: `/tmp/snagplay-drafts-ios-final.xcresult`,
+`/tmp/snagplay-drafts-focused-final.xcresult`, `/tmp/snagplay-drafts-mac-final.xcresult`
+and `/tmp/snagplay-drafts-mac-rerun.xcresult`, with corresponding `.log` files. Final
+UI build logs: `/tmp/snagplay-drafts-ios-ui-final.log` and
+`/tmp/snagplay-drafts-mac-ui-final.log`. Diagnostic collection was disabled for test
+runs; all reported bundles finalized without the earlier main-handoff runner stall.
+
+### Agent-operated simulator checks and limits
+
+On Courtside Tests SE, using only its existing synthetic clip fixtures:
+- Opened Saved Reels and observed the empty state.
+- Made a one-clip recap, saved it, closed it, stopped/relaunched the app and reopened it.
+- Changed Opening title, discarded changes and reopened the earlier saved setting.
+- Changed the setting again, used Close → Save Draft and observed the updated setting.
+- Deleted that disposable draft through the confirmation and observed the empty list;
+  both synthetic games remained visible. Automated tests separately verified file retention.
+- Installed the final UI build, saved a new sample recap, inspected readable list text
+  and “Recap · 1 clip,” opened it by tapping the row and returned to the list.
+
+A saved sample remains on Courtside Tests SE for founder review. Original footage,
+the founder's real library and the main testing checkout were not modified. Explicit
+Save Draft is required; unsaved edits are not crash recovery. No cloud sync is included.
+Founder visual approval, manual Mac use and physical-iPhone checks remain pending;
+see [device acceptance](device-acceptance.md#saved-reel-drafts--review-pending-2026-12-22).
+No manual checkboxes were completed from automated or agent-operated evidence.

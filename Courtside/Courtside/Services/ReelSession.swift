@@ -118,8 +118,8 @@ enum ReelSettings {
 
 /// Making a highlight reel from one game's clips or a tournament recap across games (decision
 /// 0038): the picked clips, their order and options, the cards and sound, then the render through
-/// `ClipExtractor.exportReel` and the save or share. Lives only while its screen is open; nothing
-/// is stored. Views show its state and send intents.
+/// `ClipExtractor.exportReel` and the save or share. The editor is in memory; explicit drafts
+/// persist its editing choices (decision 0050). Views show its state and send intents.
 @MainActor @Observable
 final class ReelSession: Identifiable {
     enum Kind: Equatable {
@@ -286,6 +286,93 @@ final class ReelSession: Identifiable {
             if tournaments.count == 1, let only = tournaments.first, !only.isEmpty { return only }
             return recapTitle
         }
+    }
+
+    // MARK: Saved drafts
+
+    private(set) var draftID = UUID()
+    private var savedDraftState: ReelDraft.State?
+    var draftError: String?
+    private(set) var draftNotice: String?
+    var hasSavedDraft: Bool { savedDraftState != nil }
+    var hasUnsavedDraftChanges: Bool { savedDraftState.map { $0 != draftState } ?? !items.isEmpty }
+
+    var draftState: ReelDraft.State {
+        ReelDraft.State(gameID: kind == .game ? items.first?.gameID : nil, isRecap: kind == .recap,
+                        entries: items.map { .init(clipID: $0.clipID, usesSlowMo: $0.usesSlowMo) },
+                        title: title, showsTitle: showsTitle, format: format.rawValue, zoom: zoom.rawValue,
+                        showsLabels: showsLabels, endCard: endCardChoice.rawValue, sound: sound.rawValue,
+                        musicFilename: musicFilename, musicName: musicName)
+    }
+
+    @discardableResult
+    func saveDraft(in directory: URL = StorageManager.reelDraftsDirectory) -> Bool {
+        guard !isBusy else { return false }
+        do {
+            let state = draftState
+            let music = sound == .music ? musicFilename.map { StorageManager.reelMusicURL(filename: $0) } : nil
+            if sound == .music && music == nil { throw ReelError.musicUnreadable }
+            try StorageManager.saveReelDraft(.init(id: draftID, updatedAt: .now, state: state), musicSource: music, in: directory)
+            savedDraftState = state
+            draftError = nil
+            return true
+        } catch {
+            draftError = "Couldn't save the draft. Your editor is still open. " + error.localizedDescription
+            return false
+        }
+    }
+
+    /// Resolve current clip records so trims, player tags and deleted files are handled honestly.
+    /// Export preferences such as watermark/quality use today's settings; draft editing choices persist.
+    static func resume(draft: ReelDraft, context: ModelContext) throws -> ReelSession {
+        let clips = try context.fetch(FetchDescriptor<Clip>())
+        return ReelSession(draft: draft, clips: clips, context: context)
+    }
+
+    convenience init(draft: ReelDraft, clips: [Clip], context: ModelContext) {
+        self.init(kind: draft.state.isRecap ? .recap : .game, clips: clips, context: context)
+        restoreDraft(draft, available: clips.map(ReelItem.init(clip:)))
+    }
+
+    func restoreDraft(_ draft: ReelDraft, available: [ReelItem], in directory: URL = StorageManager.reelDraftsDirectory) {
+        draftID = draft.id
+        var missing = 0, missingSlowMo = 0
+        items = draft.state.entries.compactMap { entry in
+            guard var item = available.first(where: { $0.clipID == entry.clipID }), item.isOnPhone else {
+                missing += 1
+                return nil
+            }
+            if entry.usesSlowMo {
+                if let name = item.slowMoFilename, StorageManager.fileExists(at: StorageManager.clipURL(filename: name)) {
+                    item.usesSlowMo = true
+                } else { missingSlowMo += 1 }
+            }
+            return item
+        }
+        title = draft.state.title
+        showsTitle = draft.state.showsTitle
+        format = ReelFormat(rawValue: draft.state.format) ?? .wide
+        zoom = FramingPreset(rawValue: draft.state.zoom) ?? .wide
+        showsLabels = draft.state.showsLabels
+        chooseEndCard(EndCardChoice(rawValue: draft.state.endCard) ?? .none)
+        var notices: [String] = []
+        if missing > 0 { notices.append("\(missing) missing clip(s) were left out. Add replacement clips before saving.") }
+        if missingSlowMo > 0 { notices.append("\(missingSlowMo) slow-motion version(s) are missing; the original clips are selected.") }
+        if endCardChoice.rawValue != draft.state.endCard { notices.append("The saved end card is unavailable. Choose another end card.") }
+        removeMusic()
+        sound = Sound(rawValue: draft.state.sound) ?? .clipAudio
+        if sound == .music {
+            do {
+                guard let filename = try StorageManager.copyReelDraftMusic(draft, in: directory) else { throw ReelError.musicUnreadable }
+                musicFilename = filename
+                musicName = draft.state.musicName
+            } catch {
+                sound = .clipAudio
+                notices.append("The draft's music is unavailable. Clip audio is selected; pick the music again if needed.")
+            }
+        }
+        draftNotice = notices.isEmpty ? nil : notices.joined(separator: " ")
+        savedDraftState = draftState
     }
 
     // MARK: Clips
