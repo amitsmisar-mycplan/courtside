@@ -2,6 +2,17 @@
 
 _Last updated: 2026-12-22_
 
+**Ten-day break handoff — 2026-12-22:** Main is merged through PR #61 at
+`d55888a`; the main testing checkout is clean and matches live GitHub main at
+inspection. See the [restart handoff](break-handoff-2026-12-22.md) for the Xcode
+project, reviewed test counts, unresolved cleanup failure/warnings, pending
+Mac/iPhone workflow checks and research/signing boundaries. This is documentation
+only; no next feature started. The founder reviewed the handoff and authorized
+commit, push and PR merge from `codex/break-handoff-2026-12-22`. That documentation
+merge advances main without changing the application baseline. Historical sections below retain
+their original verification state; the player-freeze feature is now merged.
+
+
 **Manual player freeze — ready for founder review, 2026-12-22:**
 `codex/player-freeze-highlight` starts from merged main `0d520c4`. Highlight Player
 opens a manual frame/ring editor with preview, Save/Cancel and Remove. Exports insert
