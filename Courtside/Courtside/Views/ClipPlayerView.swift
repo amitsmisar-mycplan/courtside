@@ -11,6 +11,7 @@ struct ClipPlayerView: View {
     @State private var version: Version = .original
     @State private var showSlowMo = false
     @State private var showTrim = false
+    @State private var showHighlight = false
     @State private var exportSession: ClipExportSession?
     /// Mac: Export to Folder in place of Save to Photos and Share (decision 0041).
     @State private var folderSession: FolderExportSession?
@@ -71,6 +72,9 @@ struct ClipPlayerView: View {
             if let player = Player.add(name: name, number: number, in: modelContext) {
                 Player.tag([clip], with: player, in: modelContext)
             }
+        }
+        .sheet(isPresented: $showHighlight, onDismiss: { looper.load(currentURL) }) {
+            PlayerHighlightSheet(clip: clip, source: currentURL, modelContext: modelContext)
         }
         .sheet(isPresented: $showSlowMo) {
             SlowMoSheet(clip: clip, modelContext: modelContext) {
@@ -139,6 +143,17 @@ struct ClipPlayerView: View {
                     trimButton
                     slowMoButton
                 }
+            }
+            Button(clip.playerHighlight == nil ? "Highlight Player" : "Edit Player Highlight", systemImage: "person.crop.circle") {
+                looper.pause()
+                showHighlight = true
+            }
+            .buttonStyle(.bordered)
+            if clip.playerHighlight != nil {
+                Text(clip.exportHighlight(slowMo: version == .slowMo) == nil
+                     ? "The highlight is outside this trim and will be omitted."
+                     : "Player highlight is included on export. Preview it in Edit Player Highlight.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             if !canTrim {
                 Text(clip.game?.hasSeveralParts == true

@@ -54,3 +54,5 @@ One file per decision that deviates from or extends the spec. Add new ones with 
 | [0047](0047-iphone-vertical-sharing.md) | Direct iPhone Original / Vertical sharing through the existing framing and export pipeline, with transient share files | Branch push approved; merge pending |
 | [0048](0048-vertical-reel-framing.md) | Vertical reels and recaps: remembered Wide / Medium / Tight zoom, Wide default, existing resolution fallback and export pipeline | Local commit approved; manual acceptance pending |
 | [0050](0050-saved-reel-drafts.md) | Explicit saved reel/recap drafts, safe music ownership, reopen and delete without duplicating videos | Implementation approved; review pending |
+
+| [0051](0051-manual-player-freeze.md) | Manual one-second player freeze with ring, synchronized audio gap, export/reel/draft integration | Implementation approved; review pending |

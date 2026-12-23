@@ -5,6 +5,9 @@ struct ReelDraft: Codable, Identifiable, Equatable {
     struct Entry: Codable, Equatable {
         var clipID: UUID
         var usesSlowMo: Bool
+        var playerHighlight: PlayerHighlight? = nil
+        /// Absent in older drafts, which continue to resolve current clip choices.
+        var highlightWasSaved: Bool? = nil
     }
     struct State: Codable, Equatable {
         var gameID: UUID?

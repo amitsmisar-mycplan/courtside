@@ -30,6 +30,7 @@ struct ReelSegment: Sendable {
     /// 0033). Nil holds `framing`'s aim.
     var aimPath: AimPath?
     var playerLowerThird: PlayerLowerThird? = nil
+    var playerHighlight: PlayerHighlight? = nil
 }
 
 /// Everything a reel export does (decision 0038), in the order `ReelComposer` lays it out: an
@@ -109,13 +110,17 @@ enum ReelComposer {
         let background: CGRect?
         /// Set when the aim moves during the clip (9:16).
         let motion: AimMotion?
+        let hold: FreezeTimeline.Hold?
         /// Prepared for the clip's own length; drawn with seconds into the clip.
         let steps: [ExportFrameStep]
     }
 
     private struct Loaded {
         /// Held so its tracks stay readable until the export is built.
-        let asset: AVURLAsset
+        let asset: AVAsset
+        let hold: FreezeTimeline.Hold?
+        let cardSource: AVURLAsset
+        let cardFiller: AVAssetTrack
         let segment: ReelSegment
         let video: AVAssetTrack
         let audio: AVAssetTrack?
@@ -128,13 +133,16 @@ enum ReelComposer {
     static func build(_ plan: ReelPlan) async throws -> Output {
         var loaded: [Loaded] = []
         for segment in plan.segments {
-            let asset = AVURLAsset(url: segment.source)
+            let original = AVURLAsset(url: segment.source)
+            let prepared = try await FreezeTimeline.prepare(original, highlight: segment.playerHighlight)
+            let asset = prepared.asset
             guard let video = try await asset.loadTracks(withMediaType: .video).first else { continue }
             let (naturalSize, transform, frameRate, range) = try await video.load(.naturalSize, .preferredTransform, .nominalFrameRate, .timeRange)
             guard range.duration.seconds > 0 else { continue }
+            guard let filler = try await original.loadTracks(withMediaType: .video).first else { throw SlowMoError.noVideoTrack }
             let orientation = ExportComposer.orientation(of: transform)
             loaded.append(Loaded(
-                asset: asset, segment: segment, video: video, audio: try await asset.loadTracks(withMediaType: .audio).first, range: range,
+                asset: asset, hold: prepared.hold, cardSource: original, cardFiller: filler, segment: segment, video: video, audio: try await asset.loadTracks(withMediaType: .audio).first, range: range,
                 orientation: orientation, videoSize: ExportComposer.displaySize(naturalSize: naturalSize, orientation: orientation),
                 frameRate: frameRate
             ))
@@ -154,7 +162,7 @@ enum ReelComposer {
         var cursor = CMTime.zero
         if plan.opening != nil {
             // Timeline step: room for the title, filled from the first clip and drawn over completely.
-            try await EndCardTimeline.appendCard(to: videoTrack, filler: first.video, contentEnd: .zero)
+            try await EndCardTimeline.appendCard(to: videoTrack, filler: first.cardFiller, contentEnd: .zero)
             clipAudio?.insertEmptyTimeRange(CMTimeRange(start: .zero, duration: card))
             cursor = card
         }
@@ -177,7 +185,7 @@ enum ReelComposer {
         }
         let contentEnd = cursor
         if plan.endCard != nil {
-            try await EndCardTimeline.appendCard(to: videoTrack, filler: first.video, contentEnd: contentEnd)
+            try await EndCardTimeline.appendCard(to: videoTrack, filler: first.cardFiller, contentEnd: contentEnd)
             cursor = cursor + card
         }
         let total = cursor
@@ -204,8 +212,10 @@ enum ReelComposer {
                 return
             }
             let local = max(0, time - piece.start)
-            let frame = upright(request.sourceImage, orientation: piece.orientation)
-            let placed = piece.motion.map { $0.framing(at: local).foreground(videoSize: piece.videoSize, canvas: canvas) } ?? piece.foreground
+            let frame = piece.hold.flatMap { $0.contains(local) ? $0.image : nil }
+                ?? upright(request.sourceImage, orientation: piece.orientation)
+            let sourceTime = piece.hold?.sourceTime(local) ?? local
+            let placed = piece.motion.map { $0.framing(at: sourceTime).foreground(videoSize: piece.videoSize, canvas: canvas) } ?? piece.foreground
             var output = ExportComposer.place(frame, in: placed)
             if let background = piece.background {
                 output = output.composited(over: ExportComposer.blurredBackground(frame, in: background, canvas: canvasRect))
@@ -244,7 +254,7 @@ enum ReelComposer {
         return Piece(
             start: start, orientation: clip.orientation, videoSize: clip.videoSize, foreground: foreground,
             background: covers ? nil : VerticalLayout.background(videoSize: clip.videoSize, canvas: canvas),
-            motion: motion,
+            motion: motion, hold: clip.hold,
             steps: steps.map { $0.prepared(canvas: canvas, duration: duration) }
         )
     }

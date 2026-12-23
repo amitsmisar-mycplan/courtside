@@ -1311,3 +1311,129 @@ Save Draft is required; unsaved edits are not crash recovery. No cloud sync is i
 Founder visual approval, manual Mac use and physical-iPhone checks remain pending;
 see [device acceptance](device-acceptance.md#saved-reel-drafts--review-pending-2026-12-22).
 No manual checkboxes were completed from automated or agent-operated evidence.
+
+## Manual player freeze — 2026-12-22
+
+Implemented on `codex/player-freeze-highlight` from merged main `0d520c4`.
+See [decision 0051](../decisions/0051-manual-player-freeze.md) for interaction,
+audio, crop and persistence semantics. No commits or push are authorized.
+
+### Automated verification
+
+| Run | Passed | Failed | Skipped | Completion |
+| --- | ---: | ---: | ---: | --- |
+| Initial focused iOS | 21 | 0 | 0 | Finalized bundle, exit 0 |
+| Initial full clean iOS, Courtside Tests | 499 | 0 | 10 | Finalized bundle, successful runner |
+| Focused iOS before Mac fixes | 23 | 0 | 0 | Finalized bundle, successful runner |
+
+Counts are per run, not additive. The focused iOS group includes twelve highlight
+tests, ten saved-draft tests and the old-store migration test. Actual synthetic-video
+exports check the one-second still, ring placement, silent clip audio and synchronized
+resume, continuous reel music, cards/segment timing, rotation, moving vertical aim,
+slow-motion mapping, source-byte preservation and cancellation cleanup. Metadata tests
+cover trim omission, invalid choices, save/remove, draft snapshots, old drafts and
+cache invalidation. The migration fixture verifies an old clip opens with no highlight
+and saves/reopens the new optional metadata. Ten full-suite skips are existing opt-in
+footage/timing checks.
+
+The full iOS suite preceded the final UI action-row arrangement and stronger test
+fixtures for moving aim and rotated reels. That focused run includes those
+changes; the final iOS app build was installed and inspected on Courtside Tests SE.
+Mac regression testing subsequently found two production timeline issues described
+below; the first iOS runs predate those fixes.
+
+### Agent-operated simulator checks
+
+Using only the SE simulator's existing synthetic clips, the agent opened Highlight
+Player, selected a ring position, inspected the ring, previewed, saved and reopened.
+After stopping/relaunching and installing the final build, the saved choice remained.
+Remove Highlight restored the unhighlighted clip state; placing a new ring and then
+Cancel left that state unchanged. The final small-screen layout shows Preview and
+Remove Highlight above the explanatory text. After installing the corrected clean iOS build, the agent opened the editor,
+previewed and saved again. The simulator remains available for founder review
+with a saved sample highlight on the synthetic clip.
+
+The ordinary player shows source footage; highlight preview and exports show the
+freeze. A Vertical crop can exclude a manually selected player, so real-footage crop
+review is necessary. No tracking or automatic reframing was added. Founder visual
+approval, manual Mac use, physical-iPhone behavior, large-text layout and real-footage
+performance remain pending in [device acceptance](device-acceptance.md#manual-player-freeze--pending-2026-12-22).
+No manual acceptance boxes were marked complete from automated/simulator evidence.
+
+### Warnings and retained evidence
+
+Full clean iOS and final focused iOS builds each emitted two AppIntents metadata
+warnings. Their finalized bundles record eight and zero runtime QoS warnings,
+respectively; the full iOS log also has three long-background-task advisories.
+The final UI-only iOS build emitted one AppIntents metadata warning. AVFoundation,
+codec/audio and simulator diagnostics remain in raw logs. No zero-warning claim;
+the repository's zero-warning gate remains unmet.
+
+Local evidence: `/tmp/snagplay-freeze-focused.xcresult`,
+`/tmp/snagplay-freeze-ios-full.xcresult`, `/tmp/snagplay-freeze-focused-final.xcresult`
+and corresponding `.log` files; final UI build `/tmp/snagplay-freeze-ui-final.log`.
+Diagnostic collection was disabled. Research/signing files, original media, the
+founder's library and the separate main testing checkout remain untouched.
+
+### Mac failures investigated during implementation
+
+The first clean Mac suite was **498 passed / 2 failed / 10 skipped**, exit 65.
+`testRotatedPortraitAndVerticalExportKeepRingAndEndCardTiming` and
+`testReelMusicContinuesWhileClipAudioPausesAndCardsShift` found closing cards about
+0.47 seconds short. Card filler now comes from the original source instead of a
+partial scaled segment in the freeze composition; the same assertions passed afterward.
+
+Two focused Mac runs were each **23 passed / 1 failed / 0 skipped**, exit 65.
+Both card tests passed, but `testBoundaryFreezeAtStartAndNearEndAndNoAudio` found
+a near-end hold dropped entirely. The first hypothesis was a nominal fixture endpoint;
+using the actual track endpoint did not fix it (the source range was exactly three
+seconds). The production hold now inserts a longer covered source segment instead
+of stretching a terminal sample. The next focused Mac run passed **24/0/0**, exit 0,
+including all twelve highlight and twelve branding tests. Assertions were not relaxed.
+The final boundary fixture additionally exercises a sub-second source.
+
+These failed runs remain part of the evidence; they are not erased by later passes.
+Retained bundles: `/tmp/snagplay-freeze-mac-full.xcresult`,
+`/tmp/snagplay-freeze-mac-card-fix.xcresult`,
+`/tmp/snagplay-freeze-mac-card-final.xcresult`,
+`/tmp/snagplay-freeze-mac-hold-fix.xcresult`, with matching `.log` files.
+Mac tests use temporary files/in-memory models; the founder app was confirmed closed.
+
+The final **clean Mac Catalyst suite passed 500/0/10**, exit 0, with a finalized
+`/tmp/snagplay-freeze-mac-final.xcresult` and matching log. This includes both timeline
+fixes and the expanded short-source boundary cases. Its build emitted two AppIntents
+metadata warnings; its bundle records one runtime QoS warning. The first full Mac
+bundle recorded zero runtime QoS warnings. Both full Mac logs contain zero
+long-background-task advisories. No zero-warning or manual Mac acceptance claim.
+
+### Final-code iOS verification
+
+A separate clean iOS `build-for-testing` succeeded, followed by full
+`test-without-building`: **498 passed / 1 failed / 10 skipped**, exit 65,
+finalized bundle. All **12 PlayerHighlightTests passed**, including both Mac fixes
+and sub-second/end-frame cases. The sole failure was the previously documented
+`ClipResumeTests.testBackgroundExpiryStopsCleanlyThenResumeMakesOnlyMissingClips`,
+line 114: a temporary partial file remained at the interrupted phase. That test and
+its export-cleanup implementation were unchanged. It passed in the earlier iOS run
+and the final clean Mac run. No causal claim or unrelated cleanup fix is made.
+
+A separate rerun of all **8 ClipResumeTests passed / 0 failed / 0 skipped**, exit 0,
+with the identical build. The earlier full-suite failure remains recorded; this
+rerun does not make the final full iOS suite an all-pass run.
+
+The final clean iOS build emitted **2 AppIntents metadata warnings**. Final full iOS
+records **8 runtime QoS warnings** and **3 long-background-task advisories**; the
+8-test rerun records **1 runtime QoS warning** and **0 background-task advisories**.
+No Swift compiler warnings were reported. Other codec/audio/simulator diagnostics
+remain in the logs; the zero-warning gate is unmet.
+
+Final evidence: `/tmp/snagplay-freeze-ios-final-build.log`,
+`/tmp/snagplay-freeze-ios-final.xcresult`, `/tmp/snagplay-freeze-ios-resume.xcresult`
+and matching test logs. Both result bundles finalized without a runner stall.
+The corrected clean build is installed on Courtside Tests SE, with a saved synthetic
+highlight available for founder review. No manual Mac/phone acceptance is claimed.
+
+Final preservation check: all **36 protected research/signing files unchanged**;
+main remains clean at `0d520c4`, matching the local origin/main reference. Task branch
+`codex/player-freeze-highlight` has only unstaged feature/docs changes; no project
+file edits, staged files, stashes, commits, push or PR. `spike/tap-to-follow` retained.

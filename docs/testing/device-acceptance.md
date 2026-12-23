@@ -411,3 +411,18 @@ Follow [the review walkthrough](video-ranking-review.md). No checks below are co
 - [ ] Repeat on Mac; check the list with no games, small-screen layout and larger text.
 
 These checks remain separate from automated tests and agent-operated Simulator checks.
+
+
+## Manual player freeze — pending (2026-12-22)
+
+- [ ] On iPhone and Mac, choose a frame, place/resize a ring and preview; Save, reopen and Remove work.
+- [ ] Cancel leaves any saved highlight unchanged; scrubbing requires placing the ring again.
+- [ ] Confirm exactly one second is held and ringed, clip audio pauses and resumes in sync, and original footage is unchanged.
+- [ ] Review Original/Vertical, portrait/rotated footage and each crop preset; the chosen player remains visible.
+- [ ] Slow-motion exports freeze the chosen action for one output second; no extra stretched audio.
+- [ ] Reels with opening/closing cards and music remain synchronized; music continues during the hold.
+- [ ] Saved drafts preserve their highlight choices after a clip's highlight is changed or removed.
+- [ ] With disposable clips, trim out the chosen frame and confirm omission notice; widen trim to restore it.
+- [ ] Check large text, small screens, export time and memory on representative real footage.
+
+No manual acceptance is inferred from automated tests or simulator operation.

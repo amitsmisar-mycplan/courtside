@@ -21,6 +21,8 @@ import SwiftData
     var slowMoFileSize: Int64?
     /// Vertical aim points as JSON (decision 0028); nil is one centered aim. Use `aimTrack`.
     var aimTrackData: Data?
+    /// Optional JSON enables lightweight migration; original footage is never modified.
+    var playerHighlightData: Data?
     var game: Game?
     /// The video this clip was cut from (decision 0022). Use `resolvedPart`.
     var part: GamePart?
