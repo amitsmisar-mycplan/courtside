@@ -84,9 +84,10 @@ struct ExportPlan {
     var aimPath: AimPath? = nil
     /// The closing card, or nil for none (decision 0037).
     var endCard: EndCard? = nil
+    var playerHighlight: PlayerHighlight? = nil
 
     /// True when the output would be the source file unchanged, so it can be saved without re-encoding.
-    var isUnchangedSource: Bool { format == .original && frameSteps.isEmpty && endCard == nil }
+    var isUnchangedSource: Bool { format == .original && frameSteps.isEmpty && endCard == nil && playerHighlight == nil }
 
     /// The 1080p cap: 1920 on the long side.
     static let cappedLongSide: CGFloat = 1920
@@ -111,7 +112,7 @@ extension ExportPlan {
     init(
         source: URL, format: ExportFormat, label: LabelStep.LabelText?, quality: LabelledExportQuality = .full,
         framing: VerticalFraming? = nil, aim: AimPath? = nil, watermark: Bool = false, endCard: EndCard? = nil,
-        playerLowerThird: PlayerLowerThird? = nil
+        playerLowerThird: PlayerLowerThird? = nil, playerHighlight: PlayerHighlight? = nil
     ) {
         var framing = format == .vertical ? framing : nil
         var path = framing == nil ? nil : aim
@@ -125,10 +126,11 @@ extension ExportPlan {
             source: source,
             format: format,
             frameSteps: steps,
-            maxLongSide: (!steps.isEmpty || endCard != nil) && quality == .hd1080 ? Self.cappedLongSide : nil,
+            maxLongSide: (!steps.isEmpty || endCard != nil || playerHighlight != nil) && quality == .hd1080 ? Self.cappedLongSide : nil,
             verticalFraming: framing,
             aimPath: path,
-            endCard: endCard
+            endCard: endCard,
+            playerHighlight: playerHighlight
         )
     }
 }

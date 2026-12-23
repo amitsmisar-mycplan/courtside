@@ -76,6 +76,7 @@ final class FolderExportSession: Identifiable {
         /// The clip's stored aim points on `source`'s timeline (decision 0028), or nil for none.
         var storedAim: [AimPath.Key]? = nil
         var playerLowerThird: PlayerLowerThird? = nil
+        var playerHighlight: PlayerHighlight? = nil
     }
 
     enum Phase: Equatable {
@@ -194,7 +195,8 @@ final class FolderExportSession: Identifiable {
                 slowMo: isSlowMo
             ),
             storedAim: clip.aimTrack?.fileKeys(on: AimTimeline(clipStart: clip.startSeconds, slowMo: isSlowMo ? clip.slowMo : nil)),
-            playerLowerThird: .forExport(player: clip.player)
+            playerLowerThird: .forExport(player: clip.player),
+            playerHighlight: clip.exportHighlight(slowMo: isSlowMo)
         )
     }
 
@@ -266,7 +268,7 @@ final class FolderExportSession: Identifiable {
     /// nil fits the clip (a portrait clip, as on the phone).
     func plan(for item: Item, format: ExportFormat = .original, framed: Framed? = nil) -> ExportPlan {
         ExportPlan(source: item.source, format: format, label: item.label, quality: quality,
-                   framing: framed?.framing, aim: framed?.aim, watermark: watermark, endCard: endCard, playerLowerThird: item.playerLowerThird)
+                   framing: framed?.framing, aim: framed?.aim, watermark: watermark, endCard: endCard, playerLowerThird: item.playerLowerThird, playerHighlight: item.playerHighlight)
     }
 
     typealias Framed = (framing: VerticalFraming, aim: AimPath?)
@@ -276,7 +278,7 @@ final class FolderExportSession: Identifiable {
     func cacheKey(for item: Item, plan: ExportPlan) -> LabelledExportCache.Key {
         LabelledExportCache.Key(clipID: item.clipID, source: .init(item.source), format: plan.format, label: item.label,
                                 quality: quality, framing: plan.verticalFraming, aim: plan.aimPath,
-                                watermark: watermark, endCard: endCard, playerLowerThird: item.playerLowerThird)
+                                watermark: watermark, endCard: endCard, playerLowerThird: item.playerLowerThird, playerHighlight: item.playerHighlight)
     }
 
     func start() {

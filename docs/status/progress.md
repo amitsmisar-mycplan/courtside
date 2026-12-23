@@ -2,6 +2,31 @@
 
 _Last updated: 2026-12-22_
 
+**Manual player freeze — ready for founder review, 2026-12-22:**
+`codex/player-freeze-highlight` starts from merged main `0d520c4`. Highlight Player
+opens a manual frame/ring editor with preview, Save/Cancel and Remove. Exports insert
+one silent second, resume clip audio in sync and keep reel music continuous. Source
+files remain unchanged; metadata respects trims/slow motion and saved-draft snapshots.
+See [0051](../decisions/0051-manual-player-freeze.md).
+
+Final clean Mac: **500/0/10**. Final-code full iOS: **498/1/10**, with the previously
+documented background-expiry partial-file assertion; separate ClipResumeTests rerun:
+**8/0/0**. All twelve highlight tests passed on both final platforms. The earlier
+full iOS run was **499/0/10** before Mac-specific hold/card fixes. Mac first found two
+timing failures; those and two boundary-test investigation failures remain documented
+in [verification](../testing/simulator-verification.md#manual-player-freeze--2026-12-22).
+Counts are passed/failed/skipped; retries do not erase earlier failures.
+
+Final clean builds each emitted two AppIntents warnings; final full iOS/Mac recorded
+8/1 runtime QoS warnings, and iOS logged three long-background-task advisories.
+The zero-warning gate remains unmet. Agent-operated SE simulator preview/save/reopen/
+remove/cancel checks completed; corrected build and a saved synthetic example are
+available. Founder review, manual Mac and physical-iPhone checks remain pending.
+All 36 protected research/signing files and the clean main checkout are unchanged.
+The founder subsequently authorized committing, pushing and merging this feature after
+reviewing these results. Recorded warnings, the intermittent iOS failure and pending
+manual acceptance remain known limits; authorization does not claim those checks passed.
+
 
 **Saved reel drafts — merge authorized, 2026-12-22:**
 `codex/saved-reel-drafts` starts from merged main `486690a` (PR #59).

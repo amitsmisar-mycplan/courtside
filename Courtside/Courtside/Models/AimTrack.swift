@@ -74,7 +74,7 @@ struct AimTrack: Codable, Hashable, Sendable {
 
 /// Converts between game-video seconds, how aim points are stored, and seconds in the file being
 /// exported: the clip, or its slow-motion version, where one segment plays stretched.
-struct AimTimeline: Equatable, Sendable {
+struct AimTimeline: Hashable, Sendable {
     /// The clip's start in its part's video.
     var clipStart: Double
     /// The slow segment on the clip's own timeline and its speed (0.5 plays twice as long), when

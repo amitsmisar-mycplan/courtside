@@ -210,7 +210,7 @@ enum EndCardTimeline {
     /// `asset` with `EndCard.duration` more video at the end, and its own audio left as it is (the
     /// card is silent). The added stretch reuses the start of the video, only so every frame has a
     /// picture to replace: `EndCardStep` covers it completely.
-    static func extended(_ asset: AVAsset) async throws -> AVMutableComposition {
+    static func extended(_ asset: AVAsset, cardSource: AVAsset? = nil) async throws -> AVMutableComposition {
         let composition = AVMutableComposition()
         let duration = try await asset.load(.duration)
         let range = CMTimeRange(start: .zero, duration: duration)
@@ -223,7 +223,10 @@ enum EndCardTimeline {
             let audioTrack = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
             try audioTrack?.insertTimeRange(range, of: audio, at: .zero)
         }
-        try await appendCard(to: track, filler: video, contentEnd: duration)
+        // Use unscaled source footage for filler when content includes a freeze. Copying a
+        // partial scaled composition segment can shorten the card on Mac Catalyst.
+        let filler = try await cardSource?.loadTracks(withMediaType: .video).first ?? video
+        try await appendCard(to: track, filler: filler, contentEnd: duration)
         return composition
     }
 

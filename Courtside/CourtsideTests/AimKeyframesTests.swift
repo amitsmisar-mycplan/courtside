@@ -335,6 +335,8 @@ final class AimKeyframesTests: XCTestCase {
             let container = try ModelContainer(for: Game.self, GamePart.self, Mark.self, Clip.self, configurations: ModelConfiguration(url: storeURL))
             let clip = try XCTUnwrap(try container.mainContext.fetch(FetchDescriptor<Clip>()).first { $0.id == clipID })
             XCTAssertNil(clip.aimTrack)
+            XCTAssertNil(clip.playerHighlightData)
+            clip.playerHighlight = PlayerHighlight(time: 18, x: 0.3, y: 0.6)
             XCTAssertEqual(clip.window, ClipWindow(start: 10, end: 23))
             XCTAssertEqual(clip.markSeconds, 20)
             XCTAssertNotNil(clip.game)
@@ -345,6 +347,7 @@ final class AimKeyframesTests: XCTestCase {
         let context = reopened.mainContext
         let clip = try XCTUnwrap(try context.fetch(FetchDescriptor<Clip>()).first { $0.id == clipID })
         XCTAssertEqual(clip.aimTrack?.points, points)
+        XCTAssertEqual(clip.playerHighlight, PlayerHighlight(time: 18, x: 0.3, y: 0.6))
         XCTAssertEqual(clip.aimTrack?.origin, .manual)
 
         // The points live on the clip's own record: deleting the clip removes them with it.

@@ -17,14 +17,16 @@ enum ExportComposer {
     }
 
     static func build(_ plan: ExportPlan) async throws -> Output {
-        let source = AVURLAsset(url: plan.source)
-        guard plan.format == .vertical || !plan.frameSteps.isEmpty || plan.endCard != nil else {
+        let original = AVURLAsset(url: plan.source)
+        let prepared = try await FreezeTimeline.prepare(original, highlight: plan.playerHighlight)
+        let source = prepared.asset
+        guard plan.format == .vertical || !plan.frameSteps.isEmpty || plan.endCard != nil || prepared.hold != nil else {
             return Output(asset: source, videoComposition: nil)
         }
         // The content's own length: labels and the mark are timed by it, and the end card starts there.
         let duration = try await source.load(.duration).seconds
         // Timeline step: the end card adds its seconds after the content (decision 0037).
-        let asset: AVAsset = plan.endCard == nil ? source : try await EndCardTimeline.extended(source)
+        let asset: AVAsset = plan.endCard == nil ? source : try await EndCardTimeline.extended(source, cardSource: original)
         guard let track = try await source.loadTracks(withMediaType: .video).first else {
             throw SlowMoError.noVideoTrack
         }
@@ -69,8 +71,10 @@ enum ExportComposer {
                 request.finish(with: card.apply(canvas: canvasRect, time: time), context: nil)
                 return
             }
-            let frame = upright(request.sourceImage, orientation: orientation, videoSize: videoSize)
-            let placed = aim.map { $0.framing(at: time).foreground(videoSize: videoSize, canvas: canvas) } ?? foreground
+            let frame = prepared.hold.flatMap { $0.contains(time) ? $0.image : nil }
+                ?? upright(request.sourceImage, orientation: orientation, videoSize: videoSize)
+            let sourceTime = prepared.hold?.sourceTime(time) ?? time
+            let placed = aim.map { $0.framing(at: sourceTime).foreground(videoSize: videoSize, canvas: canvas) } ?? foreground
             var output = place(frame, in: placed)
             if let background {
                 output = output.composited(over: blurredBackground(frame, in: background, canvas: canvasRect))

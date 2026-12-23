@@ -26,10 +26,16 @@ struct ReelItem: Identifiable, Hashable, Sendable {
     let playerLowerThird: PlayerLowerThird?
     /// The slow-mo version instead of the clip.
     var usesSlowMo = false
+    var playerHighlight: PlayerHighlight?
+    let slowTimeline: AimTimeline?
+    var exportHighlight: PlayerHighlight? {
+        playerHighlight?.onFile(window: ClipWindow(start: startSeconds, end: startSeconds + duration),
+                               timeline: usesSlowMo ? slowTimeline ?? AimTimeline(clipStart: startSeconds) : AimTimeline(clipStart: startSeconds))
+    }
 
     var id: UUID { clipID }
     var hasSlowMo: Bool { slowMoFilename != nil }
-    var length: Double { usesSlowMo ? slowMoDuration ?? duration : duration }
+    var length: Double { (usesSlowMo ? slowMoDuration ?? duration : duration) + (exportHighlight == nil ? 0 : PlayerHighlight.holdDuration) }
     var source: URL { StorageManager.clipURL(filename: usesSlowMo ? slowMoFilename ?? clipFilename : clipFilename) }
     var isOnPhone: Bool { StorageManager.fileExists(at: source) }
     /// Where in the game: "Part 2 · 0:04", or "0:04" for a game with one video.
@@ -40,7 +46,8 @@ struct ReelItem: Identifiable, Hashable, Sendable {
     init(
         clipID: UUID, gameID: UUID, gameTitle: String, gameDate: Date, tournament: String? = nil, partIndex: Int = 0, partTitle: String? = nil,
         startSeconds: Double, clipFilename: String, duration: Double, slowMoFilename: String? = nil,
-        slowMoDuration: Double? = nil, label: LabelStep.LabelText? = nil, playerLowerThird: PlayerLowerThird? = nil
+        slowMoDuration: Double? = nil, label: LabelStep.LabelText? = nil, playerLowerThird: PlayerLowerThird? = nil,
+        playerHighlight: PlayerHighlight? = nil, slowTimeline: AimTimeline? = nil
     ) {
         self.clipID = clipID
         self.gameID = gameID
@@ -56,6 +63,8 @@ struct ReelItem: Identifiable, Hashable, Sendable {
         self.slowMoDuration = slowMoDuration
         self.label = label
         self.playerLowerThird = playerLowerThird
+        self.playerHighlight = playerHighlight
+        self.slowTimeline = slowTimeline
     }
 
     @MainActor init(clip: Clip) {
@@ -79,7 +88,9 @@ struct ReelItem: Identifiable, Hashable, Sendable {
             // The label's own content rule (decision 0019), whatever the export-label setting: the
             // reel has its own switch.
             label: .forExport(game: game, mode: .openAndClose),
-            playerLowerThird: .forExport(player: clip.player)
+            playerLowerThird: .forExport(player: clip.player),
+            playerHighlight: clip.playerHighlight,
+            slowTimeline: AimTimeline(clipStart: clip.startSeconds, slowMo: slowMo)
         )
     }
 
@@ -299,7 +310,7 @@ final class ReelSession: Identifiable {
 
     var draftState: ReelDraft.State {
         ReelDraft.State(gameID: kind == .game ? items.first?.gameID : nil, isRecap: kind == .recap,
-                        entries: items.map { .init(clipID: $0.clipID, usesSlowMo: $0.usesSlowMo) },
+                        entries: items.map { .init(clipID: $0.clipID, usesSlowMo: $0.usesSlowMo, playerHighlight: $0.playerHighlight, highlightWasSaved: true) },
                         title: title, showsTitle: showsTitle, format: format.rawValue, zoom: zoom.rawValue,
                         showsLabels: showsLabels, endCard: endCardChoice.rawValue, sound: sound.rawValue,
                         musicFilename: musicFilename, musicName: musicName)
@@ -342,6 +353,7 @@ final class ReelSession: Identifiable {
                 missing += 1
                 return nil
             }
+            if entry.highlightWasSaved == true { item.playerHighlight = entry.playerHighlight }
             if entry.usesSlowMo {
                 if let name = item.slowMoFilename, StorageManager.fileExists(at: StorageManager.clipURL(filename: name)) {
                     item.usesSlowMo = true
@@ -650,7 +662,7 @@ final class ReelSession: Identifiable {
             }
             music = StorageManager.reelMusicURL(filename: musicFilename)
         }
-        var segments = present.map { ReelSegment(source: $0.source, label: showsLabels ? $0.label : nil, playerLowerThird: $0.playerLowerThird) }
+        var segments = present.map { ReelSegment(source: $0.source, label: showsLabels ? $0.label : nil, playerLowerThird: $0.playerLowerThird, playerHighlight: $0.exportHighlight) }
         if format == .tall {
             try await frame(&segments, items: present)
         }
